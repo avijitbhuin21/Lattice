@@ -1,0 +1,242 @@
+//! Stable symbol identities (§3.2): named declarations carry ids that
+//! survive renames and moves; matching runs body-hash rename/move detection.
+
+use crate::hash::Hash;
+use anyhow::Result;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use uuid::Uuid;
+
+/// A declaration extracted from one file, before identity assignment.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RawDecl {
+    pub name: String,
+    pub kind: String,
+    pub body_hash: Hash,
+}
+
+/// A tracked symbol: identity is the `id`, everything else is metadata.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Symbol {
+    pub id: String,
+    pub name: String,
+    pub path: String,
+    pub kind: String,
+    pub body_hash: Hash,
+    pub live: bool,
+}
+
+/// The persistent symbol identity table.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct SymbolTable {
+    pub symbols: Vec<Symbol>,
+}
+
+/// What happened to a symbol between two snapshots.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SymbolEvent {
+    Added { id: String, path: String, name: String, kind: String },
+    Deleted { id: String, path: String, name: String },
+    BodyModified { id: String, path: String, name: String },
+    Renamed { id: String, path: String, old_name: String, new_name: String },
+    Moved { id: String, name: String, old_path: String, new_path: String },
+}
+
+impl SymbolTable {
+    /// Load the table from a JSON file, or start empty.
+    pub fn load(path: &std::path::Path) -> Result<Self> {
+        if path.exists() {
+            Ok(serde_json::from_slice(&std::fs::read(path)?)?)
+        } else {
+            Ok(SymbolTable::default())
+        }
+    }
+
+    /// Persist the table as JSON.
+    pub fn save(&self, path: &std::path::Path) -> Result<()> {
+        std::fs::write(path, serde_json::to_vec_pretty(self)?)?;
+        Ok(())
+    }
+
+    /// Find a live symbol by its stable id.
+    pub fn get(&self, id: &str) -> Option<&Symbol> {
+        self.symbols.iter().find(|s| s.id == id)
+    }
+
+    /// Find live symbols by current name.
+    pub fn find_by_name(&self, name: &str) -> Vec<&Symbol> {
+        self.symbols.iter().filter(|s| s.live && s.name == name).collect()
+    }
+
+    /// Reconcile the table against a fresh extraction (path -> decls),
+    /// preserving identities across renames (same body, new name) and moves
+    /// (same name+body, new file). Returns the symbol events observed.
+    pub fn reconcile(&mut self, extracted: &BTreeMap<String, Vec<RawDecl>>) -> Vec<SymbolEvent> {
+        let mut events = Vec::new();
+        let mut unmatched_new: Vec<(String, RawDecl)> = Vec::new();
+        let mut matched_ids: Vec<String> = Vec::new();
+
+        for (path, decls) in extracted {
+            for decl in decls {
+                let found = self.symbols.iter_mut().find(|s| {
+                    s.live
+                        && s.path == *path
+                        && s.name == decl.name
+                        && s.kind == decl.kind
+                        && !matched_ids.contains(&s.id)
+                });
+                if let Some(sym) = found {
+                    if sym.body_hash != decl.body_hash {
+                        events.push(SymbolEvent::BodyModified {
+                            id: sym.id.clone(),
+                            path: path.clone(),
+                            name: sym.name.clone(),
+                        });
+                        sym.body_hash = decl.body_hash.clone();
+                    }
+                    matched_ids.push(sym.id.clone());
+                } else {
+                    unmatched_new.push((path.clone(), decl.clone()));
+                }
+            }
+        }
+
+        let mut still_new = Vec::new();
+        for (path, decl) in unmatched_new {
+            let rename = self.symbols.iter_mut().find(|s| {
+                s.live
+                    && s.path == path
+                    && s.kind == decl.kind
+                    && s.body_hash == decl.body_hash
+                    && !matched_ids.contains(&s.id)
+                    && !extracted
+                        .get(&s.path)
+                        .is_some_and(|ds| ds.iter().any(|d| d.name == s.name && d.kind == s.kind))
+            });
+            if let Some(sym) = rename {
+                events.push(SymbolEvent::Renamed {
+                    id: sym.id.clone(),
+                    path: path.clone(),
+                    old_name: sym.name.clone(),
+                    new_name: decl.name.clone(),
+                });
+                sym.name = decl.name.clone();
+                matched_ids.push(sym.id.clone());
+                continue;
+            }
+            let moved = self.symbols.iter_mut().find(|s| {
+                s.live
+                    && s.path != path
+                    && s.kind == decl.kind
+                    && s.name == decl.name
+                    && s.body_hash == decl.body_hash
+                    && !matched_ids.contains(&s.id)
+                    && !extracted
+                        .get(&s.path)
+                        .is_some_and(|ds| ds.iter().any(|d| d.name == s.name && d.kind == s.kind))
+            });
+            if let Some(sym) = moved {
+                events.push(SymbolEvent::Moved {
+                    id: sym.id.clone(),
+                    name: sym.name.clone(),
+                    old_path: sym.path.clone(),
+                    new_path: path.clone(),
+                });
+                sym.path = path.clone();
+                matched_ids.push(sym.id.clone());
+                continue;
+            }
+            still_new.push((path, decl));
+        }
+
+        for (path, decl) in still_new {
+            let id = Uuid::new_v4().to_string();
+            events.push(SymbolEvent::Added {
+                id: id.clone(),
+                path: path.clone(),
+                name: decl.name.clone(),
+                kind: decl.kind.clone(),
+            });
+            self.symbols.push(Symbol {
+                id,
+                name: decl.name,
+                path,
+                kind: decl.kind,
+                body_hash: decl.body_hash,
+                live: true,
+            });
+            matched_ids.push(self.symbols.last().unwrap().id.clone());
+        }
+
+        for sym in &mut self.symbols {
+            if sym.live && extracted.contains_key(&sym.path) && !matched_ids.contains(&sym.id) {
+                sym.live = false;
+                events.push(SymbolEvent::Deleted {
+                    id: sym.id.clone(),
+                    path: sym.path.clone(),
+                    name: sym.name.clone(),
+                });
+            }
+        }
+        events
+    }
+}
+
+/// Extract named top-level declarations from source text with tree-sitter.
+pub fn extract_decls(file_name: &str, text: &str) -> Vec<RawDecl> {
+    let Some(grammar) = crate::cst::grammar_for(file_name) else {
+        return Vec::new();
+    };
+    let mut parser = tree_sitter::Parser::new();
+    let language = match grammar.name {
+        "rust" => tree_sitter::Language::from(tree_sitter_rust::LANGUAGE),
+        "typescript" => tree_sitter::Language::from(tree_sitter_typescript::LANGUAGE_TYPESCRIPT),
+        _ => return Vec::new(),
+    };
+    if parser.set_language(&language).is_err() {
+        return Vec::new();
+    }
+    let Some(tree) = parser.parse(text, None) else {
+        return Vec::new();
+    };
+    let src = text.as_bytes();
+    let mut out = Vec::new();
+    let mut cursor = tree.root_node().walk();
+    for node in tree.root_node().children(&mut cursor) {
+        let kind = node.kind();
+        let interesting = matches!(
+            kind,
+            "function_item"
+                | "struct_item"
+                | "enum_item"
+                | "trait_item"
+                | "mod_item"
+                | "const_item"
+                | "static_item"
+                | "type_item"
+                | "function_declaration"
+                | "class_declaration"
+                | "abstract_class_declaration"
+                | "interface_declaration"
+                | "type_alias_declaration"
+                | "enum_declaration"
+        );
+        if !interesting {
+            continue;
+        }
+        let Some(name_node) = node.child_by_field_name("name") else {
+            continue;
+        };
+        let name = String::from_utf8_lossy(&src[name_node.byte_range()]).to_string();
+        let body = node
+            .child_by_field_name("body")
+            .map(|b| b.byte_range())
+            .unwrap_or_else(|| node.byte_range());
+        out.push(RawDecl {
+            name,
+            kind: kind.to_string(),
+            body_hash: Hash::of_bytes(&src[body]),
+        });
+    }
+    out
+}

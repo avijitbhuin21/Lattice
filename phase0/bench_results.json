@@ -1,0 +1,1616 @@
+{
+  "n": 224,
+  "lattice": {
+    "Exact": 19,
+    "Differ": 18,
+    "Conflict": 180,
+    "Format": 5,
+    "Parse": 2
+  },
+  "mergiraf": {
+    "Conflict": 112,
+    "Differ": 53,
+    "Exact": 49,
+    "Format": 10
+  },
+  "per_lang": {
+    "rust": {
+      "Exact": 6,
+      "Differ": 12,
+      "Conflict": 66,
+      "Parse": 1
+    },
+    "typescript": {
+      "Conflict": 113,
+      "Exact": 13,
+      "Format": 5,
+      "Differ": 6,
+      "Parse": 1
+    },
+    "tsx": {
+      "Conflict": 1
+    }
+  },
+  "strategies": {
+    "commutative_insert": 44,
+    "true_conflict": 180,
+    "decl_merge": 4,
+    "line_clean": 2,
+    "downgraded_parse": 1,
+    "format_only": 9
+  },
+  "times": {
+    "lattice": 63.61157110000022,
+    "mergiraf": 774.4831398000015
+  },
+  "rows": [
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\1e800abcab_6d3790cf",
+      "lang": "rust",
+      "path": "tests/testsuite/build.rs",
+      "lattice": "Exact",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\31ef7affcb_21ae32d6",
+      "lang": "rust",
+      "path": "tests/testsuite/doc.rs",
+      "lattice": "Differ",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\31ef7affcb_9bf0f17b",
+      "lang": "rust",
+      "path": "src/cargo/core/compiler/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\3c93f6c7ea_f7059e4c",
+      "lang": "rust",
+      "path": "src/cargo/core/compiler/context/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\3cecc8e4a3_4339f813",
+      "lang": "rust",
+      "path": "src/cargo/sources/git/known_hosts.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\47e19f057e_332e3d91",
+      "lang": "rust",
+      "path": "tests/testsuite/doc.rs",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\6bc97fc223_ed3b559a",
+      "lang": "rust",
+      "path": "src/cargo/core/features.rs",
+      "lattice": "Differ",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\a740608352_d92924ab",
+      "lang": "rust",
+      "path": "src/cargo/ops/cargo_compile.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\a8fffa827b_8082d88a",
+      "lang": "rust",
+      "path": "src/cargo/ops/cargo_compile.rs",
+      "lattice": "Differ",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\ba584a95ae_0507f191",
+      "lang": "rust",
+      "path": "src/cargo/util/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\ba584a95ae_f4c723b4",
+      "lang": "rust",
+      "path": "src/cargo/core/features.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\ce0b8e8574_39454806",
+      "lang": "rust",
+      "path": "src/cargo/util/config/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\da2327f129_29d1abcd",
+      "lang": "rust",
+      "path": "src/cargo/ops/tree/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\da2327f129_58672ea5",
+      "lang": "rust",
+      "path": "tests/testsuite/tree.rs",
+      "lattice": "Differ",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\da2327f129_b6e6178c",
+      "lang": "rust",
+      "path": "src/bin/cargo/commands/tree.rs",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\dc23d97d5b_30255299",
+      "lang": "rust",
+      "path": "src/cargo/core/compiler/build_config.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\dc23d97d5b_35d1bda8",
+      "lang": "rust",
+      "path": "src/cargo/util/config/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\dc23d97d5b_67b7b79d",
+      "lang": "rust",
+      "path": "src/cargo/util/command_prelude.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\dc23d97d5b_945c2c0e",
+      "lang": "rust",
+      "path": "src/cargo/core/compiler/context/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\dc23d97d5b_cedb4c4d",
+      "lang": "rust",
+      "path": "src/cargo/ops/registry.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\dc23d97d5b_d1525120",
+      "lang": "rust",
+      "path": "tests/testsuite/build.rs",
+      "lattice": "Exact",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\dc23d97d5b_d57b0894",
+      "lang": "rust",
+      "path": "src/cargo/ops/cargo_package.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\eca63cfd4e_b476fae1",
+      "lang": "rust",
+      "path": "src/cargo/ops/cargo_test.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\f962ec1f44_16f26c2e",
+      "lang": "rust",
+      "path": "tests/testsuite/config_include.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\cargo\\f962ec1f44_9373ec61",
+      "lang": "rust",
+      "path": "tests/testsuite/config_cli.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\2224a1527e_5629cd4b",
+      "lang": "rust",
+      "path": "helix-term/src/ui/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\2224a1527e_85a45ee2",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\2224a1527e_8cfbf098",
+      "lang": "rust",
+      "path": "helix-core/src/selection.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\449624965b_716c177f",
+      "lang": "rust",
+      "path": "helix-view/src/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\5b20f6020a_1c695afe",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\7233ab2deb_471edb4d",
+      "lang": "rust",
+      "path": "helix-term/src/application.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\85d5b399de_5363c6cb",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\85d5b399de_a1bb269a",
+      "lang": "rust",
+      "path": "helix-view/src/document.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\85d5b399de_d6dd5d90",
+      "lang": "rust",
+      "path": "helix-term/src/ui/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\9ed930b233_637a8b46",
+      "lang": "rust",
+      "path": "helix-view/src/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\9ed930b233_dd50ddf8",
+      "lang": "rust",
+      "path": "helix-term/src/ui/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\bd549d8a20_5fcc0ab0",
+      "lang": "rust",
+      "path": "helix-term/src/ui/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\bd549d8a20_77bdaf31",
+      "lang": "rust",
+      "path": "helix-term/src/application.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\bd549d8a20_acdc6bdc",
+      "lang": "rust",
+      "path": "helix-view/src/gutter.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\bd549d8a20_c2b5b05a",
+      "lang": "rust",
+      "path": "helix-term/src/ui/picker.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\bd549d8a20_e06b49b1",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\bf53aff27d_79cf0ad9",
+      "lang": "rust",
+      "path": "helix-term/src/ui/picker.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\bf53aff27d_9221689a",
+      "lang": "rust",
+      "path": "helix-term/src/ui/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\bf53aff27d_ed8fd76f",
+      "lang": "rust",
+      "path": "helix-term/src/application.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\c7759a5aa0_bc89e27c",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Differ",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\cdd9347457_e93577f2",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\d1854d8e6a_16ac297d",
+      "lang": "rust",
+      "path": "helix-term/src/ui/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\d1854d8e6a_5913c1be",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\d1854d8e6a_88c711e9",
+      "lang": "rust",
+      "path": "helix-view/src/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\d4fb1d0633_f5c97272",
+      "lang": "rust",
+      "path": "helix-view/src/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\e315394631_f052a877",
+      "lang": "rust",
+      "path": "helix-term/src/application.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\e686c3e462_1cf48612",
+      "lang": "rust",
+      "path": "helix-view/src/document.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\e686c3e462_7de967f1",
+      "lang": "rust",
+      "path": "helix-view/src/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\f2b709a3c3_805910ca",
+      "lang": "rust",
+      "path": "helix-term/src/ui/editor.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\f2b709a3c3_d8319f13",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Exact",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\f2b709a3c3_e05077e6",
+      "lang": "rust",
+      "path": "helix-core/src/syntax.rs",
+      "lattice": "Differ",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\f2b709a3c3_e61c0081",
+      "lang": "rust",
+      "path": "helix-view/src/editor.rs",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\f2b709a3c3_fd871b76",
+      "lang": "rust",
+      "path": "helix-core/src/indent.rs",
+      "lattice": "Differ",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\f62ec6e51e_0ca25173",
+      "lang": "rust",
+      "path": "helix-term/src/commands.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\helix\\f62ec6e51e_1795a59d",
+      "lang": "rust",
+      "path": "helix-core/src/comment.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\2545a4ca3c_6c8fff74",
+      "lang": "typescript",
+      "path": "packages/core/scanner.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\25dd621132_548e6b58",
+      "lang": "typescript",
+      "path": "packages/core/nest-application.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\25dd621132_57f8a940",
+      "lang": "typescript",
+      "path": "packages/core/test/middleware/middleware-module.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\25dd621132_5bcd533c",
+      "lang": "typescript",
+      "path": "packages/core/middleware/utils.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\25dd621132_7013a2c4",
+      "lang": "typescript",
+      "path": "packages/core/test/application-config.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\25dd621132_9416cda9",
+      "lang": "typescript",
+      "path": "packages/core/middleware/middleware-module.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_42d5157f",
+      "lang": "typescript",
+      "path": "packages/microservices/test/server/server-kafka.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_598da73a",
+      "lang": "typescript",
+      "path": "packages/microservices/test/client/client-redis.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_649da33f",
+      "lang": "typescript",
+      "path": "packages/microservices/interfaces/microservice-configuration.interface.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_6a087519",
+      "lang": "typescript",
+      "path": "packages/microservices/server/server-rmq.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_79435762",
+      "lang": "typescript",
+      "path": "packages/microservices/test/client/client-kafka.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_8ed40062",
+      "lang": "typescript",
+      "path": "packages/microservices/server/server-nats.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_a27405ec",
+      "lang": "typescript",
+      "path": "packages/microservices/nest-microservice.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_a88d3dbd",
+      "lang": "typescript",
+      "path": "packages/microservices/constants.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_ca4df780",
+      "lang": "typescript",
+      "path": "packages/microservices/test/server/server-redis.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_ddebfa6e",
+      "lang": "typescript",
+      "path": "packages/microservices/test/server/server-rmq.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\3267135f2d_fe5224de",
+      "lang": "typescript",
+      "path": "packages/microservices/test/client/client-tcp.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\339be465fe_18930af2",
+      "lang": "typescript",
+      "path": "packages/microservices/client/client-kafka.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\339be465fe_2aec8f48",
+      "lang": "typescript",
+      "path": "packages/microservices/client/client-rmq.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\339be465fe_80826b71",
+      "lang": "typescript",
+      "path": "packages/common/pipes/validation.pipe.ts",
+      "lattice": "Exact",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\33ef121d6b_3737fd34",
+      "lang": "typescript",
+      "path": "packages/core/test/services/reflector.service.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\33ef121d6b_82869860",
+      "lang": "typescript",
+      "path": "packages/core/services/reflector.service.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\43804c7c40_111e142d",
+      "lang": "typescript",
+      "path": "packages/microservices/server/server-mqtt.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\43804c7c40_42dfbbf2",
+      "lang": "typescript",
+      "path": "packages/microservices/test/serializers/mqtt-record.serializer.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\43804c7c40_8dce599f",
+      "lang": "typescript",
+      "path": "packages/microservices/client/client-mqtt.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\43804c7c40_b024f76b",
+      "lang": "typescript",
+      "path": "packages/microservices/serializers/mqtt-record.serializer.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\5662fc1ac9_8b38c503",
+      "lang": "typescript",
+      "path": "packages/microservices/exceptions/base-rpc-exception-filter.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\5662fc1ac9_9702ac9a",
+      "lang": "typescript",
+      "path": "integration/websockets/e2e/error-gateway.spec.ts",
+      "lattice": "Format",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\5820bed145_2fa41cda",
+      "lang": "typescript",
+      "path": "packages/common/exceptions/http.exception.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\661104d981_9f8f3f42",
+      "lang": "typescript",
+      "path": "packages/platform-fastify/interfaces/nest-fastify-application.interface.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\6752144a86_cf6d8b6c",
+      "lang": "typescript",
+      "path": "packages/core/middleware/builder.ts",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\68723ce0c2_9c0a8f0e",
+      "lang": "typescript",
+      "path": "packages/common/services/logger.service.ts",
+      "lattice": "Differ",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\702eebf9b5_39ed840a",
+      "lang": "typescript",
+      "path": "packages/platform-express/interfaces/nest-express-application.interface.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\81597f7ed9_02db41d0",
+      "lang": "typescript",
+      "path": "integration/scopes/e2e/durable-providers.spec.ts",
+      "lattice": "Format",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\81597f7ed9_251f2920",
+      "lang": "typescript",
+      "path": "integration/scopes/src/durable/durable-context-id.strategy.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\81597f7ed9_d86a724b",
+      "lang": "typescript",
+      "path": "integration/scopes/src/durable/durable.service.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\8769a9d6b9_933879ed",
+      "lang": "typescript",
+      "path": "packages/core/middleware/route-info-path-extractor.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\9b690d95a2_f81b55f1",
+      "lang": "typescript",
+      "path": "packages/common/serializer/class-serializer.interceptor.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\9e5f77c169_39ebdb78",
+      "lang": "typescript",
+      "path": "packages/platform-fastify/adapters/fastify-adapter.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\a185e63281_350c0c2c",
+      "lang": "typescript",
+      "path": "packages/core/scanner.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\a185e63281_62202fee",
+      "lang": "typescript",
+      "path": "packages/testing/testing-module.builder.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\a185e63281_c675f20d",
+      "lang": "typescript",
+      "path": "packages/core/router/router-explorer.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\ad97a73ab2_8374f57e",
+      "lang": "typescript",
+      "path": "packages/microservices/test/server/server-nats.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\cb4b41fa61_46da0437",
+      "lang": "typescript",
+      "path": "packages/core/scanner.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\d27628aafa_a85b38a3",
+      "lang": "typescript",
+      "path": "packages/core/injector/injector.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\d27628aafa_eb284605",
+      "lang": "typescript",
+      "path": "packages/common/pipes/validation.pipe.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\db2a9b5aa3_1890b25c",
+      "lang": "typescript",
+      "path": "packages/platform-fastify/interfaces/nest-fastify-application.interface.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\db2a9b5aa3_800b8d4a",
+      "lang": "typescript",
+      "path": "packages/core/nest-application.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\db2a9b5aa3_a96553fe",
+      "lang": "typescript",
+      "path": "packages/platform-fastify/adapters/fastify-adapter.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\e46147ebcb_e934ccee",
+      "lang": "typescript",
+      "path": "packages/platform-ws/adapters/ws-adapter.ts",
+      "lattice": "Differ",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\fd46a65dc8_1a3d6699",
+      "lang": "typescript",
+      "path": "packages/common/pipes/file/file-type.validator.ts",
+      "lattice": "Format",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\fdfabf978c_7443445a",
+      "lang": "typescript",
+      "path": "packages/testing/testing-module.builder.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\fdfabf978c_c0269a38",
+      "lang": "typescript",
+      "path": "packages/core/injector/container.ts",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\fdfabf978c_cdae391f",
+      "lang": "typescript",
+      "path": "packages/core/test/scanner.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\nest\\fdfabf978c_d11dc222",
+      "lang": "typescript",
+      "path": "packages/core/scanner.ts",
+      "lattice": "Differ",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\02ea3e7a44_6666085d",
+      "lang": "typescript",
+      "path": "src/generators/dom/index.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\0c66e9e2f7_73548198",
+      "lang": "typescript",
+      "path": "src/generators/nodes/IfBlock.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\1a798ec8ad_8b5568d7",
+      "lang": "typescript",
+      "path": "src/generators/server-side-rendering/visitors/Text.ts",
+      "lattice": "Format",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\263a34d35c_b77be156",
+      "lang": "typescript",
+      "path": "src/generators/dom/index.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\304a0e8282_59e26759",
+      "lang": "typescript",
+      "path": "src/validate/index.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\324be53a70_d4948da6",
+      "lang": "typescript",
+      "path": "src/runtime/internal/index.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\3a384f004d_7d5985d9",
+      "lang": "typescript",
+      "path": "src/runtime/internal/utils.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\3a384f004d_8a2aa4e8",
+      "lang": "typescript",
+      "path": "src/runtime/internal/index.ts",
+      "lattice": "Differ",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\418f4c2381_7b0cd701",
+      "lang": "typescript",
+      "path": "src/compiler/compile/Component.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\456f5372e6_b6948abe",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render_dom/wrappers/DebugTag.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\4e09479a9f_54737c92",
+      "lang": "typescript",
+      "path": "src/compile/render-dom/wrappers/InlineComponent/index.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\52733f3040_0188f95e",
+      "lang": "typescript",
+      "path": "src/interfaces.ts",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\528527aaea_9220611f",
+      "lang": "typescript",
+      "path": "src/compile/render-dom/wrappers/InlineComponent/index.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\5ca6893f58_cbb62c79",
+      "lang": "typescript",
+      "path": "src/generators/dom/index.ts",
+      "lattice": "Differ",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\5d6333aa8f_cfd55e5a",
+      "lang": "typescript",
+      "path": "src/compile/render-dom/wrappers/Slot.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\769e03296f_90eeaab8",
+      "lang": "typescript",
+      "path": "src/compile/nodes/Element.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\7b282e58a0_25c2930c",
+      "lang": "typescript",
+      "path": "src/generators/server-side-rendering/visitors/Text.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\86fd8f3e16_a7d7984d",
+      "lang": "typescript",
+      "path": "src/compile/nodes/Window.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\9200613352_d04d9d7c",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render-dom/wrappers/EachBlock.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\9508b0d3dd_e5ea10e8",
+      "lang": "typescript",
+      "path": "src/compile/Component.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\98bd5a1916_eef78964",
+      "lang": "typescript",
+      "path": "src/compile/nodes/CatchBlock.ts",
+      "lattice": "Format",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\9d94321333_a204899e",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render-ssr/handlers/Element.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\a2d3d05bfa_a30a269f",
+      "lang": "typescript",
+      "path": "src/generators/server-side-rendering/index.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\a821aa7a15_185b285b",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render_dom/index.ts",
+      "lattice": "Exact",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\a821aa7a15_81003d4c",
+      "lang": "typescript",
+      "path": "src/compiler/compile/Component.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\a821aa7a15_af845af3",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render_dom/wrappers/IfBlock.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\a821aa7a15_e34551c2",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render_dom/wrappers/Element/Attribute.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\b7d8c49dc8_3f0caa48",
+      "lang": "typescript",
+      "path": "src/generators/Generator.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\b801c67403_6e5a2cfe",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render-ssr/handlers/Element.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\c1960f9ef8_e746ab64",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render-ssr/handlers/Element.ts",
+      "lattice": "Differ",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\cf56c0ba04_db45f4dd",
+      "lang": "typescript",
+      "path": "src/generators/dom/preprocess.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\d08c04d313_ce17d9fe",
+      "lang": "typescript",
+      "path": "src/generators/server-side-rendering/index.ts",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\d0c696bb2b_782837dc",
+      "lang": "typescript",
+      "path": "src/generators/nodes/Element.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\eaec840e77_2d4ec40a",
+      "lang": "typescript",
+      "path": "src/runtime/internal/ssr.ts",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\svelte\\ede6ccce0a_add391a0",
+      "lang": "typescript",
+      "path": "src/compiler/compile/render_dom/wrappers/EachBlock.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\085f819f28_ecff877d",
+      "lang": "rust",
+      "path": "tokio/src/lib.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\0d10b0e05a_7dcded86",
+      "lang": "rust",
+      "path": "src/io/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\0d8fe5fe75_eaf61f69",
+      "lang": "rust",
+      "path": "tokio/src/io/split.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\0de05422ce_a55e233b",
+      "lang": "rust",
+      "path": "tokio/src/task/local.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\22b3a65934_94e96b5a",
+      "lang": "rust",
+      "path": "tokio/src/runtime/io/registration.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\2348f678e6_050b0631",
+      "lang": "rust",
+      "path": "tokio/tests/sync_mpsc.rs",
+      "lattice": "Differ",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\2348f678e6_0c36641f",
+      "lang": "rust",
+      "path": "tokio/src/io/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\2348f678e6_16dbf352",
+      "lang": "rust",
+      "path": "tokio/src/io/util/mod.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\2348f678e6_6e50480e",
+      "lang": "rust",
+      "path": "tokio/src/time/delay_queue.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\2348f678e6_eaf7f7ce",
+      "lang": "rust",
+      "path": "tokio/src/sync/rwlock.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\38092010c4_9547578f",
+      "lang": "rust",
+      "path": "tokio-timer/src/lib.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\38092010c4_e7c9c80b",
+      "lang": "rust",
+      "path": "tokio/src/lib.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\42d5a9fcd4_29099f05",
+      "lang": "rust",
+      "path": "tokio-util/src/sync/cancellation_token.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\5a1879c2d0_59bdb3b3",
+      "lang": "rust",
+      "path": "tokio/tests/sync_broadcast.rs",
+      "lattice": "Differ",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\8d0f102de8_7d26e24d",
+      "lang": "rust",
+      "path": "tokio-tcp/tests/tcp.rs",
+      "lattice": "Differ",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\8d0f102de8_c8feb633",
+      "lang": "rust",
+      "path": "tokio-sync/src/lib.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\8d0f102de8_e113b347",
+      "lang": "rust",
+      "path": "tokio/src/lib.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\9faea740df_6dbf6195",
+      "lang": "rust",
+      "path": "tokio/src/sync/broadcast.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\9faea740df_947a86cf",
+      "lang": "rust",
+      "path": "tokio/src/runtime/tests/queue.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\a8fe333cc4_55090df2",
+      "lang": "rust",
+      "path": "tokio/src/net/windows/named_pipe.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\cb08fbc6c3_41555840",
+      "lang": "rust",
+      "path": "tokio/src/runtime/tests/queue.rs",
+      "lattice": "Differ",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\ccb37c4f39_5e4c2876",
+      "lang": "rust",
+      "path": "tokio/src/util/mod.rs",
+      "lattice": "Differ",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\e3c3a56718_eec99d34",
+      "lang": "rust",
+      "path": "tokio/src/sync/broadcast.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\e56ff72fe7_2c974098",
+      "lang": "rust",
+      "path": "tokio/src/runtime/scheduler/multi_thread/queue.rs",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\tokio\\fd37fb0f17_8e85c037",
+      "lang": "rust",
+      "path": "src/reactor/mod.rs",
+      "lattice": "Parse",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\1d8727ec97_0505cabf",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/effect.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\1d8727ec97_12f64c11",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/directives.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\1d8727ec97_1a09b758",
+      "lang": "typescript",
+      "path": "packages/reactivity/__tests__/ref.spec.ts",
+      "lattice": "Exact",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\1d8727ec97_89f8cc1f",
+      "lang": "tsx",
+      "path": "packages/dts-test/defineComponent.test-d.tsx",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\1d8727ec97_c2b97da2",
+      "lang": "typescript",
+      "path": "packages/runtime-dom/src/directives/vOn.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\1d8727ec97_ff6c0e4a",
+      "lang": "typescript",
+      "path": "packages/runtime-core/__tests__/apiWatch.spec.ts",
+      "lattice": "Exact",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\1ea775633d_5f129797",
+      "lang": "typescript",
+      "path": "packages/runtime-core/__tests__/apiWatch.spec.ts",
+      "lattice": "Exact",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\26356264d2_1fb7fb12",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/directives.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\26356264d2_38724210",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/scheduler.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\26356264d2_4021f9bc",
+      "lang": "typescript",
+      "path": "packages/compiler-core/src/codegen.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\26356264d2_69bf3fe4",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/hmr.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\26356264d2_6b6c9f83",
+      "lang": "typescript",
+      "path": "packages/compiler-core/__tests__/scopeId.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\26356264d2_9131deb8",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/apiCreateApp.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\26356264d2_a6909162",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/renderer.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\26356264d2_d56f6a63",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/ref.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\468e0d95cf_8734e117",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/component.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\524e660e35_2352378d",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/effect.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\524e660e35_56dbeb59",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/computed.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\524e660e35_8e0a80ea",
+      "lang": "typescript",
+      "path": "packages/reactivity/__tests__/computed.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\58d827cb71_82ab8449",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/ref.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\58d827cb71_93928996",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/computed.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\5ae74144f2_77df4012",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/apiWatch.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\5ae74144f2_80d905ab",
+      "lang": "typescript",
+      "path": "packages/runtime-core/__tests__/apiTemplateRef.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\5ae74144f2_f406889e",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/ref.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\7d06ca3a83_3a5438e3",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/effect.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\7d06ca3a83_42dd7cc2",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/computed.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\7d06ca3a83_982f7370",
+      "lang": "typescript",
+      "path": "packages/runtime-dom/__tests__/customElement.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\801b8dea3b_868573bf",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/effect.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\982a145d38_59c4dd2c",
+      "lang": "typescript",
+      "path": "packages/compiler-sfc/src/compileScript.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\9f64d2b681_d7ac8a34",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/hydration.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\bb5c31e614_087d6d58",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/baseHandlers.ts",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\e12b10ac3e_d3fab4ba",
+      "lang": "typescript",
+      "path": "packages/compiler-sfc/src/parse.ts",
+      "lattice": "Parse",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\eaf5455d77_097e18c3",
+      "lang": "typescript",
+      "path": "packages/runtime-dom/__tests__/customElement.spec.ts",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\eaf5455d77_5730cdc4",
+      "lang": "typescript",
+      "path": "packages/dts-test/ref.test-d.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_087cf306",
+      "lang": "typescript",
+      "path": "packages/reactivity/__tests__/computed.spec.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_166b38ae",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/scheduler.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_332e21f6",
+      "lang": "typescript",
+      "path": "packages/compiler-core/src/codegen.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_5687d3de",
+      "lang": "typescript",
+      "path": "packages/compiler-core/src/ast.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_75ae03b5",
+      "lang": "typescript",
+      "path": "packages/shared/src/toDisplayString.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_864a4a2c",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/renderer.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_b3207017",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/componentEmits.ts",
+      "lattice": "Exact",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_b5dce47c",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/effect.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_cbc5b477",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/constants.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_e02f2184",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/errorHandling.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Differ"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_f1c3c3a9",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/collectionHandlers.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Format"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f15ba2c2e2_f363c8e6",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/computed.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f35080daf5_6b4d05f0",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/components/Teleport.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f35080daf5_d00b9edf",
+      "lang": "typescript",
+      "path": "packages/reactivity/src/collectionHandlers.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Exact"
+    },
+    {
+      "case": ".rustic\\tmp\\corpus\\vue-core\\f35080daf5_d3f71da2",
+      "lang": "typescript",
+      "path": "packages/runtime-core/src/componentProps.ts",
+      "lattice": "Conflict",
+      "mergiraf": "Conflict"
+    }
+  ]
+}
