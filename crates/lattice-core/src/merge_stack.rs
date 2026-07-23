@@ -4,14 +4,18 @@
 //! are never re-resolved; retraction is the first-class inverse (§3.4.2);
 //! derived files re-run their generator instead of merging (§3.4.3).
 
+use crate::algebra::commute::commute;
+use crate::algebra::model::{Decl, State};
+use crate::algebra::Op;
 use crate::change::{Confidence, Intent, VerificationResult};
 use crate::cst::materialize_file;
 use crate::hash::Hash;
 use crate::object::{EntryKind, Object};
 use crate::parsers::{hidden_conflicts, lang_for_path};
 use crate::repo::{inject_provenance, Repo};
-use crate::snapshot::{build_tree, flatten_tree, text_contents, FileMap};
-use crate::structural_merge::{merge_file, MergeStatus};
+use crate::snapshot::{build_tree, diff_to_ops, flatten_tree, text_contents, FileMap};
+use crate::structural_merge::{merge_file_idaware, MergeStatus};
+use crate::symbols::{extract_decls, SymbolTable};
 use crate::workspace::Workspace;
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -115,6 +119,94 @@ fn text_of(repo: &Repo, entry: Option<&(EntryKind, Hash)>) -> Result<Option<Stri
     }
 }
 
+/// Build the algebra `State` and symbol table for the base tree — the shared
+/// identity frame both sides' ops are computed against.
+fn base_model(base_texts: &BTreeMap<String, String>) -> (State, SymbolTable) {
+    let mut extracted = BTreeMap::new();
+    for (path, text) in base_texts {
+        let name = path.rsplit('/').next().unwrap_or(path);
+        extracted.insert(path.clone(), extract_decls(name, text));
+    }
+    let mut table = SymbolTable::default();
+    table.reconcile(&extracted);
+    let mut decls = BTreeMap::new();
+    for s in &table.symbols {
+        if s.live {
+            decls.insert(
+                s.id.clone(),
+                Decl {
+                    id: s.id.clone(),
+                    scope: s.path.clone(),
+                    name: s.name.clone(),
+                    body: String::new(),
+                    refs: BTreeSet::new(),
+                },
+            );
+        }
+    }
+    (State { decls, files: BTreeMap::new() }, table)
+}
+
+/// The typed ops for one side, computed against the shared base identity frame
+/// so ids line up across sides.
+fn aligned_ops(
+    base_table: &SymbolTable,
+    base_texts: &BTreeMap<String, String>,
+    side_texts: &BTreeMap<String, String>,
+) -> Vec<Op> {
+    diff_to_ops(base_texts, side_texts, &mut base_table.clone())
+}
+
+/// The base file a typed op pertains to (its declaration's home file).
+fn op_path(op: &Op, base_table: &SymbolTable) -> Option<String> {
+    match op {
+        Op::EditText { file, .. } => Some(file.clone()),
+        Op::AddDecl { scope, .. } => Some(scope.clone()),
+        _ => op.target_id().and_then(|id| base_table.get(id).map(|s| s.path.clone())),
+    }
+}
+
+/// For one file: the per-side rename maps (base name -> new name), but only
+/// when every op pair the two sides made on the *same* declaration commutes
+/// (the Engine-B gate). Returns empty maps otherwise, which disables the
+/// identity-aware compose and preserves the existing merge behaviour.
+fn idaware_renames(
+    path: &str,
+    base_table: &SymbolTable,
+    base_state: &State,
+    ops_ours: &[Op],
+    ops_theirs: &[Op],
+) -> (BTreeMap<String, String>, BTreeMap<String, String>) {
+    let empty = (BTreeMap::new(), BTreeMap::new());
+    let here = |ops: &[Op]| -> Vec<Op> {
+        ops.iter().filter(|o| op_path(o, base_table).as_deref() == Some(path)).cloned().collect()
+    };
+    let ours_here = here(ops_ours);
+    let theirs_here = here(ops_theirs);
+    for a in &ours_here {
+        for b in &theirs_here {
+            if a.target_id().is_some()
+                && a.target_id() == b.target_id()
+                && !commute(base_state, a, b, None, None)
+            {
+                return empty;
+            }
+        }
+    }
+    let renames = |ops: &[Op]| -> BTreeMap<String, String> {
+        let mut m = BTreeMap::new();
+        for op in ops {
+            if let Op::Rename { id, new_name } = op {
+                if let Some(sym) = base_table.get(id) {
+                    m.insert(sym.name.clone(), new_name.clone());
+                }
+            }
+        }
+        m
+    };
+    (renames(&ours_here), renames(&theirs_here))
+}
+
 /// Three-way merge of file maps through layers 1 and 2. `use_layer1` is
 /// false for command-originated changes (lower-confidence tier): both-side
 /// paths then always go through the structural machinery.
@@ -135,6 +227,15 @@ pub fn merge_trees(
     let mut strategies: BTreeMap<String, u32> = BTreeMap::new();
     let mut conflicts: Vec<FileConflict> = Vec::new();
     let mut derived: Vec<String> = Vec::new();
+
+    // Engine B: typed ops for each side against the shared base identity frame,
+    // used to compose renames with body edits (identity-aware merge).
+    let base_texts_all = text_contents(&repo.store, base_files)?;
+    let ours_texts_all = text_contents(&repo.store, ours_files)?;
+    let theirs_texts_all = text_contents(&repo.store, theirs_files)?;
+    let (base_state, base_table) = base_model(&base_texts_all);
+    let ops_ours = aligned_ops(&base_table, &base_texts_all, &ours_texts_all);
+    let ops_theirs = aligned_ops(&base_table, &base_texts_all, &theirs_texts_all);
 
     let mut paths: BTreeSet<&String> = BTreeSet::new();
     paths.extend(base_files.keys());
@@ -200,7 +301,11 @@ pub fn merge_trees(
             });
             continue;
         };
-        let outcome = merge_file(lang_for_path(path), &base_text, &ours_text, &theirs_text)?;
+        let outcome = {
+            let (lr, rr) =
+                idaware_renames(path, &base_table, &base_state, &ops_ours, &ops_theirs);
+            merge_file_idaware(lang_for_path(path), &base_text, &ours_text, &theirs_text, &lr, &rr)?
+        };
         for (k, v) in outcome.strategies {
             *strategies.entry(k).or_insert(0) += v;
         }
@@ -275,6 +380,7 @@ fn apply_side(merged: &mut FileMap, path: &str, side: Option<&(EntryKind, Hash)>
 }
 
 /// Outcome of landing a workspace through the stack.
+#[derive(Debug)]
 pub enum LandOutcome {
     Landed(Hash),
     Diverged(Hash),

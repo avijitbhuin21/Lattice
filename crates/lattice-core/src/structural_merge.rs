@@ -240,6 +240,188 @@ fn decl_merge(
     Some(order.iter().map(|k| merged[k].clone()).collect::<String>())
 }
 
+/// Rename the top-level declaration named `old` to `new` in `text`, touching
+/// only the declaration's own name token. Returns None if it is not found.
+fn rename_top_decl(lang: &str, text: &str, old: &str, new: &str) -> Option<String> {
+    let tree = parse(lang, text)?;
+    let src = text.as_bytes();
+    let root = tree.root_node();
+    let mut cursor = root.walk();
+    for node in root.children(&mut cursor) {
+        let target = if node.kind() == "export_statement" {
+            node.child_by_field_name("declaration").unwrap_or(node)
+        } else {
+            node
+        };
+        if let Some(name_node) = target.child_by_field_name("name") {
+            if &src[name_node.byte_range()] == old.as_bytes() {
+                let mut out = text.to_string();
+                out.replace_range(name_node.byte_range(), new);
+                return Some(out);
+            }
+        }
+    }
+    None
+}
+
+/// Identity-aware declaration merge: uses the typed rename ops (base name ->
+/// new name, per side) to match declarations across sides by identity rather
+/// than by current name, so a rename on one side composes with a body edit on
+/// the other. Conservative — returns None (falling back to a conflict) on
+/// anything it cannot compose with certainty.
+fn decl_merge_idaware(
+    lang: &str,
+    base: &str,
+    left: &str,
+    right: &str,
+    left_ren: &BTreeMap<String, String>,
+    right_ren: &BTreeMap<String, String>,
+    stats: &mut BTreeMap<String, u32>,
+) -> Option<String> {
+    let cb = decl_chunks(lang, base)?;
+    let cl = decl_chunks(lang, left)?;
+    let cr = decl_chunks(lang, right)?;
+    let mb: BTreeMap<&str, &str> = cb.iter().map(|(k, t, _)| (k.as_str(), t.as_str())).collect();
+    if mb.len() != cb.len() {
+        return None;
+    }
+
+    let l_rev: BTreeMap<&str, &str> =
+        left_ren.iter().map(|(b, n)| (n.as_str(), b.as_str())).collect();
+    let r_rev: BTreeMap<&str, &str> =
+        right_ren.iter().map(|(b, n)| (n.as_str(), b.as_str())).collect();
+    let canon = |key: &str, rev: &BTreeMap<&str, &str>| -> String {
+        match key.split_once(':') {
+            Some((kind, name)) => match rev.get(name) {
+                Some(base_name) => format!("{kind}:{base_name}"),
+                None => key.to_string(),
+            },
+            None => key.to_string(),
+        }
+    };
+    let cl_canon: BTreeMap<String, &str> =
+        cl.iter().map(|(k, t, _)| (canon(k, &l_rev), t.as_str())).collect();
+    let cr_canon: BTreeMap<String, &str> =
+        cr.iter().map(|(k, t, _)| (canon(k, &r_rev), t.as_str())).collect();
+    if cl_canon.len() != cl.len() || cr_canon.len() != cr.len() {
+        return None;
+    }
+
+    let mut merged: BTreeMap<String, String> = BTreeMap::new();
+    let mut all: Vec<String> = mb
+        .keys()
+        .map(|k| k.to_string())
+        .chain(cl_canon.keys().cloned())
+        .chain(cr_canon.keys().cloned())
+        .collect();
+    all.sort_unstable();
+    all.dedup();
+
+    for key in &all {
+        let b = mb.get(key.as_str()).copied();
+        let l = cl_canon.get(key).copied();
+        let r = cr_canon.get(key).copied();
+        if l == r {
+            if let Some(l) = l {
+                merged.insert(key.clone(), l.to_string());
+            }
+            continue;
+        }
+        if b == l {
+            if let Some(r) = r {
+                merged.insert(key.clone(), r.to_string());
+            }
+            continue;
+        }
+        if b == r {
+            if let Some(l) = l {
+                merged.insert(key.clone(), l.to_string());
+            }
+            continue;
+        }
+        // Both sides diverge from base: only the rename+body compose is safe.
+        let (Some(bt), Some(lt), Some(rt)) = (b, l, r) else {
+            return None;
+        };
+        let base_name = key.split_once(':').map(|(_, n)| n.to_string())?;
+        let l_new = left_ren.get(&base_name);
+        let r_new = right_ren.get(&base_name);
+        if let Some(l_new) = l_new {
+            if r_new.is_none()
+                && rename_top_decl(lang, lt, l_new, &base_name).as_deref() == Some(bt)
+                && rt != bt
+            {
+                let composed = rename_top_decl(lang, rt, &base_name, l_new)?;
+                merged.insert(key.clone(), composed);
+                continue;
+            }
+        }
+        if let Some(r_new) = r_new {
+            if l_new.is_none()
+                && rename_top_decl(lang, rt, r_new, &base_name).as_deref() == Some(bt)
+                && lt != bt
+            {
+                let composed = rename_top_decl(lang, lt, &base_name, r_new)?;
+                merged.insert(key.clone(), composed);
+                continue;
+            }
+        }
+        return None;
+    }
+
+    let mut order: Vec<String> = Vec::new();
+    for (k, _, _) in &cb {
+        if merged.contains_key(k) && !order.contains(k) {
+            order.push(k.clone());
+        }
+    }
+    for canon_keys in [&cl_canon, &cr_canon] {
+        for k in canon_keys.keys() {
+            if merged.contains_key(k) && !order.contains(k) {
+                order.push(k.clone());
+            }
+        }
+    }
+    if let Some(pos) = order.iter().position(|k| k == "__tail__") {
+        let tail = order.remove(pos);
+        order.push(tail);
+    }
+    bump(stats, "idaware_decl_merge");
+    Some(order.iter().map(|k| merged[k].clone()).collect::<String>())
+}
+
+/// Identity-aware merge entry point: run the normal pipeline first, then — only
+/// if it did not resolve — use the typed rename ops to compose a rename on one
+/// side with a body edit on the other. Falls back to the normal outcome on any
+/// uncertainty, so it can only ever turn a conflict into a clean merge.
+pub fn merge_file_idaware(
+    lang: Option<&str>,
+    base: &str,
+    left: &str,
+    right: &str,
+    left_ren: &BTreeMap<String, String>,
+    right_ren: &BTreeMap<String, String>,
+) -> Result<MergeOutcome> {
+    let base_out = merge_file(lang, base, left, right)?;
+    if base_out.status == MergeStatus::Clean {
+        return Ok(base_out);
+    }
+    let Some(lang) = lang else { return Ok(base_out) };
+    if left_ren.is_empty() && right_ren.is_empty() {
+        return Ok(base_out);
+    }
+    if !(parses_clean(lang, base) && parses_clean(lang, left) && parses_clean(lang, right)) {
+        return Ok(base_out);
+    }
+    let mut stats = base_out.strategies.clone();
+    if let Some(text) = decl_merge_idaware(lang, base, left, right, left_ren, right_ren, &mut stats) {
+        if parses_clean(lang, &text) {
+            return Ok(MergeOutcome { status: MergeStatus::Clean, text, strategies: stats });
+        }
+    }
+    Ok(base_out)
+}
+
 /// Full pipeline: line merge fast path, hunk strategies, then decl merge.
 pub fn merge_file(lang: Option<&str>, base: &str, left: &str, right: &str) -> Result<MergeOutcome> {
     let mut stats = BTreeMap::new();

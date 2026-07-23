@@ -38,7 +38,7 @@ Agents are driven through the `AgentDriver` trait; the default `ScriptedDriver`
 replays a fixed task. A real LLM-backed driver can implement the same trait
 without touching the runners.
 
-## Corpus (6 scenarios, 2 agents each)
+## Corpus (7 scenarios, 2 agents each)
 
 | scenario | Lattice | git |
 | --- | --- | --- |
@@ -47,13 +47,17 @@ without touching the runners.
 | disjoint decls (same file) | auto 100% | auto 100% |
 | same-line semantic conflict | safe 100% (diverges) | safe 100% (conflict) |
 | cross-file semantic break | safe 100% (diverges) | **BROKEN MERGE** (safe 0%) |
-| rename vs edit | safe 100% (diverges) | auto 100% (rename detection) |
+| rename vs edit (cross-file move) | safe 100% (diverges) | auto 100% (rename detection) |
+| rename vs body edit (same file) | **auto 100%** (Engine B composes) | auto 50% (conflict) |
 
-**Corpus totals:** Lattice auto 75% / safe 100%; git auto 83% / safe 83%.
+**Corpus totals:** Lattice auto 78.6% / safe 100%; git auto 78.6% / safe 85.7%.
 
-The story is nuanced and honest: Lattice's structural merge beats git on
-adjacent-decl edits and its reference tracking catches a cross-file break git
-silently merges into broken code — while git's mature rename detection
-auto-integrates a rename-vs-edit that Lattice conservatively diverges on.
+The `rename vs body edit` row is Engine B (typed-op commutation) wired into the
+live merge: a rename detected as a typed `Rename` op composes with the other
+side's body edit via `algebra::commute`, where git sees a same-line conflict.
 Across the corpus **Lattice never lost or corrupted anything (safe 100%)**;
-git's one silent broken merge drops it to 83% safe.
+git's one silent broken merge drops it to 85.7% safe.
+
+Still open (documented next increment): cross-file **move**-vs-edit compose
+needs multi-path coordination in `merge_trees`, so the `rename vs edit
+(cross-file move)` row still diverges rather than composing.

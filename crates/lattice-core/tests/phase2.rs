@@ -149,6 +149,50 @@ fn workspace_merge_same_file_structural_layer2() {
 }
 
 #[test]
+fn rename_versus_body_edit_composes_via_typed_ops() {
+    // Engine B: workspace renames a fn (body untouched); main edits the same
+    // fn's body. Name-based merge would conflict; identity-aware compose lands.
+    let (dir, repo) = init_repo(&[("src/lib.rs", "pub fn work() -> u32 { 1 }\n")]);
+    let mut ws = Workspace::create(&repo, "side").unwrap();
+    ws.materialize(&repo, None).unwrap();
+    write(&ws.tree_dir(), "src/lib.rs", "pub fn run() -> u32 { 1 }\n");
+    write(dir.path(), "src/lib.rs", "pub fn work() -> u32 { 42 }\n");
+    land(&repo, "Main edits work body");
+
+    let outcome =
+        land_workspace(&repo, "side", Intent { goal: "Rename work to run".into(), ..Default::default() })
+            .unwrap();
+    let LandOutcome::Landed(id) = outcome else { panic!("rename+body should compose, not diverge") };
+    let change = repo.get_change(&id).unwrap();
+    let files = lattice_core::snapshot::flatten_tree(&repo.store, &change.tree).unwrap();
+    let texts = lattice_core::snapshot::text_contents(&repo.store, &files).unwrap();
+    let lib = &texts["src/lib.rs"];
+    assert!(lib.contains("fn run"), "kept the rename: {lib}");
+    assert!(lib.contains("42"), "kept the body edit: {lib}");
+    assert!(!lib.contains("fn work"), "old name gone: {lib}");
+}
+
+#[test]
+fn rename_with_conflicting_body_edits_diverges() {
+    // One side renames AND changes the body; the other changes the body
+    // differently. Not a pure rename+body compose -> must still diverge.
+    let (dir, repo) = init_repo(&[("src/lib.rs", "pub fn work() -> u32 { 1 }\n")]);
+    let mut ws = Workspace::create(&repo, "side").unwrap();
+    ws.materialize(&repo, None).unwrap();
+    write(&ws.tree_dir(), "src/lib.rs", "pub fn run() -> u32 { 2 }\n");
+    write(dir.path(), "src/lib.rs", "pub fn work() -> u32 { 3 }\n");
+    land(&repo, "Main sets body to 3");
+
+    let outcome =
+        land_workspace(&repo, "side", Intent { goal: "Rename and set body to 2".into(), ..Default::default() })
+            .unwrap();
+    assert!(
+        matches!(outcome, LandOutcome::Diverged(_)),
+        "conflicting body edits must diverge, got {outcome:?}"
+    );
+}
+
+#[test]
 fn divergence_and_resolution_flow_with_replay() {
     let (dir, repo) = init_repo(&[("src/lib.rs", "fn f() { let x = 1; }\n")]);
     let mut ws = Workspace::create(&repo, "side").unwrap();

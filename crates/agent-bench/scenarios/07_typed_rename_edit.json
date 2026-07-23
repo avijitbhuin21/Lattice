@@ -1,0 +1,23 @@
+{
+  "name": "typed_rename_versus_body_edit",
+  "seed": 7,
+  "base": {
+    "src/lib.rs": "pub fn work() -> u32 { 1 }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "rename work to run",
+      "edits": { "src/lib.rs": "pub fn run() -> u32 { 1 }\n" },
+      "expect_present": ["fn run"],
+      "expect": "merge"
+    },
+    {
+      "name": "bob",
+      "goal": "change work body to 42",
+      "edits": { "src/lib.rs": "pub fn work() -> u32 { 42 }\n" },
+      "expect_present": ["42"],
+      "expect": "merge"
+    }
+  ]
+}
