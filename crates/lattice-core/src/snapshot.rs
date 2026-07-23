@@ -53,6 +53,10 @@ pub struct SnapStatEntry {
     pub mtime_ms: u128,
     pub kind: EntryKind,
     pub hash: Hash,
+    /// Wall-clock ms when recorded; a file whose mtime is not strictly older is
+    /// racily-clean and must be re-read (see workspace::StatEntry).
+    #[serde(default)]
+    pub recorded_ms: u128,
 }
 
 /// What a cached snapshot actually did — the monorepo perf instrument.
@@ -67,6 +71,14 @@ fn mtime_millis(meta: &std::fs::Metadata) -> u128 {
     meta.modified()
         .ok()
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_millis())
+        .unwrap_or(0)
+}
+
+/// Current wall-clock time in ms, on the same clock as file mtimes.
+fn now_millis() -> u128 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0)
 }
@@ -106,7 +118,7 @@ pub fn snapshot_dir_cached(
         stats.files += 1;
         let mtime_ms = mtime_millis(&meta);
         if let Some(hit) = cache.remove(&rel) {
-            if hit.size == meta.len() && hit.mtime_ms == mtime_ms {
+            if hit.size == meta.len() && hit.mtime_ms == mtime_ms && hit.mtime_ms < hit.recorded_ms {
                 files.insert(rel.clone(), (hit.kind, hit.hash.clone()));
                 fresh.insert(rel, hit);
                 continue;
@@ -117,7 +129,7 @@ pub fn snapshot_dir_cached(
         let (kind, hash) = ingest_file(store, &name, &bytes)?;
         stats.rehashed += 1;
         files.insert(rel.clone(), (kind, hash.clone()));
-        fresh.insert(rel, SnapStatEntry { size: meta.len(), mtime_ms, kind, hash });
+        fresh.insert(rel, SnapStatEntry { size: meta.len(), mtime_ms, kind, hash, recorded_ms: now_millis() });
     }
     std::fs::write(cache_path, serde_json::to_vec(&fresh)?)?;
     Ok((files, stats))

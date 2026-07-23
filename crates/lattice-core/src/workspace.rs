@@ -14,13 +14,20 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// Stat-cache entry: if size+mtime match, the cached hash is trusted.
+/// Stat-cache entry: the cached hash is trusted only when size+mtime match AND
+/// the entry is not racily-clean (see `recorded_ms`).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct StatEntry {
     pub size: u64,
     pub mtime_ms: u64,
     pub kind: EntryKind,
     pub hash: Hash,
+    /// Wall-clock ms when this entry was recorded. If a file's mtime is not
+    /// strictly older than this, the entry is "racily clean" (git's term): the
+    /// file may have been rewritten within the same clock tick as caching, so
+    /// its hash cannot be trusted on stat alone and must be re-read.
+    #[serde(default)]
+    pub recorded_ms: u64,
 }
 
 /// The workspace manifest — the sole source of truth for workspace state.
@@ -64,6 +71,14 @@ fn mtime_ms(meta: &fs::Metadata) -> u64 {
     meta.modified()
         .ok()
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+/// Current wall-clock time in ms, on the same clock as file mtimes.
+fn now_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
 }
@@ -177,6 +192,7 @@ impl Workspace {
                     mtime_ms: mtime_ms(&meta),
                     kind: *kind,
                     hash: hash.clone(),
+                    recorded_ms: now_ms(),
                 },
             );
             self.manifest.materialized.insert(path.clone());
@@ -221,8 +237,11 @@ impl Workspace {
             on_disk.insert(rel.clone());
             let meta = entry.metadata()?;
             let cached = self.manifest.stat_cache.get(&rel);
-            let stat_clean = cached
-                .is_some_and(|c| c.size == meta.len() && c.mtime_ms == mtime_ms(&meta));
+            let stat_clean = cached.is_some_and(|c| {
+                c.size == meta.len()
+                    && c.mtime_ms == mtime_ms(&meta)
+                    && c.mtime_ms < c.recorded_ms
+            });
             let (kind, hash) = if stat_clean && !hints.contains(&rel) {
                 let c = cached.unwrap();
                 (c.kind, c.hash.clone())
@@ -232,7 +251,13 @@ impl Workspace {
                 let (kind, hash) = ingest_file(&repo.store, &name, &bytes)?;
                 self.manifest.stat_cache.insert(
                     rel.clone(),
-                    StatEntry { size: meta.len(), mtime_ms: mtime_ms(&meta), kind, hash: hash.clone() },
+                    StatEntry {
+                        size: meta.len(),
+                        mtime_ms: mtime_ms(&meta),
+                        kind,
+                        hash: hash.clone(),
+                        recorded_ms: now_ms(),
+                    },
                 );
                 (kind, hash)
             };
