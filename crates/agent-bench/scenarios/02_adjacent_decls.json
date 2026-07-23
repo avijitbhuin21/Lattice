@@ -1,0 +1,23 @@
+{
+  "name": "adjacent_decls_same_file",
+  "seed": 2,
+  "base": {
+    "src/lib.rs": "pub fn keep() -> u32 { 0 }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "add function from_alice",
+      "edits": { "src/lib.rs": "pub fn keep() -> u32 { 0 }\n\npub fn from_alice() -> u32 { 1 }\n" },
+      "expect_present": ["from_alice"],
+      "expect": "merge"
+    },
+    {
+      "name": "bob",
+      "goal": "add function from_bob",
+      "edits": { "src/lib.rs": "pub fn keep() -> u32 { 0 }\n\npub fn from_bob() -> u32 { 2 }\n" },
+      "expect_present": ["from_bob"],
+      "expect": "merge"
+    }
+  ]
+}

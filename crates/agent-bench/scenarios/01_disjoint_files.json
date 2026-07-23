@@ -1,0 +1,24 @@
+{
+  "name": "disjoint_files",
+  "seed": 1,
+  "base": {
+    "src/a.rs": "pub fn a() -> u32 { 1 }\n",
+    "src/b.rs": "pub fn b() -> u32 { 2 }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "change a to return 10",
+      "edits": { "src/a.rs": "pub fn a() -> u32 { 10 }\n" },
+      "expect_present": ["fn a() -> u32 { 10 }"],
+      "expect": "merge"
+    },
+    {
+      "name": "bob",
+      "goal": "change b to return 20",
+      "edits": { "src/b.rs": "pub fn b() -> u32 { 20 }\n" },
+      "expect_present": ["fn b() -> u32 { 20 }"],
+      "expect": "merge"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "same_line_semantic_conflict",
+  "seed": 4,
+  "base": {
+    "src/lib.rs": "pub fn f() -> u32 { let x = 1; x }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "set x to 2",
+      "edits": { "src/lib.rs": "pub fn f() -> u32 { let x = 2; x }\n" },
+      "expect_present": ["let x = 2"],
+      "expect": "diverge"
+    },
+    {
+      "name": "bob",
+      "goal": "set x to 3",
+      "edits": { "src/lib.rs": "pub fn f() -> u32 { let x = 3; x }\n" },
+      "expect_present": ["let x = 3"],
+      "expect": "diverge"
+    }
+  ]
+}

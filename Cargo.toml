@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/lattice-core", "crates/lat", "crates/lattice-diff-wasm"]
+members = ["crates/lattice-core", "crates/lat", "crates/lattice-diff-wasm", "crates/agent-bench"]
 
 [workspace.package]
 version = "0.1.0"

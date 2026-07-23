@@ -1,0 +1,25 @@
+{
+  "name": "rename_versus_edit",
+  "seed": 6,
+  "base": {
+    "src/util.rs": "pub fn work() -> u32 { 1 }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "move util.rs to helpers.rs",
+      "edits": { "src/helpers.rs": "pub fn work() -> u32 { 1 }\n" },
+      "deletes": ["src/util.rs"],
+      "expect_present": ["src/helpers.rs"],
+      "expect_absent": ["src/util.rs"],
+      "expect": "diverge"
+    },
+    {
+      "name": "bob",
+      "goal": "change work to return 42",
+      "edits": { "src/util.rs": "pub fn work() -> u32 { 42 }\n" },
+      "expect_present": ["{ 42 }"],
+      "expect": "diverge"
+    }
+  ]
+}

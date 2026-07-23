@@ -1,0 +1,23 @@
+{
+  "name": "disjoint_decls_same_file",
+  "seed": 3,
+  "base": {
+    "src/lib.rs": "pub fn alpha() -> u32 { one() }\n\npub fn beta() -> u32 { two() }\n\nfn one() -> u32 { 1 }\n\nfn two() -> u32 { 2 }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "rewire alpha to call one_changed",
+      "edits": { "src/lib.rs": "pub fn alpha() -> u32 { one_changed() }\n\npub fn beta() -> u32 { two() }\n\nfn one() -> u32 { 1 }\n\nfn one_changed() -> u32 { 11 }\n\nfn two() -> u32 { 2 }\n" },
+      "expect_present": ["one_changed"],
+      "expect": "merge"
+    },
+    {
+      "name": "bob",
+      "goal": "rewire beta to call two_changed",
+      "edits": { "src/lib.rs": "pub fn alpha() -> u32 { one() }\n\npub fn beta() -> u32 { two_changed() }\n\nfn one() -> u32 { 1 }\n\nfn two() -> u32 { 2 }\n\nfn two_changed() -> u32 { 22 }\n" },
+      "expect_present": ["two_changed"],
+      "expect": "merge"
+    }
+  ]
+}

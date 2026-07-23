@@ -1,0 +1,26 @@
+{
+  "name": "cross_file_semantic_break",
+  "seed": 5,
+  "base": {
+    "src/api.rs": "pub fn helper() -> u32 { 1 }\n\npub fn other() -> u32 { 2 }\n",
+    "src/main.rs": "use crate::api::other;\n\npub fn run() -> u32 { other() }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "remove helper, it looks unused",
+      "edits": { "src/api.rs": "pub fn other() -> u32 { 2 }\n" },
+      "expect_absent": ["pub fn helper"],
+      "expect": "diverge"
+    },
+    {
+      "name": "bob",
+      "goal": "add run2 that calls helper",
+      "edits": { "src/main.rs": "use crate::api::other;\n\npub fn run() -> u32 { other() }\n\npub fn run2() -> u32 { helper() }\n" },
+      "expect_present": ["run2"],
+      "expect": "diverge"
+    }
+  ],
+  "broken_if": { "present": "helper()", "absent": "pub fn helper" }
+}
+
