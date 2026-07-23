@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lattice — human view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="frame">
+  <aside class="rail">
+    <h1 class="wordmark">Lattice</h1>
+    <p class="tagline">the human view</p>
+    <nav id="nav">
+      <a href="#/changes" data-view="changes"><span class="key">01</span>Changes</a>
+      <a href="#/proposals" data-view="proposals"><span class="key">02</span>Proposals</a>
+      <a href="#/divergences" data-view="divergences"><span class="key">03</span>Divergences</a>
+      <a href="#/knowledge" data-view="knowledge"><span class="key">04</span>Knowledge</a>
+      <a href="#/search" data-view="search"><span class="key">05</span>Search</a>
+      <a href="#/advisory" data-view="advisory"><span class="key">06</span>Advisory</a>
+      <a href="#/trust" data-view="trust"><span class="key">07</span>Trust</a>
+    </nav>
+    <div class="rail-foot">
+      <span class="dot"></span> local store
+    </div>
+  </aside>
+  <main id="main" class="content"></main>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -11,6 +11,8 @@ pub fn lang_for_path(path: &str) -> Option<&'static str> {
         "rs" => Some("rust"),
         "ts" | "mts" | "cts" => Some("typescript"),
         "tsx" => Some("tsx"),
+        "py" | "pyi" => Some("python"),
+        "js" | "mjs" | "cjs" | "jsx" => Some("javascript"),
         _ => None,
     }
 }
@@ -20,6 +22,8 @@ fn language(lang: &str) -> Option<tree_sitter::Language> {
         "rust" => Some(tree_sitter_rust::LANGUAGE.into()),
         "typescript" => Some(tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()),
         "tsx" => Some(tree_sitter_typescript::LANGUAGE_TSX.into()),
+        "python" => Some(tree_sitter_python::LANGUAGE.into()),
+        "javascript" => Some(tree_sitter_javascript::LANGUAGE.into()),
         _ => None,
     }
 }
@@ -40,6 +44,8 @@ pub fn parses_clean(lang: &str, text: &str) -> bool {
 pub fn commutative_parents(lang: &str) -> &'static [&'static str] {
     match lang {
         "rust" => &["source_file", "declaration_list", "field_declaration_list", "enum_variant_list"],
+        // Python: only module-level defs commute; suites are order-sensitive.
+        "python" => &["module"],
         _ => &["program", "class_body", "enum_body", "object_type", "interface_body"],
     }
 }
@@ -56,6 +62,11 @@ pub fn def_name_types(lang: &str) -> &'static [&'static str] {
             "function_item", "struct_item", "enum_item", "trait_item", "const_item",
             "static_item", "type_item", "mod_item", "union_item", "macro_definition",
             "function_signature_item",
+        ],
+        "python" => &["function_definition", "class_definition"],
+        "javascript" => &[
+            "function_declaration", "generator_function_declaration", "class_declaration",
+            "method_definition", "variable_declarator",
         ],
         _ => &[
             "function_declaration", "class_declaration", "abstract_class_declaration",

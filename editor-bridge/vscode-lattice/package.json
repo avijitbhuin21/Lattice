@@ -1,0 +1,45 @@
+{
+  "name": "lattice-editor-bridge",
+  "displayName": "Lattice Editor Bridge",
+  "description": "Emits typed Lattice operations (rename, move) from VS Code instead of text diffs.",
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.85.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "lattice.renameSymbol",
+        "title": "Lattice: Rename Symbol (typed op)"
+      },
+      {
+        "command": "lattice.moveDecl",
+        "title": "Lattice: Move Declaration to File (typed op)"
+      },
+      {
+        "command": "lattice.outline",
+        "title": "Lattice: Outline Current File"
+      },
+      {
+        "command": "lattice.def",
+        "title": "Lattice: Definition of Symbol at Cursor"
+      },
+      {
+        "command": "lattice.refs",
+        "title": "Lattice: References of Symbol at Cursor"
+      },
+      {
+        "command": "lattice.search",
+        "title": "Lattice: Semantic Search"
+      },
+      {
+        "command": "lattice.knowledge",
+        "title": "Lattice: Project Knowledge"
+      },
+      {
+        "command": "lattice.humanView",
+        "title": "Lattice: Open Human View (lat serve)"
+      }
+    ]
+  }
+}

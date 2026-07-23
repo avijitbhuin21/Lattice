@@ -46,6 +46,83 @@ pub fn snapshot_dir(store: &Store, dir: &Path) -> Result<FileMap> {
     Ok(files)
 }
 
+/// Stat-cache entry for the repo-level snapshot cache (monorepo fast path).
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct SnapStatEntry {
+    pub size: u64,
+    pub mtime_ms: u128,
+    pub kind: EntryKind,
+    pub hash: Hash,
+}
+
+/// What a cached snapshot actually did — the monorepo perf instrument.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SnapshotStats {
+    pub files: usize,
+    /// Files re-read + re-hashed (stat mismatch or cache miss).
+    pub rehashed: usize,
+}
+
+fn mtime_millis(meta: &std::fs::Metadata) -> u128 {
+    meta.modified()
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_millis())
+        .unwrap_or(0)
+}
+
+/// Snapshot with a persistent stat cache (Git's stat-cache algorithm at repo
+/// scope): size+mtime matches reuse the stored hash without reading the file,
+/// so warm `status`/`land` cost stats — not reads — on monorepo-sized trees.
+pub fn snapshot_dir_cached(
+    store: &Store,
+    dir: &Path,
+    cache_path: &Path,
+) -> Result<(FileMap, SnapshotStats)> {
+    let mut cache: BTreeMap<String, SnapStatEntry> = std::fs::read(cache_path)
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    let mut files = FileMap::new();
+    let mut fresh: BTreeMap<String, SnapStatEntry> = BTreeMap::new();
+    let mut stats = SnapshotStats::default();
+    let walker = walkdir::WalkDir::new(dir).into_iter().filter_entry(|e| {
+        !(e.file_type().is_dir()
+            && e.file_name()
+                .to_str()
+                .is_some_and(|n| SKIP_DIRS.contains(&n)))
+    });
+    for entry in walker {
+        let entry = entry?;
+        if !entry.file_type().is_file() {
+            continue;
+        }
+        let rel = entry
+            .path()
+            .strip_prefix(dir)?
+            .to_string_lossy()
+            .replace('\\', "/");
+        let meta = entry.metadata()?;
+        stats.files += 1;
+        let mtime_ms = mtime_millis(&meta);
+        if let Some(hit) = cache.remove(&rel) {
+            if hit.size == meta.len() && hit.mtime_ms == mtime_ms {
+                files.insert(rel.clone(), (hit.kind, hit.hash.clone()));
+                fresh.insert(rel, hit);
+                continue;
+            }
+        }
+        let bytes = std::fs::read(entry.path())?;
+        let name = entry.file_name().to_string_lossy();
+        let (kind, hash) = ingest_file(store, &name, &bytes)?;
+        stats.rehashed += 1;
+        files.insert(rel.clone(), (kind, hash.clone()));
+        fresh.insert(rel, SnapStatEntry { size: meta.len(), mtime_ms, kind, hash });
+    }
+    std::fs::write(cache_path, serde_json::to_vec(&fresh)?)?;
+    Ok((files, stats))
+}
+
 /// Build nested Tree objects from a flat file map; returns the root hash.
 pub fn build_tree(store: &Store, files: &FileMap) -> Result<Hash> {
     fn build(store: &Store, entries: &BTreeMap<String, (EntryKind, Hash)>) -> Result<Hash> {

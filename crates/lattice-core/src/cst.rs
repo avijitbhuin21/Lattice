@@ -35,6 +35,14 @@ fn typescript_language() -> tree_sitter::Language {
     tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into()
 }
 
+fn python_language() -> tree_sitter::Language {
+    tree_sitter_python::LANGUAGE.into()
+}
+
+fn javascript_language() -> tree_sitter::Language {
+    tree_sitter_javascript::LANGUAGE.into()
+}
+
 /// The versioned grammar registry. Versions are part of node identity: a
 /// grammar upgrade produces new nodes and never rewrites parsed history.
 pub fn grammars() -> &'static [Grammar] {
@@ -53,6 +61,20 @@ pub fn grammars() -> &'static [Grammar] {
                 version: "0.23",
                 extensions: &["ts", "tsx", "mts", "cts"],
                 language: typescript_language,
+                vetted_bad: AtomicBool::new(false),
+            },
+            Grammar {
+                name: "python",
+                version: "0.25",
+                extensions: &["py", "pyi"],
+                language: python_language,
+                vetted_bad: AtomicBool::new(false),
+            },
+            Grammar {
+                name: "javascript",
+                version: "0.25",
+                extensions: &["js", "mjs", "cjs", "jsx"],
+                language: javascript_language,
                 vetted_bad: AtomicBool::new(false),
             },
         ]
@@ -212,5 +234,52 @@ pub fn materialize_file(store: &Store, kind: EntryKind, hash: &Hash) -> Result<V
             Ok(out)
         }
         (kind, obj) => bail!("entry kind {kind:?} does not match object {obj:?}"),
+    }
+}
+
+/// Export a stored file as a plain JSON tree for client-side (WASM)
+/// structural rendering: CST files expand into `{kind, gap, text?, children}`
+/// nodes straight from the store — no re-parsing anywhere.
+pub fn export_json(store: &Store, kind: EntryKind, hash: &Hash) -> Result<serde_json::Value> {
+    match (kind, store.get(hash)?) {
+        (EntryKind::Cst, Object::CstFile { root, grammar }) => Ok(serde_json::json!({
+            "type": "cst",
+            "grammar": grammar,
+            "root": export_node(store, &root, "")?,
+        })),
+        _ => {
+            let bytes = materialize_file(store, kind, hash)?;
+            match String::from_utf8(bytes) {
+                Ok(text) => Ok(serde_json::json!({ "type": "text", "text": text })),
+                Err(_) => Ok(serde_json::json!({ "type": "binary" })),
+            }
+        }
+    }
+}
+
+fn export_node(store: &Store, hash: &Hash, gap: &str) -> Result<serde_json::Value> {
+    match store.get(hash)? {
+        Object::Node(node) => {
+            let children = node
+                .children
+                .iter()
+                .map(|c| export_node(store, &c.hash, &c.gap))
+                .collect::<Result<Vec<_>>>()?;
+            Ok(serde_json::json!({
+                "id": hash.0,
+                "kind": node.kind,
+                "gap": gap,
+                "text": node.text,
+                "children": children,
+            }))
+        }
+        Object::Tombstone { why, .. } => Ok(serde_json::json!({
+            "id": hash.0,
+            "kind": "[redacted]",
+            "gap": gap,
+            "text": format!("[redacted: {why}]"),
+            "children": [],
+        })),
+        other => bail!("expected CST node, found {other:?}"),
     }
 }

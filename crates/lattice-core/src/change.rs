@@ -15,6 +15,12 @@ pub struct Intent {
     pub constraints: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub claims: Vec<String>,
+    /// Divergence this change resolves, if any (resolutions-as-changes).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolves: Option<Hash>,
+    /// Change this change retracts, if any (§3.4.2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retracts: Option<Hash>,
 }
 
 /// Provenance stamped by the runtime executing the write — never supplied by
@@ -37,6 +43,27 @@ pub struct VerificationResult {
     pub passed: bool,
     pub detail: String,
     pub when_unix: u64,
+    /// Identity that ran the verifier (runtime-injected). Detects
+    /// self-dealing: evidence provided only by the change's own author.
+    #[serde(default)]
+    pub runner: String,
+    /// Advisory results never block the gate (quarantined-flaky or
+    /// configured advisory verifiers, §4.13/§3.7).
+    #[serde(default)]
+    pub advisory: bool,
+    /// Drift metrics reported by advisory verifiers (§4.13): complexity
+    /// deltas, duplication scores, API-surface size... higher = worse.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub metrics: std::collections::BTreeMap<String, f64>,
+    /// True when served from the evidence cache instead of a fresh run.
+    #[serde(default)]
+    pub cached: bool,
+    /// Content hash of the verifier's input set (§3.4.1).
+    #[serde(default)]
+    pub input_hash: String,
+    /// Structured failure names (§4.7) — diffable across runs.
+    #[serde(default)]
+    pub failures: Vec<String>,
 }
 
 /// Auto-generated human view: prose summary plus a classic unified diff.
@@ -44,6 +71,16 @@ pub struct VerificationResult {
 pub struct HumanRender {
     pub prose: String,
     pub unified_diff: String,
+}
+
+/// Confidence tier (§3.3.2): command-originated changes carry weaker typed
+/// intent and skip layer-1 commutation reasoning during merges.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Confidence {
+    #[default]
+    Normal,
+    CommandOriginated,
 }
 
 /// A change: operations + intent + provenance + evidence (§3.3).
@@ -57,6 +94,8 @@ pub struct Change {
     pub human_render: HumanRender,
     /// Root tree hash of the resulting snapshot.
     pub tree: Hash,
+    #[serde(default)]
+    pub confidence: Confidence,
 }
 
 impl Change {

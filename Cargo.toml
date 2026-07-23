@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/lattice-core", "crates/lat"]
+members = ["crates/lattice-core", "crates/lat", "crates/lattice-diff-wasm"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,6 +9,7 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 anyhow = "1"
+axum = "0.8"
 base64 = "0.22"
 blake3 = "1"
 clap = { version = "4", features = ["derive"] }
@@ -18,7 +19,10 @@ reflink-copy = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 similar = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
 tree-sitter = "0.25"
+tree-sitter-javascript = "0.25"
+tree-sitter-python = "0.25"
 tree-sitter-rust = "0.24"
 tree-sitter-typescript = "0.23"
 uuid = { version = "1", features = ["v4"] }

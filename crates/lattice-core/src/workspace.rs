@@ -155,6 +155,7 @@ impl Workspace {
             None => base.keys().collect(),
         };
         let mut count = 0usize;
+        let mut newly: Vec<String> = Vec::new();
         for path in wanted {
             let Some((kind, hash)) = base.get(path) else {
                 bail!("path not in workspace base: {path}");
@@ -179,8 +180,13 @@ impl Workspace {
                 },
             );
             self.manifest.materialized.insert(path.clone());
+            newly.push(path.clone());
             count += 1;
         }
+        // §4.11 tier-1 extension: a materialized file is a read premise as of
+        // the workspace base — external tools reading it bypass the query
+        // API, so capture the read here.
+        crate::readset::record_file_reads(repo, &newly, &self.manifest.base)?;
         self.manifest.last_active_unix = now_unix();
         self.save()?;
         Ok(count)
@@ -314,4 +320,94 @@ pub fn gc(repo: &Repo, max_idle_secs: u64) -> Result<Vec<String>> {
         }
     }
     Ok(removed)
+}
+/// ── Materialization capability ladder (§3.6.1) ─────────────────────────
+///
+/// Tier 1 is the opt-in virtual-FS layer: ProjFS (Windows), FUSE (Linux),
+/// NFS-loopback (macOS). The trait below is the full contract an OS adapter
+/// must implement; everything above the storage layer speaks manifests, so
+/// no caller knows (or cares) which tier is live. Native driver adapters are
+/// deployment artifacts (per §3.6.1 they are 10–30k lines of kernel-adjacent
+/// code); this crate ships the probe, the selection plumbing, and the
+/// portable tiers they fall back to.
+pub trait VfsBackend {
+    /// Present the base tree as virtual entries under the workspace dir.
+    fn project(&mut self, base: &crate::snapshot::FileMap) -> anyhow::Result<()>;
+    /// Hydrate one placeholder on first access; returns the exact read-set
+    /// entry the access implies (tier 1's "exact read-sets" superpower).
+    fn hydrate(&mut self, path: &str) -> anyhow::Result<Vec<u8>>;
+    /// Tear the projection down, leaving materialized-on-write files behind.
+    fn unmount(&mut self) -> anyhow::Result<()>;
+}
+
+/// One materialization tier, best-first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Tier {
+    VirtualFs,
+    CowClone,
+    SparseCopy,
+}
+
+/// Why tier 1 is (or isn't) usable right now.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Tier1Status {
+    /// OS support detected AND the store opted in — an adapter can mount.
+    Available,
+    /// OS support detected but the store has not opted in (`vfs_opt_in`).
+    OptedOut,
+    /// No OS-level virtual FS support found on this machine.
+    Unsupported,
+}
+
+/// The probed capability ladder.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct TierReport {
+    pub tier1: Tier1Status,
+    /// Tier 2 (CoW clone) is attempted per-file with byte-verified fallback.
+    pub tier2_cow_clone: bool,
+    /// Tier 3 (sparse copy) is the universal floor — always true.
+    pub tier3_sparse_copy: bool,
+    /// The tier workspaces will actually use.
+    pub selected: Tier,
+}
+
+/// OS-level tier-1 support: ProjFS library on Windows, /dev/fuse on Linux,
+/// NFS loopback on macOS (always present).
+fn tier1_os_support() -> bool {
+    if cfg!(target_os = "windows") {
+        std::path::Path::new(r"C:\Windows\System32\ProjectedFSLib.dll").exists()
+    } else if cfg!(target_os = "macos") {
+        true
+    } else {
+        std::path::Path::new("/dev/fuse").exists()
+    }
+}
+
+/// Probe the ladder and pick the best usable tier. Tier 1 requires BOTH
+/// OS support and the store's explicit opt-in; with no adapter mounted the
+/// selection falls through to the portable tiers, and the manifest remains
+/// the sole source of truth either way.
+pub fn probe_tiers(repo: &Repo) -> Result<TierReport> {
+    let opted_in = repo.config()?.vfs_opt_in;
+    let os_ok = tier1_os_support();
+    let tier1 = match (os_ok, opted_in) {
+        (true, true) => Tier1Status::Available,
+        (true, false) => Tier1Status::OptedOut,
+        (false, _) => Tier1Status::Unsupported,
+    };
+    let selected = if tier1 == Tier1Status::Available {
+        Tier::VirtualFs
+    } else {
+        // Tier 2 falls back per-file to tier 3 inside cow_clone_if_identical;
+        // the ladder's floor is always selectable.
+        Tier::CowClone
+    };
+    Ok(TierReport {
+        tier1,
+        tier2_cow_clone: true,
+        tier3_sparse_copy: true,
+        selected,
+    })
 }

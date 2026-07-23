@@ -65,6 +65,10 @@ pub enum Object {
     CstFile { root: Hash, grammar: String },
     /// A landed change (§3.3).
     Change(Box<crate::change::Change>),
+    /// A first-class divergence: a storable, syncable true conflict.
+    Divergence(Box<crate::merge_stack::Divergence>),
+    /// A proposal: change + machine-checkable claims, awaiting the gate.
+    Proposal(Box<crate::proposal::Proposal>),
     /// Redaction tombstone: replaces a node's content in place. The original
     /// hash stays the object's address so parent hashes remain valid.
     Tombstone {

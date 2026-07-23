@@ -489,6 +489,35 @@ multiple gates with explicit trust boundaries; it does not resurrect ambient sym
 
 ---
 
+## 3.11 Claim taxonomy & intent schema
+
+> **Status: IMPLEMENTED (v0.2).** `claims.rs` + gate enforcement in the proposal/two-phase land
+> paths; intent lint attached as advisory evidence at every land. Standing red-team suite:
+> `crates/lattice-core/tests/redteam.rs` + `SECURITY-REDTEAM.md` (risk #9).
+
+"Green" must mean something (risk #4), so claims are typed by checkability:
+
+- **`verifier:<name>`** — machine-checkable: the named verifier must be green in this change's
+  evidence. Missing evidence counts as *failed* — an uncheckable promise is not green.
+- **`metric:<verifier>/<metric><=<bound>`** — machine-checkable against advisory drift metrics
+  (§4.13), e.g. `metric:drift/complexity<=12`.
+- **Free text** — honest, human-readable, and worth nothing to the gate.
+
+Enforcement: a **failed** checkable claim always blocks auto-land — even under review override,
+because a change that lies about its own evidence must have the lie removed, not waved through.
+Unverifiable free-text claims block only under the `require_checkable_claims` policy, which
+owners set on stores where "green" is a promise to downstream automation.
+
+The **intent record schema** (risk #5) stays deliberately loose — goal, optional task,
+constraints, claims, resolves/retracts links — because a schema tight enough to force honesty
+does not exist. Instead intent quality is *verifier-linted*: every land runs `lint_intent`
+(noise-word goals, empty claims, no checkable claims) and attaches findings as an **advisory**
+`intent-lint` evidence entry. Sloppy intent never blocks a land; it accumulates on the change
+graph, drags the author's advisory record (§4.5), and routes review (§4.13) — the same treatment
+as any other drift metric.
+
+---
+
 # Part IV — The Agent Wishlist
 
 Beyond fixing Git's failures — features I would want *because I'm the one using this*, in rough
@@ -686,12 +715,28 @@ validated earliest.
   Merkle DAG are brutal.
 
 ## Phase 2 — Workspaces + the merge stack
+> **Status: COMPLETE (v0.2).** Workspaces are O(1) pointers with lazy materialization, a
+> reflink/clonefile/Dev-Drive CoW backend, and stat-cache manifest reconciliation
+> (`workspace.rs`). The full three-layer land pipeline ships in `merge_stack.rs`: disjoint-path
+> commutation, the phase0-validated structural merge (line fast path → hunk strategies → decl
+> merge) with reference-tracked hidden-conflict detection, and a verification gate that blocks
+> red lands and attaches evidence. Divergences are first-class stored objects carrying both
+> intents; resolutions are changes and replay by conflict signature; retraction, derived-file
+> regeneration, command capture (lower-confidence tier), and transactional sessions included.
 - CoW workspaces with lazy materialization.
 - Full three-layer land pipeline: commutation → structural merge → verification gate.
 - Divergence objects carrying both intents; manual resolution flow.
 - Transactional multi-file edit sessions (§4.8).
 
 ## Phase 3 — The agent API
+> **Status: COMPLETE (v0.2).** Query engine in `query.rs` (outlines, single-symbol defs,
+> references, symbol-granular deltas — every read takes `as_of` and lands in the session's
+> read-set), history query language + regression-as-index-lookup over stored evidence,
+> structured edit API with write-time op capture (`edit_api.rs`, `lat edit`), append-only
+> event log with daemon push subscriptions, TTL presence signals, and §4.11 read-set
+> enforcement (stale premises block the land until re-read). Editor bridge scaffold at
+> `editor-bridge/vscode-lattice/`. Token-spend benchmark: outline = 29% of whole-file bytes,
+> single-symbol read <1%; task-success benchmarking needs live agent runs (deferred).
 - The query engine: symbol-level reads, outlines, references, history queries, `as_of` reads
   (§4.1, §4.10).
 - Structured edit API (typed operations in, no text diffing).
@@ -702,6 +747,15 @@ validated earliest.
   agent's toolset and measure token spend + task success vs. Git on identical tasks.
 
 ## Phase 4 — The platform
+> **Status: COMPLETE (v0.2, local-first).** Every platform mechanism ships against the local
+> store: proposals with auto-land-on-green (`proposal.rs`), trust/track-record (`trust.rs`),
+> policy engine with versioned `lattice-policy.json` (sensitive paths, per-path required
+> verifiers, self-dealing flag, policy-gated policy changes), the platform gate (`gate.rs`:
+> structured §4.7 verifier reports, evidence cache on (verifier, input-set hash) = incremental
+> verification, flakiness auto-quarantine, scrubbed-env sandbox floor), batch bisect-on-red,
+> tournament merges, capability tokens + guarded session traces, store-to-store sync with the
+> linearizable land gate and loser re-verification (§3.10), and anomaly signals. Hosting =
+> a network transport + real signatures + container isolation layered over these interfaces.
 - Hosted store, sync protocol, capability-scoped auth (§4.6).
 - Proposals, verifiers with structured evidence, auto-land policies.
 - Trust/track-record model (§4.5); tournament merge primitive (§4.4).
@@ -709,11 +763,44 @@ validated earliest.
   land-throughput machinery — batching, incremental verification, evidence cache (§3.4.1).
 
 ## Phase 5 — The human view + knowledge layer
+> **Status: COMPLETE (v0.2, local-first).** `lat serve` ships the human view on localhost
+> (axum + embedded static UI): changes as commit pages (prose, provenance, evidence, typed ops,
+> diffs), proposals as PR-like pages with land-through-gate / override-review / reject
+> governance controls, divergence review with both sides' intents and in-browser resolution
+> through `finish_resolution`, plus policy/trust/advisory instrument panels. Structural diffs
+> render client-side via WASM (`lattice-diff-wasm`): the server exports stored CSTs as JSON
+> (`/api/cst`) and unchanged subtrees pass through by store-hash identity — nothing re-parses in
+> the browser. The knowledge layer (§4.3) is `lattice-knowledge.json` versioned IN the tree —
+> writes land as policy-gated changes (§3.8 `knowledge` rules) with runtime-injected per-fact
+> provenance and first-class retraction (`lat know`). Semantic search (§4.2) is a store-owned
+> index over per-symbol units, re-embedded incrementally per change via a pluggable `Embedder`
+> (local ONNX fastembed model in the CLI; `lat search`). Advisory verifiers (§4.13) report drift
+> metrics through the same gate pipeline, never block, accumulate on the change graph, feed the
+> trust score, and route review (`lat advisory --worsening`).
+
 - Web UI: changes rendered as commits/diffs, proposals as PR-pages, divergence review, override
   and governance controls.
 - Repo knowledge layer (§4.3); semantic search index (§4.2).
 
 ## Phase 6 — Scale & ecosystem
+> **Status: COMPLETE (v0.2, local-first).** Language coverage: Python + JavaScript join Rust/TS
+> with full CST ingestion (versioned grammar identity, byte-identical round-trip vetting) and
+> reference tracking — hidden-conflict detection, outline/def/refs, and the search index follow
+> for free. The §3.6.1 capability ladder ships as code: `probe_tiers` detects OS tier-1 support
+> (ProjFS/FUSE/NFS-loopback), tier 1 is strictly opt-in (`vfs_opt_in`) behind a `VfsBackend`
+> adapter trait, and the portable tiers stay the fallback with the manifest as sole source of
+> truth (native drivers = deployment adapters, as §3.6.1 prescribes). Read-set capture now
+> extends through materialized files: `Workspace::materialize` records `file:` premises, so the
+> §4.11 invalidation machinery covers external-tool reads. Federation is explicit-boundary-only:
+> remotes declare `trusted` / `gated` (the local gate re-verifies even fast-forwards — their
+> green is not our green) / `review` (incoming heads park as proposals); unknown pushers default
+> to gated, so ambient symmetric push stays dead. Monorepo perf: a repo-level stat cache turns
+> warm snapshots stat-only — measured 31.5s cold → 52ms warm over 1500 files. Cross-store atomic
+> changes (§4.12) land two-phase: prepare everywhere (merge + gate + policy, no log writes),
+> commit everywhere with a HEAD-moved guard and per-store crash journal — one red store aborts
+> the whole transaction. The VS Code bridge grew the human read side (outline/def/refs/search/
+> knowledge/human-view).
+
 - Language coverage expansion (reference tracking beyond the initial languages).
 - Federation between stores; large-monorepo performance work; IDE integrations for humans.
 

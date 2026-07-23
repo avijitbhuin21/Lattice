@@ -62,9 +62,7 @@ pub fn import_git(repo: &Repo, source: &Path) -> Result<usize> {
         let files = snapshot_dir(&repo.store, &tmp)?;
         let intent = Intent {
             goal: format!("[git-import {}] {subject}", &sha[..10.min(sha.len())]),
-            task: None,
-            constraints: Vec::new(),
-            claims: Vec::new(),
+            ..Default::default()
         };
         let provenance = Provenance {
             author,

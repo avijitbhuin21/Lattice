@@ -85,6 +85,61 @@ fn lat_nocapture(dir: &Path, args: &[&str]) -> bool {
 }
 
 #[test]
+fn cli_phase2_workspace_and_tx_flow() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/lib.rs"), "fn alpha() { a(); }\n\nfn beta() { b(); }\n").unwrap();
+    let (ok, out) = lat(root, &["init"]);
+    assert!(ok, "init: {out}");
+
+    // Workspace flow: create -> open -> edit -> status -> land (structural merge).
+    let (ok, out) = lat(root, &["ws", "new", "feat"]);
+    assert!(ok, "ws new: {out}");
+    let (ok, out) = lat(root, &["ws", "open", "feat"]);
+    assert!(ok, "ws open: {out}");
+    let ws_tree = root.join(".lat/workspaces/feat/tree");
+    fs::write(ws_tree.join("src/lib.rs"), "fn alpha() { a(); }\n\nfn beta() { b_ws(); }\n").unwrap();
+    let (ok, out) = lat(root, &["ws", "status", "feat"]);
+    assert!(ok && out.contains("changed: src/lib.rs"), "ws status: {out}");
+
+    // Main advances concurrently on the other function.
+    fs::write(root.join("src/lib.rs"), "fn alpha() { a_main(); }\n\nfn beta() { b(); }\n").unwrap();
+    let (ok, out) = lat(root, &["land", "-m", "Main edits alpha"]);
+    assert!(ok, "land: {out}");
+
+    let (ok, out) = lat(root, &["ws", "land", "feat", "-m", "WS edits beta"]);
+    assert!(ok && out.contains("landed"), "ws land should merge structurally: {out}");
+    assert!(root.join(".lat/mirror/src/lib.rs").is_file());
+
+    // Divergence flow via conflicting edit.
+    let (ok, out) = lat(root, &["ws", "new", "conflict"]);
+    assert!(ok, "{out}");
+    lat(root, &["ws", "open", "conflict"]);
+    let ws2 = root.join(".lat/workspaces/conflict/tree");
+    fs::write(ws2.join("src/lib.rs"), "fn alpha() { a_ws2(); }\n\nfn beta() { b_ws(); }\n").unwrap();
+    fs::write(root.join("src/lib.rs"), "fn alpha() { a_main2(); }\n\nfn beta() { b_ws(); }\n").unwrap();
+    let (ok, out) = lat(root, &["land", "-m", "Main edits alpha again"]);
+    assert!(ok, "{out}");
+    let (ok, out) = lat(root, &["ws", "land", "conflict", "-m", "WS2 edits alpha"]);
+    assert!(ok && out.contains("DIVERGED"), "expected divergence: {out}");
+    let (ok, out) = lat(root, &["div", "list"]);
+    assert!(ok && out.contains("open"), "div list: {out}");
+
+    // Tx flow: begin, edit, abort restores.
+    let (ok, out) = lat(root, &["tx", "begin"]);
+    assert!(ok, "{out}");
+    fs::write(root.join("src/lib.rs"), "garbage").unwrap();
+    let (ok, out) = lat(root, &["tx", "abort"]);
+    assert!(ok && out.contains("restored"), "tx abort: {out}");
+    assert!(fs::read_to_string(root.join("src/lib.rs")).unwrap().contains("a_main2"));
+
+    // Command capture.
+    let (ok, out) = lat(root, &["run", "--", "echo", "captured>", "notes.txt"]);
+    assert!(ok && out.contains("lower-confidence"), "run: {out}");
+}
+
+#[test]
 fn daemon_lifecycle() {
     let dir = TempDir::new().unwrap();
     let root = dir.path();
@@ -98,13 +153,43 @@ fn daemon_lifecycle() {
     let state: serde_json::Value =
         serde_json::from_slice(&fs::read(root.join(".lat/daemon.json")).unwrap()).unwrap();
     let port = state["port"].as_u64().unwrap() as u16;
-    let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
-    stream.write_all(b"{\"cmd\":\"log\"}\n").unwrap();
-    let mut line = String::new();
-    BufReader::new(stream).read_line(&mut line).unwrap();
-    let reply: serde_json::Value = serde_json::from_str(line.trim()).unwrap();
+    let ask = |payload: &str| -> serde_json::Value {
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        stream.write_all(payload.as_bytes()).unwrap();
+        stream.write_all(b"\n").unwrap();
+        let mut line = String::new();
+        BufReader::new(stream).read_line(&mut line).unwrap();
+        serde_json::from_str(line.trim()).unwrap()
+    };
+    let reply = ask("{\"cmd\":\"log\"}");
     assert_eq!(reply["ok"], true, "daemon log reply: {reply}");
     assert!(!reply["changes"].as_array().unwrap().is_empty());
+
+    // Presence signals (§4.9): set, then observe.
+    let reply = ask("{\"cmd\":\"presence-set\",\"agent\":\"agent-b\",\"action\":\"editing\",\"paths\":[\"a.txt\"],\"ttl_secs\":60}");
+    assert_eq!(reply["ok"], true, "presence-set: {reply}");
+    let reply = ask("{\"cmd\":\"presence\"}");
+    let list = reply["presence"].as_array().unwrap();
+    assert_eq!(list.len(), 1, "presence: {reply}");
+    assert_eq!(list[0]["agent"], "agent-b");
+
+    // Event backlog through the daemon (init landed at least one change).
+    let reply = ask("{\"cmd\":\"events\",\"filter\":{\"kind\":\"land\"}}");
+    assert_eq!(reply["ok"], true);
+    assert!(!reply["events"].as_array().unwrap().is_empty(), "land events: {reply}");
+
+    // Filtered push subscription: connect, then observe streamed backlog.
+    let mut sub = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    sub.write_all(b"{\"cmd\":\"subscribe\",\"filter\":{\"kind\":\"land\"}}\n").unwrap();
+    sub.set_read_timeout(Some(std::time::Duration::from_secs(5))).unwrap();
+    let mut sub_reader = BufReader::new(sub);
+    let mut header = String::new();
+    sub_reader.read_line(&mut header).unwrap();
+    assert!(header.contains("streaming"), "subscribe header: {header}");
+    let mut first_event = String::new();
+    sub_reader.read_line(&mut first_event).unwrap();
+    let event: serde_json::Value = serde_json::from_str(first_event.trim()).unwrap();
+    assert_eq!(event["kind"], "land", "pushed event: {event}");
 
     let (ok, out) = lat(root, &["daemon", "status"]);
     assert!(ok);
@@ -116,4 +201,118 @@ fn daemon_lifecycle() {
     let (ok, out) = lat(root, &["daemon", "status"]);
     assert!(ok);
     assert!(out.contains("not running"), "after stop: {out}");
+}
+fn http_get(port: u16, path: &str) -> String {
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("connect to lat serve");
+    write!(stream, "GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n").unwrap();
+    let mut out = String::new();
+    use std::io::Read;
+    stream.read_to_string(&mut out).unwrap();
+    out
+}
+
+#[test]
+fn serve_renders_the_human_view() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/lib.rs"), "fn alpha() {}\n").unwrap();
+    let (ok, out) = lat(root, &["init"]);
+    assert!(ok, "init failed: {out}");
+    let (ok, out) = lat(root, &["know", "set", "greet", "we always greet politely"]);
+    assert!(ok, "know set failed: {out}");
+
+    let port = 47000 + (std::process::id() % 1000) as u16;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_lat"))
+        .current_dir(root)
+        .args(["serve", "--port", &port.to_string()])
+        .env("LAT_AUTHOR", "cli-test")
+        .spawn()
+        .expect("serve spawns");
+
+    let mut up = false;
+    for _ in 0..50 {
+        if TcpStream::connect(("127.0.0.1", port)).is_ok() {
+            up = true;
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    let result = std::panic::catch_unwind(|| {
+        assert!(up, "lat serve never came up on {port}");
+        let index = http_get(port, "/");
+        assert!(index.contains("200 OK"), "index: {index}");
+        assert!(index.contains("Lattice"), "html shell served");
+
+        let changes = http_get(port, "/api/changes");
+        assert!(changes.contains("Initial snapshot"), "changes list: {changes}");
+        assert!(changes.contains("cli-test"), "provenance in list: {changes}");
+
+        let body = changes.split("\r\n\r\n").nth(1).unwrap_or("");
+        let json_start = body.find('[').unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(body[json_start..].trim()).unwrap();
+        let id = parsed[0]["id"].as_str().unwrap().to_string();
+
+        let detail = http_get(port, &format!("/api/change/{id}"));
+        assert!(detail.contains("unified_diff"), "change detail carries diff: {detail}");
+
+        let knowledge = http_get(port, "/api/knowledge");
+        assert!(knowledge.contains("we always greet politely"), "knowledge: {knowledge}");
+
+        let cst = http_get(port, &format!("/api/cst?change={id}&path=src/lib.rs"));
+        assert!(cst.contains("\"type\":\"cst\""), "stored CST exported: {cst}");
+        assert!(cst.contains("fn"), "cst carries tokens: {cst}");
+
+        let trust = http_get(port, "/api/trust");
+        assert!(trust.contains("cli-test"), "trust records: {trust}");
+    });
+    child.kill().ok();
+    child.wait().ok();
+    if let Err(panic) = result {
+        std::panic::resume_unwind(panic);
+    }
+}
+#[test]
+fn phase6_cli_surface() {
+    // fed + ws tiers + atomic wired end to end through the binary.
+    let dir_a = TempDir::new().unwrap();
+    fs::create_dir_all(dir_a.path().join("src")).unwrap();
+    fs::write(dir_a.path().join("src/lib.rs"), "fn a() {}\n").unwrap();
+    let (ok, out) = lat(dir_a.path(), &["init"]);
+    assert!(ok, "init A: {out}");
+
+    let (ok, out) = lat(dir_a.path(), &["ws", "tiers"]);
+    assert!(ok, "ws tiers: {out}");
+    assert!(out.contains("tier3_sparse_copy"), "ladder report: {out}");
+    assert!(out.contains("selected"), "ladder selection: {out}");
+
+    // Clone A -> B, advance B, pull through a review boundary.
+    let dir_b = TempDir::new().unwrap();
+    copy_tree(dir_a.path(), dir_b.path());
+    fs::write(dir_b.path().join("src/extra.rs"), "fn b() {}\n").unwrap();
+    let (ok, out) = lat(dir_b.path(), &["land", "-m", "B adds extra"]);
+    assert!(ok, "land B: {out}");
+
+    let b_path = dir_b.path().to_string_lossy().into_owned();
+    let (ok, out) = lat(dir_a.path(), &["fed", "add", "b", &b_path, "--boundary", "review"]);
+    assert!(ok, "fed add: {out}");
+    let (ok, out) = lat(dir_a.path(), &["fed", "list"]);
+    assert!(ok && out.contains("Review"), "fed list shows boundary: {out}");
+    let (ok, out) = lat(dir_a.path(), &["fed", "pull", "b"]);
+    assert!(ok, "fed pull: {out}");
+    assert!(out.contains("parked as proposal"), "review boundary parks: {out}");
+}
+
+fn copy_tree(from: &Path, to: &Path) {
+    for entry in walkdir::WalkDir::new(from) {
+        let entry = entry.unwrap();
+        let rel = entry.path().strip_prefix(from).unwrap();
+        let target = to.join(rel);
+        if entry.file_type().is_dir() {
+            fs::create_dir_all(&target).unwrap();
+        } else {
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            fs::copy(entry.path(), &target).unwrap();
+        }
+    }
 }

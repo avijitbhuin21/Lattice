@@ -90,7 +90,7 @@ fn resolve_hunk(
     None
 }
 
-fn node_key(node: tree_sitter::Node, src: &[u8], lang: &str) -> (String, bool) {
+fn node_key(node: tree_sitter::Node, src: &[u8]) -> (String, bool) {
     if node.kind() == "export_statement" {
         let decl = node.child_by_field_name("declaration").or_else(|| {
             (0..node.named_child_count()).map(|i| node.named_child(i).unwrap()).find(|c| {
@@ -103,7 +103,7 @@ fn node_key(node: tree_sitter::Node, src: &[u8], lang: &str) -> (String, bool) {
             })
         });
         if let Some(decl) = decl {
-            let (inner, anon) = node_key(decl, src, lang);
+            let (inner, anon) = node_key(decl, src);
             return (format!("export+{inner}"), anon);
         }
     }
@@ -141,7 +141,7 @@ fn decl_chunks(lang: &str, text: &str) -> Option<Vec<DeclChunk>> {
         if TRIVIA_TYPES.contains(&node.kind()) {
             continue;
         }
-        let (mut key, is_anon) = node_key(node, src, lang);
+        let (mut key, is_anon) = node_key(node, src);
         let count = seen.entry(key.clone()).or_insert(0);
         *count += 1;
         if *count > 1 {

@@ -4,7 +4,7 @@
 use crate::change::{render_prose, render_unified_diff, Change, HumanRender, Intent, Provenance};
 use crate::hash::Hash;
 use crate::object::Object;
-use crate::snapshot::{build_tree, diff_to_ops, flatten_tree, snapshot_dir, text_contents, FileMap};
+use crate::snapshot::{build_tree, diff_to_ops, flatten_tree, text_contents, FileMap};
 use crate::store::Store;
 use crate::symbols::SymbolTable;
 use anyhow::{bail, Context, Result};
@@ -142,7 +142,7 @@ impl Repo {
     /// Compare the working directory against HEAD without landing anything.
     pub fn status(&self) -> Result<StatusReport> {
         let (_, old_texts, old_files) = self.head_texts()?;
-        let new_files = snapshot_dir(&self.store, &self.root)?;
+        let new_files = self.snapshot_cached()?;
         let new_texts = text_contents(&self.store, &new_files)?;
         let mut added = Vec::new();
         let mut modified = Vec::new();
@@ -164,10 +164,17 @@ impl Repo {
         Ok(StatusReport { added, modified, deleted, inferred_ops })
     }
 
+    /// Snapshot the working directory through the persistent stat cache
+    /// (`.lat/statcache.json`): warm runs stat instead of read+hash.
+    pub fn snapshot_cached(&self) -> Result<FileMap> {
+        let cache = self.lat_dir().join("statcache.json");
+        Ok(crate::snapshot::snapshot_dir_cached(&self.store, &self.root, &cache)?.0)
+    }
+
     /// Land the working directory as a new change: snapshot, infer typed ops,
     /// reconcile symbol identities, render, persist, advance HEAD.
     pub fn land(&self, intent: Intent, runtime: &str) -> Result<Hash> {
-        let new_files = snapshot_dir(&self.store, &self.root)?;
+        let new_files = self.snapshot_cached()?;
         self.land_files(new_files, intent, runtime)
     }
 
@@ -181,8 +188,63 @@ impl Repo {
         &self,
         new_files: FileMap,
         intent: Intent,
-        mut provenance: Provenance,
+        provenance: Provenance,
     ) -> Result<Hash> {
+        self.land_files_full(new_files, intent, provenance, Vec::new(), crate::change::Confidence::Normal)
+    }
+
+    /// Land with explicit provenance, evidence, and confidence tier.
+    pub fn land_files_full(
+        &self,
+        new_files: FileMap,
+        intent: Intent,
+        provenance: Provenance,
+        evidence: Vec<crate::change::VerificationResult>,
+        confidence: crate::change::Confidence,
+    ) -> Result<Hash> {
+        self.land_impl(new_files, None, intent, provenance, evidence, confidence)
+    }
+
+    /// Land with write-time-captured typed ops (structured edit API): the
+    /// provided ops are recorded verbatim, never reconstructed by diffing.
+    pub fn land_files_explicit(
+        &self,
+        new_files: FileMap,
+        ops: Vec<crate::algebra::Op>,
+        intent: Intent,
+        provenance: Provenance,
+        evidence: Vec<crate::change::VerificationResult>,
+        confidence: crate::change::Confidence,
+    ) -> Result<Hash> {
+        self.land_impl(new_files, Some(ops), intent, provenance, evidence, confidence)
+    }
+
+    fn land_impl(
+        &self,
+        new_files: FileMap,
+        explicit_ops: Option<Vec<crate::algebra::Op>>,
+        intent: Intent,
+        mut provenance: Provenance,
+        mut evidence: Vec<crate::change::VerificationResult>,
+        confidence: crate::change::Confidence,
+    ) -> Result<Hash> {
+        // Intent lint (risk #5): advisory only — sloppy intent never blocks,
+        // but it rides the change graph and the author's advisory record.
+        let findings = crate::claims::lint_intent(&intent);
+        if !findings.is_empty() {
+            evidence.push(crate::change::VerificationResult {
+                verifier: "intent-lint".into(),
+                passed: true,
+                detail: findings.join("; "),
+                when_unix: now_unix(),
+                runner: "lattice".into(),
+                advisory: true,
+                metrics: [("findings".to_string(), findings.len() as f64)].into(),
+                cached: false,
+                input_hash: String::new(),
+                failures: Vec::new(),
+            });
+        }
         let (head, old_texts, old_files) = self.head_texts()?;
         if let Some(head) = head {
             provenance.parent_changes.push(head);
@@ -192,26 +254,36 @@ impl Repo {
         }
         let new_texts = text_contents(&self.store, &new_files)?;
         let mut table = self.symbols()?;
-        let ops = diff_to_ops(&old_texts, &new_texts, &mut table);
+        let inferred = diff_to_ops(&old_texts, &new_texts, &mut table);
+        let ops = explicit_ops.unwrap_or(inferred);
         let tree = build_tree(&self.store, &new_files)?;
         let human_render = HumanRender {
             prose: render_prose(&intent.goal, &ops),
             unified_diff: render_unified_diff(&old_texts, &new_texts),
         };
+        let goal = intent.goal.clone();
         let change = Change {
             operations: ops,
             intent,
             provenance,
-            evidence: Vec::new(),
+            evidence,
             human_render,
             tree,
+            confidence,
         };
+        let author = change.provenance.author.clone();
+        let runtime = change.provenance.runtime.clone();
         let id = self.store.put(&Object::Change(Box::new(change)))?;
         table.save(&self.symbols_path())?;
         let mut log = fs::read_to_string(self.lat_dir().join("log")).unwrap_or_default();
         log.push_str(&format!("{id}\n"));
         fs::write(self.lat_dir().join("log"), log)?;
         fs::write(self.lat_dir().join("HEAD"), format!("{id}\n"))?;
+        crate::events::emit(
+            self,
+            "land",
+            serde_json::json!({"change": id.0, "goal": goal, "author": author, "runtime": runtime}),
+        )?;
         Ok(id)
     }
 
@@ -254,7 +326,9 @@ impl Repo {
     /// Redact an object with runtime-stamped identity.
     pub fn redact(&self, hash: &Hash, why: &str) -> Result<()> {
         let provenance = inject_provenance("cli", Vec::new());
-        self.store.redact(hash, &provenance.author, why)
+        self.store.redact(hash, &provenance.author, why)?;
+        crate::events::emit(self, "redaction", serde_json::json!({"object": hash.0, "why": why}))?;
+        Ok(())
     }
 
     /// Materialize the full HEAD tree into a directory (mirror export).
@@ -271,6 +345,56 @@ impl Repo {
             fs::write(target, bytes)?;
         }
         Ok(files)
+    }
+}
+
+/// A registered verifier: layer 3 runs `cmd` against the post-merge state.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct VerifierCfg {
+    pub name: String,
+    pub cmd: String,
+    /// Declared input set (glob patterns). The evidence cache is keyed on
+    /// the content hash of matching files, so unchanged inputs are a cache
+    /// hit, not a re-run (§3.4.1).
+    #[serde(default)]
+    pub inputs: Vec<String>,
+    /// Verifier prints a structured JSON report on stdout (§4.7):
+    /// {"passed": bool, "failures": ["name", ...]}.
+    #[serde(default)]
+    pub json_output: bool,
+    /// Advisory verifiers never block the gate (§4.13).
+    #[serde(default)]
+    pub advisory: bool,
+}
+
+/// A derived-file generator (§3.4.3): files matching `pattern` are never
+/// merged; `cmd` re-runs against the merged sources instead.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct GeneratorCfg {
+    pub pattern: String,
+    pub cmd: String,
+}
+
+/// Repository configuration (`.lat/config.json`).
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
+pub struct Config {
+    #[serde(default)]
+    pub verifiers: Vec<VerifierCfg>,
+    #[serde(default)]
+    pub generators: Vec<GeneratorCfg>,
+    /// Opt in to the tier-1 virtual FS when the OS supports it (§3.6.1).
+    #[serde(default)]
+    pub vfs_opt_in: bool,
+}
+
+impl Repo {
+    /// Load `.lat/config.json`, defaulting to empty.
+    pub fn config(&self) -> Result<Config> {
+        let path = self.lat_dir().join("config.json");
+        if !path.exists() {
+            return Ok(Config::default());
+        }
+        Ok(serde_json::from_slice(&fs::read(path)?)?)
     }
 }
 
