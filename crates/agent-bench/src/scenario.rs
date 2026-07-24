@@ -33,6 +33,12 @@ pub struct AgentSpec {
     /// integrated (e.g. a symbol it removed).
     #[serde(default)]
     pub expect_absent: Vec<String>,
+    /// Scripted resolution: when this agent's land diverges, it plays the
+    /// resolver — writing these exact file contents (path -> merged content)
+    /// into the resolution and landing it, the way an LLM agent would after
+    /// reading both sides' intents.
+    #[serde(default)]
+    pub resolution: BTreeMap<String, String>,
     pub expect: Expect,
 }
 

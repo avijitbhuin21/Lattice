@@ -153,6 +153,34 @@ pub fn export_mirror(repo: &Repo) -> Result<usize> {
     Ok(exported)
 }
 
+/// Export any unmirrored changes, then push the mirror to a remote. `remote`
+/// is either a configured remote name or a URL/path (stored as `origin`).
+/// Returns the remote name pushed to.
+pub fn push_mirror(repo: &Repo, remote: &str) -> Result<String> {
+    export_mirror(repo)?;
+    let dir = mirror_dir(repo);
+    if !dir.exists() {
+        bail!("no mirror exists — land a change first");
+    }
+    let looks_like_url = remote.contains("://")
+        || remote.contains('@')
+        || remote.ends_with(".git")
+        || Path::new(remote).is_absolute();
+    let name = if looks_like_url {
+        let existing = git(&dir, &["remote"], &[])?;
+        if existing.lines().any(|l| l.trim() == "origin") {
+            git(&dir, &["remote", "set-url", "origin", remote], &[])?;
+        } else {
+            git(&dir, &["remote", "add", "origin", remote], &[])?;
+        }
+        "origin".to_string()
+    } else {
+        remote.to_string()
+    };
+    git(&dir, &["push", "-u", &name, "HEAD"], &[])?;
+    Ok(name)
+}
+
 /// Fidelity verifier: assert the mirror checkout is byte-identical to the
 /// materialized HEAD state. Returns the list of mismatched paths (empty =
 /// green).

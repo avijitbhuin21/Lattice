@@ -240,6 +240,52 @@ fn decl_merge(
     Some(order.iter().map(|k| merged[k].clone()).collect::<String>())
 }
 
+/// Find the unique top-level decl chunk named `name`; returns its index in
+/// the chunk list. None when absent, duplicated, or the file does not chunk.
+fn named_chunk_index(chunks: &[DeclChunk], name: &str) -> Option<usize> {
+    let mut found = None;
+    for (i, (key, _, _)) in chunks.iter().enumerate() {
+        let base = key.strip_prefix("export+").unwrap_or(key);
+        if base.split_once(':').is_some_and(|(_, n)| n == name) {
+            if found.is_some() {
+                return None;
+            }
+            found = Some(i);
+        }
+    }
+    found
+}
+
+/// Split `text` into the unique top-level decl chunk named `name` and the
+/// remainder of the file with that chunk removed. Conservative: None on any
+/// ambiguity (parse error, duplicate names, name absent).
+pub fn extract_named_chunk(lang: &str, text: &str, name: &str) -> Option<(String, String)> {
+    let chunks = decl_chunks(lang, text)?;
+    let idx = named_chunk_index(&chunks, name)?;
+    let chunk = chunks[idx].1.clone();
+    let rest: String = chunks
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != idx)
+        .map(|(_, (_, t, _))| t.as_str())
+        .collect();
+    Some((chunk, rest))
+}
+
+/// Replace the unique top-level decl chunk named `name` in `text` with
+/// `new_chunk`, preserving surrounding chunks. None on any ambiguity.
+pub fn replace_named_chunk(lang: &str, text: &str, name: &str, new_chunk: &str) -> Option<String> {
+    let chunks = decl_chunks(lang, text)?;
+    let idx = named_chunk_index(&chunks, name)?;
+    Some(
+        chunks
+            .iter()
+            .enumerate()
+            .map(|(i, (_, t, _))| if i == idx { new_chunk } else { t.as_str() })
+            .collect(),
+    )
+}
+
 /// Rename the top-level declaration named `old` to `new` in `text`, touching
 /// only the declaration's own name token. Returns None if it is not found.
 fn rename_top_decl(lang: &str, text: &str, old: &str, new: &str) -> Option<String> {

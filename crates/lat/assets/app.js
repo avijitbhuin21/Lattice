@@ -59,6 +59,87 @@ function renderDiff(diff) {
   return `<div class="diff">${lines.join("")}</div>`;
 }
 
+/* ── side-by-side diff (line LCS, trimmed common prefix/suffix) ── */
+
+function lcsRows(baseLines, newLines) {
+  let lo = 0;
+  while (lo < baseLines.length && lo < newLines.length && baseLines[lo] === newLines[lo]) lo++;
+  let bHi = baseLines.length, nHi = newLines.length;
+  while (bHi > lo && nHi > lo && baseLines[bHi - 1] === newLines[nHi - 1]) { bHi--; nHi--; }
+  const a = baseLines.slice(lo, bHi), b = newLines.slice(lo, nHi);
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const rows = [];
+  for (let k = 0; k < lo; k++) rows.push(["ctx", k, baseLines[k], k, newLines[k]]);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { rows.push(["ctx", lo + i, a[i], lo + j, b[j]]); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { rows.push(["del", lo + i, a[i], null, null]); i++; }
+    else { rows.push(["add", null, null, lo + j, b[j]]); j++; }
+  }
+  while (i < n) { rows.push(["del", lo + i, a[i], null, null]); i++; }
+  while (j < m) { rows.push(["add", null, null, lo + j, b[j]]); j++; }
+  for (let k = bHi, l = nHi; k < baseLines.length; k++, l++)
+    rows.push(["ctx", k, baseLines[k], l, newLines[l]]);
+  return rows;
+}
+
+function renderSideBySide(file) {
+  const base = (file.base ?? "").split("\n");
+  const next = (file.new ?? "").split("\n");
+  if (base.length > 2000 || next.length > 2000)
+    return `<div class="empty">file too large for side-by-side view</div>`;
+  const rows = lcsRows(file.base === null ? [] : base, file.new === null ? [] : next);
+  let collapsed = 0;
+  const out = [];
+  const flush = () => {
+    if (collapsed > 0) {
+      out.push(`<div class="sbs-fold" data-n="${collapsed}">⋯ ${collapsed} unchanged line(s)</div>`);
+      collapsed = 0;
+    }
+  };
+  rows.forEach(([cls, bi, bt, ni, nt], idx) => {
+    if (cls === "ctx") {
+      const near = rows.slice(Math.max(0, idx - 3), idx + 4).some(([c]) => c !== "ctx");
+      if (!near) { collapsed++; return; }
+    }
+    flush();
+    out.push(
+      `<div class="sbs-row ${cls}">` +
+      `<span class="sbs-num">${bi === null ? "" : bi + 1}</span>` +
+      `<span class="sbs-cell left ${cls === "del" ? "del" : ""}">${bi === null ? "" : esc(bt)}</span>` +
+      `<span class="sbs-num">${ni === null ? "" : ni + 1}</span>` +
+      `<span class="sbs-cell right ${cls === "add" ? "add" : ""}">${ni === null ? "" : esc(nt)}</span>` +
+      `</div>`);
+  });
+  flush();
+  return `<div class="sbs">${out.join("")}</div>`;
+}
+
+function renderFileDiffs(files) {
+  if (!files || !files.length) return `<div class="empty">no changed files</div>`;
+  return files.map((f) => `
+    <div class="diff" style="margin-bottom:14px">
+      <div class="file"><span>${esc(f.path)}</span>
+        <span class="meta">${f.base === null ? "added" : f.new === null ? "deleted" : "modified"}</span></div>
+      ${renderSideBySide(f)}
+    </div>`).join("");
+}
+
+const OP_BADGE = {
+  add: "green", delete: "red", modify: "amber", rename: "cyan", move: "cyan", text: "dim",
+};
+
+function renderOps(ops) {
+  if (!ops || !ops.length) return `<div class="empty">no typed operations detected</div>`;
+  return ops.map((o) =>
+    `<div class="opline"><span class="badge ${OP_BADGE[o.kind] || "dim"}">${esc(o.kind)}</span>` +
+    `<span class="optext">${esc(o.text)}</span></div>`).join("");
+}
+
 /* Structural diff via the WASM renderer over stored CSTs (no re-parsing). */
 let wasmDiff = null;
 async function loadWasm() {
@@ -211,8 +292,12 @@ async function viewProposal(id) {
       <button id="reject" class="danger">reject</button>
     </div>
     <div id="actionout"></div>` : ""}
-    <h3 style="margin:20px 0 8px;color:var(--ink-faint);font-size:11px;letter-spacing:2px;text-transform:uppercase">Diff vs base</h3>
-    <div>${renderDiff(p.diff)}</div>
+    <div class="panel">
+      <h3>Typed operations (${(p.ops || []).length})</h3>
+      ${renderOps(p.ops)}
+    </div>
+    <h3 style="margin:20px 0 8px;color:var(--ink-faint);font-size:11px;letter-spacing:2px;text-transform:uppercase">Diff vs base — side by side</h3>
+    ${p.files ? renderFileDiffs(p.files) : renderDiff(p.diff)}
     <div id="structbox"></div>`;
   wireStructuralButtons(null, null);
   document.querySelectorAll(".sbtn").forEach((btn) => {

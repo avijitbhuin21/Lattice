@@ -132,11 +132,38 @@ async fn proposal_detail(State(state): State<AppState>, AxPath(id): AxPath<Strin
     let proposal = lattice_core::proposal::get(&repo, &entry.id)?;
     let base_files = flatten_tree(&repo.store, &repo.get_change(&proposal.base)?.tree)?;
     let new_files = flatten_tree(&repo.store, &proposal.tree)?;
-    let diff = render_unified_diff(
-        &text_contents(&repo.store, &base_files)?,
-        &text_contents(&repo.store, &new_files)?,
-    );
+    let base_texts = text_contents(&repo.store, &base_files)?;
+    let new_texts = text_contents(&repo.store, &new_files)?;
+    let diff = render_unified_diff(&base_texts, &new_texts);
     let changed = lattice_core::policy::changed_paths(&base_files, &new_files);
+    // Typed-op summary: structural diff against the base identity frame.
+    let mut extracted = std::collections::BTreeMap::new();
+    for (path, text) in &base_texts {
+        let name = path.rsplit('/').next().unwrap_or(path);
+        extracted.insert(path.clone(), lattice_core::symbols::extract_decls(name, text));
+    }
+    let mut table = lattice_core::symbols::SymbolTable::default();
+    table.reconcile(&extracted);
+    let ops: Vec<Value> = lattice_core::snapshot::diff_to_ops(&base_texts, &new_texts, &mut table)
+        .iter()
+        .map(|op| {
+            json!({
+                "kind": op_kind(op),
+                "text": lattice_core::repo::describe_op(op),
+            })
+        })
+        .collect();
+    // Per-file base/new texts feeding the client-side side-by-side renderer.
+    let files: Vec<Value> = changed
+        .iter()
+        .map(|p| {
+            json!({
+                "path": p,
+                "base": base_texts.get(p),
+                "new": new_texts.get(p),
+            })
+        })
+        .collect();
     Ok(Json(json!({
         "id": entry.id.0,
         "status": entry.status,
@@ -145,7 +172,22 @@ async fn proposal_detail(State(state): State<AppState>, AxPath(id): AxPath<Strin
         "proposal": proposal,
         "changed_paths": changed,
         "diff": diff,
+        "ops": ops,
+        "files": files,
     })))
+}
+
+/// Stable kind tag for a typed op, used as a badge class in the UI.
+fn op_kind(op: &lattice_core::algebra::Op) -> &'static str {
+    use lattice_core::algebra::Op;
+    match op {
+        Op::AddDecl { .. } => "add",
+        Op::DeleteDecl { .. } => "delete",
+        Op::ModifyBody { .. } => "modify",
+        Op::Rename { .. } => "rename",
+        Op::Move { .. } => "move",
+        Op::EditText { .. } => "text",
+    }
 }
 
 async fn proposal_land(

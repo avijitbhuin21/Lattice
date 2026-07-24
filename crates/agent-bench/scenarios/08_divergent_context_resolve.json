@@ -1,0 +1,29 @@
+{
+  "name": "divergent_context_with_scripted_resolve",
+  "seed": 8,
+  "base": {
+    "src/lib.rs": "pub fn f() -> u32 { let x = 1; x }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "add 2 to the accumulator",
+      "edits": { "src/lib.rs": "pub fn f() -> u32 { let x = 2; x }\n" },
+      "expect_present": ["x = 2"],
+      "resolution": {
+        "src/lib.rs": "pub fn f() -> u32 { let x = 2 + 3; x }\n"
+      },
+      "expect": "diverge"
+    },
+    {
+      "name": "bob",
+      "goal": "add 3 to the accumulator",
+      "edits": { "src/lib.rs": "pub fn f() -> u32 { let x = 3; x }\n" },
+      "expect_present": ["3"],
+      "resolution": {
+        "src/lib.rs": "pub fn f() -> u32 { let x = 2 + 3; x }\n"
+      },
+      "expect": "diverge"
+    }
+  ]
+}

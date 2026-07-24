@@ -27,6 +27,9 @@ pub trait AgentDriver: Send + Sync {
     fn present_markers(&self) -> &[String];
     /// Substrings that must be absent in HEAD if the agent's work integrated.
     fn absent_markers(&self) -> &[String];
+    /// Scripted divergence resolution (path -> merged content); empty when
+    /// this agent never resolves.
+    fn resolution(&self) -> &BTreeMap<String, String>;
 }
 
 /// An agent that replays a fixed set of file writes and deletes.
@@ -37,6 +40,7 @@ pub struct ScriptedDriver {
     deletes: Vec<String>,
     present: Vec<String>,
     absent: Vec<String>,
+    resolution: BTreeMap<String, String>,
 }
 
 impl ScriptedDriver {
@@ -49,6 +53,7 @@ impl ScriptedDriver {
             deletes: spec.deletes.clone(),
             present: spec.expect_present.clone(),
             absent: spec.expect_absent.clone(),
+            resolution: spec.resolution.clone(),
         }
     }
 }
@@ -97,5 +102,9 @@ impl AgentDriver for ScriptedDriver {
 
     fn absent_markers(&self) -> &[String] {
         &self.absent
+    }
+
+    fn resolution(&self) -> &BTreeMap<String, String> {
+        &self.resolution
     }
 }

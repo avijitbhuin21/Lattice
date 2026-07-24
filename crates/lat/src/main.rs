@@ -70,6 +70,10 @@ enum Cmd {
         /// Verify byte-identical checkout instead of exporting.
         #[arg(long)]
         verify: bool,
+        /// Export, then push the mirror. Takes a remote name or a URL/path
+        /// (stored as `origin`); defaults to `origin`.
+        #[arg(long, num_args = 0..=1, default_missing_value = "origin")]
+        push: Option<String>,
     },
     /// Run or control the local daemon.
     Daemon {
@@ -617,7 +621,7 @@ fn main() -> Result<()> {
             let m = gitio::export_mirror(&repo)?;
             println!("mirror: {m} commit(s) exported");
         }
-        Cmd::Mirror { verify } => {
+        Cmd::Mirror { verify, push } => {
             let repo = Repo::open(&cwd)?;
             if verify {
                 let mismatches = gitio::verify_mirror(&repo)?;
@@ -629,6 +633,11 @@ fn main() -> Result<()> {
                     }
                     anyhow::bail!("mirror fidelity check failed ({} mismatches)", mismatches.len());
                 }
+            } else if let Some(remote) = push {
+                let n = gitio::export_mirror(&repo)?;
+                println!("mirror: {n} commit(s) exported");
+                let name = gitio::push_mirror(&repo, &remote)?;
+                println!("mirror pushed to {name}");
             } else {
                 let n = gitio::export_mirror(&repo)?;
                 println!("mirror: {n} commit(s) exported");
@@ -675,13 +684,15 @@ fn main() -> Result<()> {
                 if goal.is_empty() {
                     anyhow::bail!("--done requires -m <goal>");
                 }
-                report_land(&repo, merge_stack::finish_resolution(&repo, &id, goal)?)?;
+                let prev_head = repo.head()?;
+                report_land(&repo, prev_head, merge_stack::finish_resolution(&repo, &id, goal)?)?;
             }
         }
         Cmd::Retract { change, reason } => {
             let repo = Repo::open(&cwd)?;
             let target = resolve_change_id(&repo, &change)?;
-            report_land(&repo, merge_stack::retract(&repo, &target, &reason)?)?;
+            let prev_head = repo.head()?;
+            report_land(&repo, prev_head, merge_stack::retract(&repo, &target, &reason)?)?;
         }
         Cmd::Run { cmdline } => {
             let repo = Repo::open(&cwd)?;
@@ -1102,12 +1113,18 @@ fn main() -> Result<()> {
         Cmd::Sync { remote, push } => {
             let local = Repo::open(&cwd)?;
             let remote = lattice_core::sync::open_remote(&remote)?;
+            let prev_head = local.head()?;
             let outcome = if push {
                 lattice_core::sync::sync_into(&local, &remote)?
             } else {
                 lattice_core::sync::sync_into(&remote, &local)?
             };
             println!("sync: {outcome:?}");
+            if !push {
+                if let Some(prev) = prev_head {
+                    report_workdir_sync(local.sync_workdir(&prev)?);
+                }
+            }
         }
         Cmd::Verifier { action } => {
             let repo = Repo::open(&cwd)?;
@@ -1260,7 +1277,8 @@ fn handle_ws(cwd: &std::path::Path, action: WsCmd) -> Result<()> {
         WsCmd::Land { name, goal } => {
             let intent = Intent { goal, ..Default::default() };
             lattice_core::readset::enforce_fresh_reads(&repo)?;
-            report_land(&repo, merge_stack::land_workspace(&repo, &name, intent)?)?;
+            let prev_head = repo.head()?;
+            report_land(&repo, prev_head, merge_stack::land_workspace(&repo, &name, intent)?)?;
         }
         WsCmd::Rm { name } => {
             Workspace::open(&repo, &name)?.remove(&repo)?;
@@ -1278,13 +1296,20 @@ fn handle_ws(cwd: &std::path::Path, action: WsCmd) -> Result<()> {
     Ok(())
 }
 
-fn report_land(repo: &Repo, outcome: merge_stack::LandOutcome) -> Result<()> {
+fn report_land(
+    repo: &Repo,
+    prev_head: Option<Hash>,
+    outcome: merge_stack::LandOutcome,
+) -> Result<()> {
     match outcome {
         merge_stack::LandOutcome::Landed(id) => {
             println!("landed {}", id.short());
             lattice_core::readset::notify_invalidation(repo, &id)?;
             let n = gitio::export_mirror(repo)?;
             println!("mirror: {n} commit(s) exported");
+            if let Some(prev) = prev_head {
+                report_workdir_sync(repo.sync_workdir(&prev)?);
+            }
         }
         merge_stack::LandOutcome::Diverged(id) => {
             println!("DIVERGED: stored as divergence {}", id.short());
@@ -1296,6 +1321,21 @@ fn report_land(repo: &Repo, outcome: merge_stack::LandOutcome) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// Print a one-line summary of a primary-working-dir auto-sync.
+fn report_workdir_sync(sync: lattice_core::repo::WorkdirSync) {
+    if sync.is_empty() {
+        return;
+    }
+    println!(
+        "workdir: {} file(s) updated, {} deleted",
+        sync.updated.len(),
+        sync.deleted.len()
+    );
+    for path in &sync.skipped {
+        println!("workdir: skipped {path} (local edits — reconcile manually)");
+    }
 }
 
 fn print_gate_failure(evidence: &[lattice_core::change::VerificationResult]) {

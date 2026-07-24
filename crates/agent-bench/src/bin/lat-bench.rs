@@ -26,11 +26,12 @@ fn collect_scenarios(path: &Path) -> Result<Vec<PathBuf>> {
 fn print_card(card: &Scorecard) {
     let flag = if card.correctness_broken { "  <-- BROKEN MERGE" } else { "" };
     println!(
-        "  {:<7} | agents {:>2} | landed {:>2} diverged {:>2} gate {:>2} | auto {:>5.1}% safe {:>5.1}% success {:>5.1}% | lost {}{}",
+        "  {:<7} | agents {:>2} | landed {:>2} diverged {:>2} resolved {:>2} gate {:>2} | auto {:>5.1}% safe {:>5.1}% success {:>5.1}% | lost {}{}",
         card.system,
         card.agents,
         card.landed,
         card.diverged,
+        card.resolved,
         card.gate_failed,
         card.auto_integration_rate * 100.0,
         card.safe_rate * 100.0,

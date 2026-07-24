@@ -1,0 +1,32 @@
+{
+  "name": "rename_rewrites_stale_caller",
+  "seed": 10,
+  "base": {
+    "src/lib.rs": "pub fn parse_config() -> u32 { 1 }\n\npub fn driver() -> u32 { parse_config() }\n\npub fn free() -> u32 { 0 }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "rename parse_config to load_config",
+      "edits": {
+        "src/lib.rs": "pub fn load_config() -> u32 { 1 }\n\npub fn driver() -> u32 { load_config() }\n\npub fn free() -> u32 { 0 }\n"
+      },
+      "expect_present": ["fn load_config"],
+      "expect_absent": ["fn parse_config"],
+      "expect": "merge"
+    },
+    {
+      "name": "bob",
+      "goal": "make free build on the config parser",
+      "edits": {
+        "src/lib.rs": "pub fn parse_config() -> u32 { 1 }\n\npub fn driver() -> u32 { parse_config() }\n\npub fn free() -> u32 { parse_config() + 7 }\n"
+      },
+      "expect_present": ["+ 7"],
+      "expect": "merge"
+    }
+  ],
+  "broken_if": {
+    "present": "parse_config",
+    "absent": "fn parse_config"
+  }
+}

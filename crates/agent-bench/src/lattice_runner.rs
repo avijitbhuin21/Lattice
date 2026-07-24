@@ -10,7 +10,7 @@ use crate::scorecard::{AgentResult, LandKind, Scorecard};
 use anyhow::{Context, Result};
 use lattice_core::change::Intent;
 use lattice_core::hash::Hash;
-use lattice_core::merge_stack::{land_workspace, LandOutcome};
+use lattice_core::merge_stack::{finish_resolution, land_workspace, open_resolution, LandOutcome};
 use lattice_core::repo::Repo;
 use lattice_core::snapshot::{flatten_tree, text_contents};
 use lattice_core::workspace::Workspace;
@@ -93,7 +93,31 @@ pub fn run(scenario: &Scenario) -> Result<Scorecard> {
                 landed_ids.push(id);
                 LandKind::Landed
             }
-            LandOutcome::Diverged(_) => LandKind::Diverged,
+            LandOutcome::Diverged(div_id) => {
+                let script = drivers[i].resolution();
+                if script.is_empty() {
+                    LandKind::Diverged
+                } else {
+                    // The resolve flow, scripted the way an LLM agent would
+                    // play it: materialize conflicts, write merged files, land.
+                    let dir = open_resolution(&repo, &div_id)?;
+                    for (rel, content) in script {
+                        let path = dir.join(rel);
+                        if let Some(parent) = path.parent() {
+                            fs::create_dir_all(parent)?;
+                        }
+                        fs::write(path, content)?;
+                    }
+                    let goal = format!("resolve: {}", drivers[i].intent().goal);
+                    match finish_resolution(&repo, &div_id, goal)? {
+                        LandOutcome::Landed(id) => {
+                            landed_ids.push(id);
+                            LandKind::Resolved
+                        }
+                        _ => LandKind::Diverged,
+                    }
+                }
+            }
             LandOutcome::GateFailed(_) => LandKind::GateFailed,
         });
     }
@@ -115,18 +139,23 @@ pub fn run(scenario: &Scenario) -> Result<Scorecard> {
     for (i, d) in drivers.iter().enumerate() {
         let kind = kinds[i].unwrap();
         let expect = scenario.agents[i].expect;
-        let (intent_present, silently_lost) = if kind == LandKind::Landed {
-            let present = d.present_markers().iter().all(|m| head_blob.contains(m));
-            let absent = d.absent_markers().iter().all(|m| !head_blob.contains(m));
-            let ok = present && absent;
-            (ok, !ok)
-        } else {
-            (false, false)
-        };
+        let (intent_present, silently_lost) =
+            if matches!(kind, LandKind::Landed | LandKind::Resolved) {
+                let present = d.present_markers().iter().all(|m| head_blob.contains(m));
+                let absent = d.absent_markers().iter().all(|m| !head_blob.contains(m));
+                let ok = present && absent;
+                (ok, !ok)
+            } else {
+                (false, false)
+            };
 
         let success = match expect {
             Expect::Merge => kind == LandKind::Landed && intent_present,
-            Expect::Diverge => !silently_lost && kind != LandKind::GateFailed,
+            Expect::Diverge => match kind {
+                LandKind::Resolved => intent_present,
+                LandKind::GateFailed => false,
+                _ => !silently_lost,
+            },
         };
 
         results.push(AgentResult {

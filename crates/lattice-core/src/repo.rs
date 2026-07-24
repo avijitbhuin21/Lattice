@@ -346,6 +346,76 @@ impl Repo {
         }
         Ok(files)
     }
+
+    /// Sync the primary working directory to the current HEAD after it moved:
+    /// files whose working copy still matches `old_head` are fast-forwarded to
+    /// the new content; locally modified files are left alone and reported.
+    pub fn sync_workdir(&self, old_head: &Hash) -> Result<WorkdirSync> {
+        let mut report = WorkdirSync::default();
+        let Some(new_head) = self.head()? else {
+            return Ok(report);
+        };
+        if new_head == *old_head {
+            return Ok(report);
+        }
+        let old_files = flatten_tree(&self.store, &self.get_change(old_head)?.tree)?;
+        let new_files = flatten_tree(&self.store, &self.get_change(&new_head)?.tree)?;
+        let mut paths: std::collections::BTreeSet<&String> = std::collections::BTreeSet::new();
+        paths.extend(old_files.keys());
+        paths.extend(new_files.keys());
+        for path in paths {
+            let old = old_files.get(path);
+            let new = new_files.get(path);
+            if old == new {
+                continue;
+            }
+            let target = self.root.join(path);
+            let current: Option<Vec<u8>> = fs::read(&target).ok();
+            let old_bytes = match old {
+                Some((kind, hash)) => Some(crate::cst::materialize_file(&self.store, *kind, hash)?),
+                None => None,
+            };
+            let new_bytes = match new {
+                Some((kind, hash)) => Some(crate::cst::materialize_file(&self.store, *kind, hash)?),
+                None => None,
+            };
+            if current == new_bytes {
+                continue;
+            }
+            if current != old_bytes {
+                report.skipped.push(path.clone());
+                continue;
+            }
+            match new_bytes {
+                Some(bytes) => {
+                    fs::create_dir_all(target.parent().context("file has parent")?)?;
+                    fs::write(&target, bytes)?;
+                    report.updated.push(path.clone());
+                }
+                None => {
+                    fs::remove_file(&target).ok();
+                    report.deleted.push(path.clone());
+                }
+            }
+        }
+        Ok(report)
+    }
+}
+
+/// Report of a primary-working-directory sync after HEAD moved.
+#[derive(Clone, Debug, Default)]
+pub struct WorkdirSync {
+    pub updated: Vec<String>,
+    pub deleted: Vec<String>,
+    /// Paths with local edits that were deliberately not touched.
+    pub skipped: Vec<String>,
+}
+
+impl WorkdirSync {
+    /// True when the sync neither wrote nor skipped anything.
+    pub fn is_empty(&self) -> bool {
+        self.updated.is_empty() && self.deleted.is_empty() && self.skipped.is_empty()
+    }
 }
 
 /// A registered verifier: layer 3 runs `cmd` against the post-merge state.

@@ -68,6 +68,149 @@ fn cli_full_flow() {
     assert!(out.contains("byte-identical"), "verify: {out}");
 }
 
+/// Full agent-session flow driven through the CLI exactly as two concurrent
+/// LLM agents would: parallel workspaces, a typed compose (rename vs body
+/// edit), primary-workdir auto-sync, then a true divergence resolved through
+/// the first-class resolve flow.
+#[test]
+fn multi_agent_divergence_session_end_to_end() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(
+        root.join("src/lib.rs"),
+        "pub fn work() -> u32 { 1 }\n\npub fn driver() -> u32 { work() }\n",
+    )
+    .unwrap();
+    let (ok, out) = lat(root, &["init"]);
+    assert!(ok, "init failed: {out}");
+
+    // Two agents get O(1) workspaces and edit concurrently.
+    for name in ["agent-a", "agent-b"] {
+        let (ok, out) = lat(root, &["ws", "new", name]);
+        assert!(ok, "ws new failed: {out}");
+        let (ok, out) = lat(root, &["ws", "open", name]);
+        assert!(ok, "ws open failed: {out}");
+    }
+    let tree = |name: &str| root.join(".lat").join("workspaces").join(name).join("tree");
+    // Agent A renames work -> run (updating its caller); agent B edits work's body.
+    fs::write(
+        tree("agent-a").join("src/lib.rs"),
+        "pub fn run() -> u32 { 1 }\n\npub fn driver() -> u32 { run() }\n",
+    )
+    .unwrap();
+    fs::write(
+        tree("agent-b").join("src/lib.rs"),
+        "pub fn work() -> u32 { 42 }\n\npub fn driver() -> u32 { work() }\n",
+    )
+    .unwrap();
+
+    let (ok, out) = lat(root, &["ws", "land", "agent-a", "-m", "Rename work to run"]);
+    assert!(ok && out.contains("landed"), "agent-a land: {out}");
+    let (ok, out) = lat(root, &["ws", "land", "agent-b", "-m", "Set work result to 42"]);
+    assert!(ok && out.contains("landed"), "rename+body edit should compose: {out}");
+    assert!(out.contains("workdir:"), "primary workdir auto-sync reported: {out}");
+
+    // The primary working dir followed HEAD without a manual checkout.
+    let lib = fs::read_to_string(root.join("src/lib.rs")).unwrap();
+    assert!(lib.contains("fn run"), "workdir has the rename: {lib}");
+    assert!(lib.contains("42"), "workdir has the body edit: {lib}");
+    assert!(!lib.contains("work"), "no stale old name in workdir: {lib}");
+
+    // Round 2: a true semantic conflict on the same declaration body.
+    for name in ["agent-c", "agent-d"] {
+        let (ok, out) = lat(root, &["ws", "new", name]);
+        assert!(ok, "ws new failed: {out}");
+        let (ok, out) = lat(root, &["ws", "open", name]);
+        assert!(ok, "ws open failed: {out}");
+    }
+    fs::write(
+        tree("agent-c").join("src/lib.rs"),
+        "pub fn run() -> u32 { 100 }\n\npub fn driver() -> u32 { run() }\n",
+    )
+    .unwrap();
+    fs::write(
+        tree("agent-d").join("src/lib.rs"),
+        "pub fn run() -> u32 { 200 }\n\npub fn driver() -> u32 { run() }\n",
+    )
+    .unwrap();
+
+    let (ok, out) = lat(root, &["ws", "land", "agent-c", "-m", "Set run result to 100"]);
+    assert!(ok && out.contains("landed"), "agent-c land: {out}");
+    let (ok, out) = lat(root, &["ws", "land", "agent-d", "-m", "Set run result to 200"]);
+    assert!(ok && out.contains("DIVERGED"), "same-body edits must diverge: {out}");
+    let div_id = out
+        .lines()
+        .find(|l| l.contains("DIVERGED"))
+        .and_then(|l| l.rsplit(' ').next())
+        .expect("divergence id in output")
+        .trim()
+        .to_string();
+
+    let (ok, out) = lat(root, &["div", "list"]);
+    assert!(ok && out.contains("open"), "divergence listed open: {out}");
+
+    // The resolve flow: materialize conflicts, merge both intents, land.
+    let (ok, out) = lat(root, &["resolve", &div_id]);
+    assert!(ok, "resolve open failed: {out}");
+    let resolve_dir = out
+        .lines()
+        .find(|l| l.contains("conflicts materialized in "))
+        .map(|l| l.trim_start_matches("conflicts materialized in ").trim().to_string())
+        .expect("resolve dir in output");
+    let intents = fs::read_to_string(Path::new(&resolve_dir).join("INTENTS.txt")).unwrap();
+    assert!(intents.contains("Set run result to 100") && intents.contains("Set run result to 200"));
+    fs::write(
+        Path::new(&resolve_dir).join("src/lib.rs"),
+        "pub fn run() -> u32 { 100 + 200 }\n\npub fn driver() -> u32 { run() }\n",
+    )
+    .unwrap();
+    let (ok, out) = lat(root, &["resolve", &div_id, "--done", "-m", "resolve: combine both results"]);
+    assert!(ok && out.contains("landed"), "resolution should land: {out}");
+
+    // Workdir followed the resolution; divergence is closed.
+    let lib = fs::read_to_string(root.join("src/lib.rs")).unwrap();
+    assert!(lib.contains("100 + 200"), "workdir synced to resolution: {lib}");
+    let (ok, out) = lat(root, &["div", "list"]);
+    assert!(ok && out.contains("resolved"), "divergence marked resolved: {out}");
+}
+
+/// `lat mirror --push` exports and pushes the mirror to a remote in one step.
+#[test]
+fn mirror_push_to_local_remote() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/lib.rs"), "fn alpha() {}\n").unwrap();
+    let (ok, out) = lat(root, &["init"]);
+    assert!(ok, "init failed: {out}");
+
+    let bare = TempDir::new().unwrap();
+    let status = Command::new("git")
+        .args(["init", "--bare", "--quiet"])
+        .current_dir(bare.path())
+        .status()
+        .unwrap();
+    assert!(status.success(), "git init --bare failed");
+
+    let bare_path = bare.path().to_string_lossy().to_string();
+    let (ok, out) = lat(root, &["mirror", "--push", &bare_path]);
+    assert!(ok, "mirror push failed: {out}");
+    assert!(out.contains("mirror pushed to origin"), "push output: {out}");
+
+    let count = Command::new("git")
+        .args(["rev-list", "--count", "HEAD"])
+        .current_dir(bare.path())
+        .output()
+        .unwrap();
+    let n: u32 = String::from_utf8_lossy(&count.stdout).trim().parse().unwrap();
+    assert!(n >= 1, "remote received the mirrored commit(s), got {n}");
+
+    // Idempotent: pushing again with the stored remote succeeds.
+    let (ok, out) = lat(root, &["mirror", "--push"]);
+    assert!(ok, "second push failed: {out}");
+}
+
 /// Run `lat` without capturing pipes: a detached daemon inherits pipe
 /// handles on Windows, which would deadlock `Command::output`.
 fn lat_nocapture(dir: &Path, args: &[&str]) -> bool {

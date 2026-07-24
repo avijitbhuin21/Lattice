@@ -1,0 +1,29 @@
+{
+  "name": "cross_file_move_versus_body_edit",
+  "seed": 9,
+  "base": {
+    "src/a.rs": "pub fn helper() -> u32 { 1 }\n\npub fn stay() -> u32 { 0 }\n",
+    "src/b.rs": "pub fn other() -> u32 { 9 }\n"
+  },
+  "agents": [
+    {
+      "name": "alice",
+      "goal": "move helper into b.rs",
+      "edits": {
+        "src/a.rs": "pub fn stay() -> u32 { 0 }\n",
+        "src/b.rs": "pub fn other() -> u32 { 9 }\n\npub fn helper() -> u32 { 1 }\n"
+      },
+      "expect_present": ["fn stay"],
+      "expect": "merge"
+    },
+    {
+      "name": "bob",
+      "goal": "change helper body to 41 + 1",
+      "edits": {
+        "src/a.rs": "pub fn helper() -> u32 { 41 + 1 }\n\npub fn stay() -> u32 { 0 }\n"
+      },
+      "expect_present": ["41 + 1"],
+      "expect": "merge"
+    }
+  ]
+}

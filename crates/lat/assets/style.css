@@ -212,6 +212,42 @@ h2.view-title {
   align-items: center;
 }
 
+/* side-by-side diff */
+.sbs { font-size: 12px; overflow-x: auto; }
+
+.sbs-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px 1fr;
+}
+
+.sbs-num {
+  color: var(--ink-faint);
+  text-align: right;
+  padding: 0 8px;
+  user-select: none;
+  border-right: 1px solid var(--line);
+  font-size: 11px;
+}
+
+.sbs-cell { padding: 0 10px; white-space: pre; overflow-x: hidden; text-overflow: ellipsis; }
+.sbs-cell.left { border-right: 1px solid var(--line); }
+.sbs-cell.del { background: rgba(255,122,110,0.09); color: var(--red); }
+.sbs-cell.add { background: rgba(125,216,143,0.09); color: var(--green); }
+
+.sbs-fold {
+  color: var(--ink-faint);
+  text-align: center;
+  padding: 2px 0;
+  background: var(--bg-raise);
+  border-top: 1px dashed var(--line);
+  border-bottom: 1px dashed var(--line);
+  font-size: 11px;
+}
+
+/* typed-op summary lines */
+.opline { display: flex; gap: 10px; align-items: baseline; padding: 3px 0; }
+.opline .optext { color: var(--ink); }
+
 /* structural (WASM) diff */
 .sdiff { padding: 10px 14px; white-space: pre-wrap; font-size: 12px; }
 .sdiff ins { background: rgba(125,216,143,0.14); color: var(--green); text-decoration: none; }

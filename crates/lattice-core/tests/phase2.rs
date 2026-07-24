@@ -173,6 +173,121 @@ fn rename_versus_body_edit_composes_via_typed_ops() {
 }
 
 #[test]
+fn cross_file_move_versus_body_edit_composes() {
+    // Engine B multi-path: workspace moves a fn to another file (body
+    // untouched); main edits the same fn's body in place. The compose lands
+    // the declaration at its new location with the edited body.
+    let (dir, repo) = init_repo(&[
+        ("src/a.rs", "pub fn helper() -> u32 { 1 }\n\npub fn stay() -> u32 { 0 }\n"),
+        ("src/b.rs", "pub fn other() -> u32 { 9 }\n"),
+    ]);
+    let mut ws = Workspace::create(&repo, "mover").unwrap();
+    ws.materialize(&repo, None).unwrap();
+    write(&ws.tree_dir(), "src/a.rs", "pub fn stay() -> u32 { 0 }\n");
+    write(
+        &ws.tree_dir(),
+        "src/b.rs",
+        "pub fn other() -> u32 { 9 }\n\npub fn helper() -> u32 { 1 }\n",
+    );
+    write(
+        dir.path(),
+        "src/a.rs",
+        "pub fn helper() -> u32 { 42 }\n\npub fn stay() -> u32 { 0 }\n",
+    );
+    land(&repo, "Main edits helper body");
+
+    let outcome = land_workspace(
+        &repo,
+        "mover",
+        Intent { goal: "Move helper into b.rs".into(), ..Default::default() },
+    )
+    .unwrap();
+    let LandOutcome::Landed(id) = outcome else {
+        panic!("move+body-edit should compose, not diverge")
+    };
+    let change = repo.get_change(&id).unwrap();
+    let files = lattice_core::snapshot::flatten_tree(&repo.store, &change.tree).unwrap();
+    let texts = lattice_core::snapshot::text_contents(&repo.store, &files).unwrap();
+    assert!(!texts["src/a.rs"].contains("fn helper"), "helper left a.rs: {}", texts["src/a.rs"]);
+    assert!(texts["src/b.rs"].contains("fn helper"), "helper arrived in b.rs: {}", texts["src/b.rs"]);
+    assert!(texts["src/b.rs"].contains("42"), "body edit survived the move: {}", texts["src/b.rs"]);
+}
+
+#[test]
+fn cross_file_move_with_conflicting_body_edits_diverges() {
+    // Mover also changed the body -> not a pure move; must still diverge.
+    let (dir, repo) = init_repo(&[
+        ("src/a.rs", "pub fn helper() -> u32 { 1 }\n\npub fn stay() -> u32 { 0 }\n"),
+        ("src/b.rs", "pub fn other() -> u32 { 9 }\n"),
+    ]);
+    let mut ws = Workspace::create(&repo, "mover").unwrap();
+    ws.materialize(&repo, None).unwrap();
+    write(&ws.tree_dir(), "src/a.rs", "pub fn stay() -> u32 { 0 }\n");
+    write(
+        &ws.tree_dir(),
+        "src/b.rs",
+        "pub fn other() -> u32 { 9 }\n\npub fn helper() -> u32 { 7 }\n",
+    );
+    write(
+        dir.path(),
+        "src/a.rs",
+        "pub fn helper() -> u32 { 42 }\n\npub fn stay() -> u32 { 0 }\n",
+    );
+    land(&repo, "Main edits helper body");
+
+    let outcome = land_workspace(
+        &repo,
+        "mover",
+        Intent { goal: "Move helper with a changed body".into(), ..Default::default() },
+    )
+    .unwrap();
+    assert!(
+        matches!(outcome, LandOutcome::Diverged(_)),
+        "move with conflicting body edit must diverge, got {outcome:?}"
+    );
+}
+
+#[test]
+fn rename_rewrites_stale_callers_from_other_side() {
+    // Workspace renames a fn and updates its own callers; main concurrently
+    // adds a NEW call to the old name in a different fn. The merged file
+    // would reference a deleted name (hidden conflict) — the rename-aware
+    // repair rewrites the stale caller instead of diverging.
+    let base = "pub fn work() -> u32 { 1 }\n\npub fn driver() -> u32 { work() }\n\npub fn free() -> u32 { 0 }\n";
+    let (dir, repo) = init_repo(&[("src/lib.rs", base)]);
+    let mut ws = Workspace::create(&repo, "renamer").unwrap();
+    ws.materialize(&repo, None).unwrap();
+    write(
+        &ws.tree_dir(),
+        "src/lib.rs",
+        "pub fn run() -> u32 { 1 }\n\npub fn driver() -> u32 { run() }\n\npub fn free() -> u32 { 0 }\n",
+    );
+    write(
+        dir.path(),
+        "src/lib.rs",
+        "pub fn work() -> u32 { 1 }\n\npub fn driver() -> u32 { work() }\n\npub fn free() -> u32 { work() + 1 }\n",
+    );
+    land(&repo, "Main makes free call work");
+
+    let outcome = land_workspace(
+        &repo,
+        "renamer",
+        Intent { goal: "Rename work to run".into(), ..Default::default() },
+    )
+    .unwrap();
+    let LandOutcome::Landed(id) = outcome else {
+        panic!("rename + stale caller should repair, not diverge")
+    };
+    let change = repo.get_change(&id).unwrap();
+    let files = lattice_core::snapshot::flatten_tree(&repo.store, &change.tree).unwrap();
+    let texts = lattice_core::snapshot::text_contents(&repo.store, &files).unwrap();
+    let lib = &texts["src/lib.rs"];
+    assert!(lib.contains("fn run"), "rename kept: {lib}");
+    assert!(!lib.contains("work"), "no stale references to the old name: {lib}");
+    assert!(lib.contains("run() + 1"), "stale caller rewritten to new name: {lib}");
+}
+
+#[test]
 fn rename_with_conflicting_body_edits_diverges() {
     // One side renames AND changes the body; the other changes the body
     // differently. Not a pure rename+body compose -> must still diverge.

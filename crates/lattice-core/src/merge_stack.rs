@@ -11,10 +11,14 @@ use crate::change::{Confidence, Intent, VerificationResult};
 use crate::cst::materialize_file;
 use crate::hash::Hash;
 use crate::object::{EntryKind, Object};
-use crate::parsers::{hidden_conflicts, lang_for_path};
+use crate::parsers::{
+    hidden_conflicts, lang_for_path, parses_clean, rewrite_identifiers, rough_tokens,
+};
 use crate::repo::{inject_provenance, Repo};
 use crate::snapshot::{build_tree, diff_to_ops, flatten_tree, text_contents, FileMap};
-use crate::structural_merge::{merge_file_idaware, MergeStatus};
+use crate::structural_merge::{
+    extract_named_chunk, merge_file_idaware, replace_named_chunk, MergeStatus,
+};
 use crate::symbols::{extract_decls, SymbolTable};
 use crate::workspace::Workspace;
 use anyhow::{bail, Context, Result};
@@ -207,6 +211,107 @@ fn idaware_renames(
     (renames(&ours_here), renames(&theirs_here))
 }
 
+/// Cross-file Move-vs-body-edit compose (Engine B, multi-path): when one side
+/// moved a declaration to another file and the other side edited its body in
+/// place, the ops commute — produce the merged text for both files directly
+/// (declaration lands at the new location with the edited body). Conservative:
+/// only fires when each side touched nothing else in the involved files.
+fn move_edit_overrides(
+    base_table: &SymbolTable,
+    base_state: &State,
+    base_texts: &BTreeMap<String, String>,
+    ours_texts: &BTreeMap<String, String>,
+    theirs_texts: &BTreeMap<String, String>,
+    ops_ours: &[Op],
+    ops_theirs: &[Op],
+) -> BTreeMap<String, String> {
+    let mut overrides: BTreeMap<String, String> = BTreeMap::new();
+    let mut poisoned: BTreeSet<String> = BTreeSet::new();
+    let sides = [
+        (ops_ours, ours_texts, ops_theirs, theirs_texts),
+        (ops_theirs, theirs_texts, ops_ours, ours_texts),
+    ];
+    for (mover_ops, mover_texts, editor_ops, editor_texts) in sides {
+        for op in mover_ops {
+            let Op::Move { id, new_scope } = op else { continue };
+            let mover_on_id =
+                mover_ops.iter().filter(|o| o.target_id() == Some(id)).count();
+            let editor_on_id: Vec<&Op> =
+                editor_ops.iter().filter(|o| o.target_id() == Some(id)).collect();
+            if mover_on_id != 1 || editor_on_id.len() != 1 {
+                continue;
+            }
+            let edit = editor_on_id[0];
+            if !matches!(edit, Op::ModifyBody { .. })
+                || !commute(base_state, op, edit, None, None)
+            {
+                continue;
+            }
+            let Some(sym) = base_table.get(id) else { continue };
+            let (src, dst, name) = (sym.path.clone(), new_scope.clone(), sym.name.clone());
+            if src == dst {
+                continue;
+            }
+            let (Some(lang), Some(lang_dst)) = (lang_for_path(&src), lang_for_path(&dst))
+            else {
+                continue;
+            };
+            if lang != lang_dst {
+                continue;
+            }
+            if editor_texts.get(&dst) != base_texts.get(&dst) {
+                continue;
+            }
+            let (Some(base_src), Some(mover_src), Some(editor_src), Some(mover_dst)) = (
+                base_texts.get(&src),
+                mover_texts.get(&src),
+                editor_texts.get(&src),
+                mover_texts.get(&dst),
+            ) else {
+                continue;
+            };
+            let Some((base_chunk, base_rest)) = extract_named_chunk(lang, base_src, &name)
+            else {
+                continue;
+            };
+            // Mover: pure removal at source, body-preserving insert at destination.
+            if rough_tokens(mover_src) != rough_tokens(&base_rest) {
+                continue;
+            }
+            let Some((moved_chunk, _)) = extract_named_chunk(lang, mover_dst, &name) else {
+                continue;
+            };
+            if rough_tokens(&moved_chunk) != rough_tokens(&base_chunk) {
+                continue;
+            }
+            // Editor: changed only this declaration in the source file.
+            let Some((edited_chunk, editor_rest)) = extract_named_chunk(lang, editor_src, &name)
+            else {
+                continue;
+            };
+            if rough_tokens(&editor_rest) != rough_tokens(&base_rest) {
+                continue;
+            }
+            let Some(merged_dst) = replace_named_chunk(lang, mover_dst, &name, &edited_chunk)
+            else {
+                continue;
+            };
+            if !parses_clean(lang, &merged_dst) || !parses_clean(lang, mover_src) {
+                continue;
+            }
+            for (path, text) in [(src, mover_src.clone()), (dst, merged_dst)] {
+                if overrides.insert(path.clone(), text).is_some() {
+                    poisoned.insert(path);
+                }
+            }
+        }
+    }
+    for path in poisoned {
+        overrides.remove(&path);
+    }
+    overrides
+}
+
 /// Three-way merge of file maps through layers 1 and 2. `use_layer1` is
 /// false for command-originated changes (lower-confidence tier): both-side
 /// paths then always go through the structural machinery.
@@ -236,6 +341,15 @@ pub fn merge_trees(
     let (base_state, base_table) = base_model(&base_texts_all);
     let ops_ours = aligned_ops(&base_table, &base_texts_all, &ours_texts_all);
     let ops_theirs = aligned_ops(&base_table, &base_texts_all, &theirs_texts_all);
+    let overrides = move_edit_overrides(
+        &base_table,
+        &base_state,
+        &base_texts_all,
+        &ours_texts_all,
+        &theirs_texts_all,
+        &ops_ours,
+        &ops_theirs,
+    );
 
     let mut paths: BTreeSet<&String> = BTreeSet::new();
     paths.extend(base_files.keys());
@@ -243,6 +357,15 @@ pub fn merge_trees(
     paths.extend(theirs_files.keys());
 
     for path in paths {
+        // Engine B multi-path compose: a Move on one side + body edit on the
+        // other resolved to a definitive merged text for both files involved.
+        if let Some(text) = overrides.get(path) {
+            *strategies.entry("move_edit_compose".into()).or_insert(0) += 1;
+            let name = path.rsplit('/').next().unwrap_or(path);
+            let entry = crate::cst::ingest_file(&repo.store, name, text.as_bytes())?;
+            merged.insert(path.clone(), entry);
+            continue;
+        }
         let b = base_files.get(path);
         let o = ours_files.get(path);
         let t = theirs_files.get(path);
@@ -319,8 +442,8 @@ pub fn merge_trees(
     }
 
     // Layer 2 reference tracking: hidden conflicts across the merged state.
-    let mut hidden: BTreeSet<String> = BTreeSet::new();
-    if conflicts.is_empty() {
+    let compute_hidden = |merged: &FileMap| -> Result<BTreeSet<String>> {
+        let mut hidden: BTreeSet<String> = BTreeSet::new();
         for lang in ["rust", "typescript", "tsx"] {
             let collect = |files: &FileMap| -> Result<Vec<String>> {
                 let mut out = Vec::new();
@@ -334,10 +457,59 @@ pub fn merge_trees(
                 Ok(out)
             };
             let base_texts = collect(base_files)?;
-            let merged_texts = collect(&merged)?;
+            let merged_texts = collect(merged)?;
             let base_refs: Vec<&str> = base_texts.iter().map(String::as_str).collect();
             let merged_refs: Vec<&str> = merged_texts.iter().map(String::as_str).collect();
             hidden.extend(hidden_conflicts(lang, &base_refs, &merged_refs));
+        }
+        Ok(hidden)
+    };
+    let mut hidden: BTreeSet<String> = BTreeSet::new();
+    if conflicts.is_empty() {
+        hidden = compute_hidden(&merged)?;
+    }
+
+    // Rename-aware reference repair: a hidden conflict whose "deleted" name
+    // was actually renamed by one side is stale-caller breakage, not a true
+    // conflict — rewrite the remaining references to the new name.
+    if conflicts.is_empty() && !hidden.is_empty() {
+        let mut renames: BTreeMap<String, String> = BTreeMap::new();
+        let mut ambiguous: BTreeSet<String> = BTreeSet::new();
+        for op in ops_ours.iter().chain(ops_theirs.iter()) {
+            if let Op::Rename { id, new_name } = op {
+                if let Some(sym) = base_table.get(id) {
+                    if let Some(prev) = renames.insert(sym.name.clone(), new_name.clone()) {
+                        if prev != *new_name {
+                            ambiguous.insert(sym.name.clone());
+                        }
+                    }
+                }
+            }
+        }
+        let mut rewrote = false;
+        for old in hidden.clone() {
+            let Some(new_name) = renames.get(&old) else { continue };
+            if ambiguous.contains(&old) {
+                continue;
+            }
+            for (path, entry) in merged.clone() {
+                let Some(lang) = lang_for_path(&path) else { continue };
+                let Some(text) = text_of(repo, Some(&entry))? else { continue };
+                let Some(new_text) = rewrite_identifiers(lang, &text, &old, new_name) else {
+                    continue;
+                };
+                if !parses_clean(lang, &new_text) {
+                    continue;
+                }
+                let name = path.rsplit('/').next().unwrap_or(&path);
+                let new_entry = crate::cst::ingest_file(&repo.store, name, new_text.as_bytes())?;
+                merged.insert(path.clone(), new_entry);
+                *strategies.entry("rename_ref_rewrite".into()).or_insert(0) += 1;
+                rewrote = true;
+            }
+        }
+        if rewrote {
+            hidden = compute_hidden(&merged)?;
         }
     }
 

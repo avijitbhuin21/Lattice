@@ -12,6 +12,8 @@ pub enum LandKind {
     Landed,
     /// Caught as a first-class conflict (Lattice) / merge conflict (git).
     Diverged,
+    /// Diverged first, then integrated through the scripted resolve flow.
+    Resolved,
     /// Blocked by the verification gate.
     GateFailed,
 }
@@ -39,6 +41,8 @@ pub struct Scorecard {
     pub agents: usize,
     pub landed: usize,
     pub diverged: usize,
+    /// Divergences integrated through the resolve flow (a manual-but-guided step).
+    pub resolved: usize,
     pub gate_failed: usize,
     /// Agents whose work integrated cleanly and correctly (comparable metric).
     pub auto_integrated: usize,
@@ -69,7 +73,7 @@ impl Scorecard {
     ) -> Scorecard {
         if correctness_broken {
             for r in &mut results {
-                if r.kind == LandKind::Landed {
+                if matches!(r.kind, LandKind::Landed | LandKind::Resolved) {
                     r.success = false;
                 }
             }
@@ -77,6 +81,7 @@ impl Scorecard {
         let agents = results.len();
         let landed = results.iter().filter(|r| r.kind == LandKind::Landed).count();
         let diverged = results.iter().filter(|r| r.kind == LandKind::Diverged).count();
+        let resolved = results.iter().filter(|r| r.kind == LandKind::Resolved).count();
         let gate_failed = results.iter().filter(|r| r.kind == LandKind::GateFailed).count();
         let auto_integrated = results
             .iter()
@@ -96,6 +101,7 @@ impl Scorecard {
             agents,
             landed,
             diverged,
+            resolved,
             gate_failed,
             auto_integrated,
             safely_handled,

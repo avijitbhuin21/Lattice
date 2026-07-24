@@ -105,6 +105,35 @@ pub fn rough_tokens(text: &str) -> Vec<String> {
 }
 
 /// Names of declarations anywhere in the file (top-level and nested).
+/// Rewrite every identifier token equal to `old` into `new`. Returns None
+/// when the file does not parse or contains no such identifier.
+pub fn rewrite_identifiers(lang: &str, text: &str, old: &str, new: &str) -> Option<String> {
+    let tree = parse(lang, text)?;
+    let src = text.as_bytes();
+    let mut ranges: Vec<std::ops::Range<usize>> = Vec::new();
+    let mut stack = vec![tree.root_node()];
+    while let Some(node) = stack.pop() {
+        if node.child_count() == 0 {
+            if node.kind().contains("identifier") && &src[node.byte_range()] == old.as_bytes() {
+                ranges.push(node.byte_range());
+            }
+            continue;
+        }
+        for i in 0..node.child_count() {
+            stack.push(node.child(i).unwrap());
+        }
+    }
+    if ranges.is_empty() {
+        return None;
+    }
+    ranges.sort_by_key(|r| r.start);
+    let mut out = text.to_string();
+    for range in ranges.into_iter().rev() {
+        out.replace_range(range, new);
+    }
+    Some(out)
+}
+
 pub fn defined_names(lang: &str, text: &str) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     let Some(tree) = parse(lang, text) else {
