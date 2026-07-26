@@ -11,9 +11,7 @@ use crate::change::{Confidence, Intent, VerificationResult};
 use crate::cst::materialize_file;
 use crate::hash::Hash;
 use crate::object::{EntryKind, Object};
-use crate::parsers::{
-    hidden_conflicts, lang_for_path, parses_clean, rewrite_identifiers, rough_tokens,
-};
+use crate::parsers::{lang_for_path, parses_clean, rewrite_identifiers, rough_tokens};
 use crate::repo::{inject_provenance, Repo};
 use crate::snapshot::{build_tree, diff_to_ops, flatten_tree, text_contents, FileMap};
 use crate::structural_merge::{
@@ -53,16 +51,23 @@ pub struct Divergence {
     /// Hidden conflicts from reference tracking: names deleted on one side
     /// but still referenced after the merge.
     pub hidden: Vec<String>,
+    /// Result checks that refused the merged state: duplicate definitions and
+    /// call sites left at an argument count no signature accepts.
+    #[serde(default)]
+    pub checks: Vec<String>,
     pub created_unix: u64,
 }
 
-/// Divergence index entry (`.lat/divergences.json`).
+/// Divergence index entry (`.lat/divergences/<id>.json`).
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct DivergenceEntry {
     pub id: Hash,
     pub status: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resolved_by: Option<Hash>,
+    /// Creation time of the divergence, used to order the derived index.
+    #[serde(default)]
+    pub created_unix: u64,
 }
 
 /// Result of a three-layer merge attempt.
@@ -441,32 +446,56 @@ pub fn merge_trees(
         }
     }
 
-    // Layer 2 reference tracking: hidden conflicts across the merged state.
+    // Layer 2 reference tracking: hidden conflicts across the merged state,
+    // plus the result checks that need no reference graph — duplicate
+    // definitions per file and stale-arity call sites pooled across files.
+    let per_lang_texts = |files: &FileMap, lang: &str| -> Result<Vec<String>> {
+        let mut out = Vec::new();
+        for (p, e) in files {
+            if lang_for_path(p) == Some(lang) {
+                if let Some(text) = text_of(repo, Some(e))? {
+                    out.push(text);
+                }
+            }
+        }
+        Ok(out)
+    };
     let compute_hidden = |merged: &FileMap| -> Result<BTreeSet<String>> {
         let mut hidden: BTreeSet<String> = BTreeSet::new();
-        for lang in ["rust", "typescript", "tsx"] {
-            let collect = |files: &FileMap| -> Result<Vec<String>> {
-                let mut out = Vec::new();
-                for (p, e) in files {
-                    if lang_for_path(p) == Some(lang) {
-                        if let Some(text) = text_of(repo, Some(e))? {
-                            out.push(text);
-                        }
-                    }
-                }
-                Ok(out)
-            };
-            let base_texts = collect(base_files)?;
-            let merged_texts = collect(merged)?;
+        for lang in ["rust", "typescript", "tsx", "python", "javascript"] {
+            let base_texts = per_lang_texts(base_files, lang)?;
+            let merged_texts = per_lang_texts(merged, lang)?;
             let base_refs: Vec<&str> = base_texts.iter().map(String::as_str).collect();
             let merged_refs: Vec<&str> = merged_texts.iter().map(String::as_str).collect();
-            hidden.extend(hidden_conflicts(lang, &base_refs, &merged_refs));
+            hidden.extend(crate::hidden::hidden_conflicts(lang, &base_refs, &merged_refs));
         }
         Ok(hidden)
     };
+    let compute_checks = |merged: &FileMap| -> Result<BTreeSet<String>> {
+        let mut checks: BTreeSet<String> = BTreeSet::new();
+        for lang in ["rust", "typescript", "tsx", "python", "javascript"] {
+            let base_texts = per_lang_texts(base_files, lang)?;
+            let merged_texts = per_lang_texts(merged, lang)?;
+            let base_refs: Vec<&str> = base_texts.iter().map(String::as_str).collect();
+            let merged_refs: Vec<&str> = merged_texts.iter().map(String::as_str).collect();
+            checks.extend(
+                crate::checks::new_duplicate_definitions(lang, &base_refs, &merged_refs)
+                    .into_iter()
+                    .map(|d| format!("duplicate-definition: {d}")),
+            );
+            checks.extend(
+                crate::checks::new_arity_mismatches(lang, &base_refs, &merged_refs)
+                    .into_iter()
+                    .map(|a| format!("stale-call-arity: {a}")),
+            );
+        }
+        Ok(checks)
+    };
     let mut hidden: BTreeSet<String> = BTreeSet::new();
+    let mut checks: BTreeSet<String> = BTreeSet::new();
     if conflicts.is_empty() {
         hidden = compute_hidden(&merged)?;
+        checks = compute_checks(&merged)?;
     }
 
     // Rename-aware reference repair: a hidden conflict whose "deleted" name
@@ -513,7 +542,7 @@ pub fn merge_trees(
         }
     }
 
-    if conflicts.is_empty() && hidden.is_empty() {
+    if conflicts.is_empty() && hidden.is_empty() && checks.is_empty() {
         return Ok(MergeResult::Merged { files: merged, strategies, derived });
     }
 
@@ -536,6 +565,7 @@ pub fn merge_trees(
         ops_theirs,
         conflicts,
         hidden: hidden.into_iter().collect(),
+        checks: checks.into_iter().collect(),
         created_unix: now_unix(),
     })))
 }
@@ -559,20 +589,58 @@ pub enum LandOutcome {
     GateFailed(Vec<VerificationResult>),
 }
 
-fn load_div_index(repo: &Repo) -> Result<Vec<DivergenceEntry>> {
-    let path = repo.lat_dir().join("divergences.json");
-    if !path.exists() {
-        return Ok(Vec::new());
-    }
-    Ok(serde_json::from_slice(&fs::read(path)?)?)
+fn div_dir(repo: &Repo) -> std::path::PathBuf {
+    repo.lat_dir().join("divergences")
 }
 
-fn save_div_index(repo: &Repo, index: &[DivergenceEntry]) -> Result<()> {
-    fs::write(
-        repo.lat_dir().join("divergences.json"),
-        serde_json::to_vec_pretty(index)?,
-    )?;
+fn legacy_div_index(repo: &Repo) -> std::path::PathBuf {
+    repo.lat_dir().join("divergences.json")
+}
+
+/// Import a pre-split `divergences.json` into one file per divergence.
+fn absorb_legacy_index(repo: &Repo) -> Result<()> {
+    let legacy = legacy_div_index(repo);
+    if !legacy.exists() {
+        return Ok(());
+    }
+    let entries: Vec<DivergenceEntry> =
+        serde_json::from_slice(&fs::read(&legacy)?).unwrap_or_default();
+    for entry in entries {
+        let path = div_dir(repo).join(format!("{}.json", entry.id.0));
+        if !path.exists() {
+            crate::fsutil::write_atomic(&path, &serde_json::to_vec_pretty(&entry)?)?;
+        }
+    }
+    fs::remove_file(&legacy).ok();
     Ok(())
+}
+
+fn save_div_entry(repo: &Repo, entry: &DivergenceEntry) -> Result<()> {
+    let path = div_dir(repo).join(format!("{}.json", entry.id.0));
+    crate::fsutil::write_atomic(&path, &serde_json::to_vec_pretty(entry)?)
+}
+
+/// Derive the divergence index by listing `.lat/divergences/`. A corrupt or
+/// truncated record is skipped, never fatal: the others stay readable.
+fn load_div_index(repo: &Repo) -> Result<Vec<DivergenceEntry>> {
+    absorb_legacy_index(repo)?;
+    let dir = div_dir(repo);
+    if !dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut out: Vec<DivergenceEntry> = Vec::new();
+    for entry in fs::read_dir(&dir)? {
+        let path = entry?.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let Ok(bytes) = fs::read(&path) else { continue };
+        if let Ok(record) = serde_json::from_slice::<DivergenceEntry>(&bytes) {
+            out.push(record);
+        }
+    }
+    out.sort_by(|a, b| a.created_unix.cmp(&b.created_unix).then(a.id.0.cmp(&b.id.0)));
+    Ok(out)
 }
 
 /// List divergences with status.
@@ -589,17 +657,26 @@ pub fn get_divergence(repo: &Repo, id: &Hash) -> Result<Divergence> {
 }
 
 fn store_divergence(repo: &Repo, div: Divergence) -> Result<Hash> {
+    let created = div.created_unix;
     let id = repo.store.put(&Object::Divergence(Box::new(div)))?;
-    let mut index = load_div_index(repo)?;
-    if !index.iter().any(|e| e.id == id) {
-        index.push(DivergenceEntry { id: id.clone(), status: "open".into(), resolved_by: None });
-        save_div_index(repo, &index)?;
+    let path = div_dir(repo).join(format!("{}.json", id.0));
+    if !path.exists() {
+        save_div_entry(
+            repo,
+            &DivergenceEntry {
+                id: id.clone(),
+                status: "open".into(),
+                resolved_by: None,
+                created_unix: created,
+            },
+        )?;
     }
     Ok(id)
 }
 
 /// Land a workspace through the full three-layer stack.
 pub fn land_workspace(repo: &Repo, ws_name: &str, mut intent: Intent) -> Result<LandOutcome> {
+    let _lock = repo.lock()?;
     let mut ws = Workspace::open(repo, ws_name)?;
     let theirs_files = ws.effective_files(repo)?;
     let head = repo.head()?.context("repository has no HEAD")?;
@@ -715,6 +792,9 @@ pub fn open_resolution(repo: &Repo, id: &Hash) -> Result<std::path::PathBuf> {
     if !div.hidden.is_empty() {
         intents.push_str(&format!("\n== Hidden conflicts (deleted but still referenced) ==\n{}\n", div.hidden.join(", ")));
     }
+    if !div.checks.is_empty() {
+        intents.push_str(&format!("\n== Failed result checks ==\n{}\n", div.checks.join(", ")));
+    }
     fs::write(dir.join("INTENTS.txt"), intents)?;
     Ok(dir)
 }
@@ -723,6 +803,7 @@ pub fn open_resolution(repo: &Repo, id: &Hash) -> Result<std::path::PathBuf> {
 /// with them, land the result as a change linked to the divergence, and
 /// remember every conflict resolution for replay.
 pub fn finish_resolution(repo: &Repo, id: &Hash, goal: String) -> Result<LandOutcome> {
+    let _lock = repo.lock()?;
     let div = get_divergence(repo, id)?;
     let dir = repo.lat_dir().join("resolve").join(id.short());
     let base_files = flatten_tree(&repo.store, &repo.get_change(&div.base)?.tree)?;
@@ -774,9 +855,9 @@ pub fn finish_resolution(repo: &Repo, id: &Hash, goal: String) -> Result<LandOut
         if entry.id == *id {
             entry.status = "resolved".into();
             entry.resolved_by = Some(change_id.clone());
+            save_div_entry(repo, entry)?;
         }
     }
-    save_div_index(repo, &index)?;
     fs::remove_dir_all(&dir).ok();
     Ok(LandOutcome::Landed(change_id))
 }
@@ -784,6 +865,7 @@ pub fn finish_resolution(repo: &Repo, id: &Hash, goal: String) -> Result<LandOut
 /// Retraction (§3.4.2): land the inverse of a change through the same
 /// three-layer stack, linked to it with a structured reason.
 pub fn retract(repo: &Repo, target: &Hash, reason: &str) -> Result<LandOutcome> {
+    let _lock = repo.lock()?;
     let change = repo.get_change(target)?;
     let head = repo.head()?.context("no HEAD")?;
     let parent_tree = match change.provenance.parent_changes.first() {

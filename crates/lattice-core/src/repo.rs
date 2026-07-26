@@ -4,11 +4,11 @@
 use crate::change::{render_prose, render_unified_diff, Change, HumanRender, Intent, Provenance};
 use crate::hash::Hash;
 use crate::object::Object;
-use crate::snapshot::{build_tree, diff_to_ops, flatten_tree, text_contents, FileMap};
+use crate::snapshot::{build_tree, diff_to_ops, flatten_tree, FileMap};
 use crate::store::Store;
 use crate::symbols::SymbolTable;
 use anyhow::{bail, Context, Result};
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -26,24 +26,30 @@ pub struct StatusReport {
     pub modified: Vec<String>,
     pub deleted: Vec<String>,
     pub inferred_ops: Vec<crate::algebra::Op>,
+    /// Paths a previous land refused to overwrite because they carried local
+    /// edits, and which still differ from HEAD.
+    pub workdir_drift: Vec<String>,
 }
 
 fn now_unix() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs()
 }
 
-/// Provenance stamped by this runtime from the environment — the caller
-/// (model/agent) cannot supply author or session (§3.3.1).
+/// Provenance stamped by this runtime, not by the caller: the model/agent
+/// cannot supply its own author or session (§3.3.1).
 pub fn inject_provenance(runtime: &str, parents: Vec<Hash>) -> Provenance {
-    let author = std::env::var("LAT_AUTHOR")
-        .or_else(|_| std::env::var("USERNAME"))
-        .or_else(|_| std::env::var("USER"))
-        .unwrap_or_else(|_| "unknown".into());
-    let session = std::env::var("LAT_SESSION")
-        .unwrap_or_else(|_| format!("session-{}", uuid::Uuid::new_v4()));
+    inject_provenance_as(&crate::identity::current(), runtime, parents)
+}
+
+/// Provenance for an explicitly supplied identity.
+pub fn inject_provenance_as(
+    identity: &crate::identity::Identity,
+    runtime: &str,
+    parents: Vec<Hash>,
+) -> Provenance {
     Provenance {
-        author,
-        session,
+        author: identity.author.clone(),
+        session: identity.provenance_session(),
         parent_changes: parents,
         when_unix: now_unix(),
         runtime: runtime.to_string(),
@@ -59,6 +65,7 @@ impl Repo {
         }
         fs::create_dir_all(lat.join("objects"))?;
         fs::write(lat.join("log"), "")?;
+        crate::format::write_version(&lat, crate::format::FORMAT_VERSION)?;
         let repo = Repo { root: root.to_path_buf(), store: Store::open(lat.join("objects"))? };
         Ok(repo)
     }
@@ -69,6 +76,8 @@ impl Repo {
         while let Some(dir) = cur {
             let lat = dir.join(".lat");
             if lat.is_dir() {
+                crate::format::ensure_compatible(&lat)
+                    .with_context(|| format!("opening repository {}", dir.display()))?;
                 return Ok(Repo {
                     root: dir.to_path_buf(),
                     store: Store::open(lat.join("objects"))?,
@@ -77,6 +86,11 @@ impl Repo {
             cur = dir.parent();
         }
         bail!("not a Lattice repository (no .lat found above {})", start.display())
+    }
+
+    /// Take this repository's single-writer lock for the caller's scope.
+    pub fn lock(&self) -> Result<crate::lockfile::RepoLock> {
+        crate::lockfile::RepoLock::acquire(&self.lat_dir())
     }
 
     pub fn lat_dir(&self) -> PathBuf {
@@ -89,12 +103,14 @@ impl Repo {
         if !path.exists() {
             return Ok(None);
         }
-        let text = fs::read_to_string(path)?;
+        let text = fs::read_to_string(&path)?;
         let trimmed = text.trim();
         if trimmed.is_empty() {
             return Ok(None);
         }
-        Ok(Some(Hash(trimmed.to_string())))
+        Ok(Some(Hash::parse(trimmed).with_context(|| {
+            format!("{} contains a malformed object id", path.display())
+        })?))
     }
 
     /// All landed change ids, oldest first.
@@ -103,11 +119,11 @@ impl Repo {
         if !path.exists() {
             return Ok(Vec::new());
         }
-        Ok(fs::read_to_string(path)?
+        fs::read_to_string(path)?
             .lines()
             .filter(|l| !l.trim().is_empty())
-            .map(|l| Hash(l.trim().to_string()))
-            .collect())
+            .map(Hash::parse)
+            .collect()
     }
 
     /// Fetch a change object by id.
@@ -127,23 +143,27 @@ impl Repo {
         SymbolTable::load(&self.symbols_path())
     }
 
-    fn head_texts(&self) -> Result<(Option<Hash>, BTreeMap<String, String>, FileMap)> {
+    fn head_files(&self) -> Result<(Option<Hash>, FileMap)> {
         match self.head()? {
-            None => Ok((None, BTreeMap::new(), FileMap::new())),
+            None => Ok((None, FileMap::new())),
             Some(head) => {
                 let change = self.get_change(&head)?;
                 let files = flatten_tree(&self.store, &change.tree)?;
-                let texts = text_contents(&self.store, &files)?;
-                Ok((Some(head), texts, files))
+                Ok((Some(head), files))
             }
         }
     }
 
     /// Compare the working directory against HEAD without landing anything.
     pub fn status(&self) -> Result<StatusReport> {
-        let (_, old_texts, old_files) = self.head_texts()?;
+        let (_, old_files) = self.head_files()?;
         let new_files = self.snapshot_cached()?;
-        let new_texts = text_contents(&self.store, &new_files)?;
+        // Only files whose content actually differs are rendered back out of
+        // the store; unchanged ones would be materialized and then discarded
+        // by the very next comparison (PERF-7).
+        let touched = crate::snapshot::changed_paths(&old_files, &new_files);
+        let old_texts = crate::snapshot::text_contents_only(&self.store, &old_files, &touched)?;
+        let new_texts = crate::snapshot::text_contents_only(&self.store, &new_files, &touched)?;
         let mut added = Vec::new();
         let mut modified = Vec::new();
         let mut deleted = Vec::new();
@@ -161,7 +181,65 @@ impl Repo {
         }
         let mut scratch_table = self.symbols()?;
         let inferred_ops = diff_to_ops(&old_texts, &new_texts, &mut scratch_table);
-        Ok(StatusReport { added, modified, deleted, inferred_ops })
+        let workdir_drift = self.workdir_drift()?;
+        Ok(StatusReport { added, modified, deleted, inferred_ops, workdir_drift })
+    }
+
+    fn drift_path(&self) -> PathBuf {
+        self.lat_dir().join("workdir-drift")
+    }
+
+    /// Paths a workdir sync skipped and which still differ from HEAD. Entries
+    /// that have since been reconciled are dropped as they are observed.
+    pub fn workdir_drift(&self) -> Result<Vec<String>> {
+        let path = self.drift_path();
+        if !path.exists() {
+            return Ok(Vec::new());
+        }
+        let recorded: Vec<String> = serde_json::from_slice(&fs::read(&path)?).unwrap_or_default();
+        if recorded.is_empty() {
+            fs::remove_file(&path).ok();
+            return Ok(Vec::new());
+        }
+        let head_files = match self.head()? {
+            Some(head) => flatten_tree(&self.store, &self.get_change(&head)?.tree)?,
+            None => FileMap::new(),
+        };
+        let mut still = Vec::new();
+        for rel in recorded {
+            let current = fs::read(self.root.join(&rel)).ok();
+            let expected = match head_files.get(&rel) {
+                Some((kind, hash)) => {
+                    Some(crate::cst::materialize_file(&self.store, *kind, hash)?)
+                }
+                None => None,
+            };
+            if current != expected {
+                still.push(rel);
+            }
+        }
+        self.write_drift(&still)?;
+        Ok(still)
+    }
+
+    fn write_drift(&self, paths: &[String]) -> Result<()> {
+        let path = self.drift_path();
+        if paths.is_empty() {
+            fs::remove_file(&path).ok();
+            return Ok(());
+        }
+        crate::fsutil::write_atomic(&path, &serde_json::to_vec_pretty(paths)?)
+    }
+
+    /// Fold a sync report into the persistent drift list: newly skipped paths
+    /// are added, freshly synced ones cleared.
+    pub fn record_workdir_drift(&self, report: &WorkdirSync) -> Result<()> {
+        let mut drift: BTreeSet<String> = self.workdir_drift()?.into_iter().collect();
+        for path in report.updated.iter().chain(report.deleted.iter()) {
+            drift.remove(path);
+        }
+        drift.extend(report.skipped.iter().cloned());
+        self.write_drift(&drift.into_iter().collect::<Vec<_>>())
     }
 
     /// Snapshot the working directory through the persistent stat cache
@@ -173,9 +251,29 @@ impl Repo {
 
     /// Land the working directory as a new change: snapshot, infer typed ops,
     /// reconcile symbol identities, render, persist, advance HEAD.
+    ///
+    /// The repository lock is taken here, *before* the snapshot, so that
+    /// snapshot-and-commit is one atomic read-modify-write. Snapshotting
+    /// outside the lock loses concurrent peers' work: a slow lander would
+    /// capture the tree before a peer's file existed, block on the lock, and
+    /// then commit that stale tree over the peer's landed change, silently
+    /// deleting it. The lock is re-entrant, so `land_impl` re-taking it is a
+    /// no-op refcount bump.
     pub fn land(&self, intent: Intent, runtime: &str) -> Result<Hash> {
+        let _lock = self.lock()?;
         let new_files = self.snapshot_cached()?;
         self.land_files(new_files, intent, runtime)
+    }
+
+    /// Land as an explicit identity: provenance, gate evidence, traces and
+    /// read-sets all attribute to `identity` regardless of the environment.
+    pub fn land_as(
+        &self,
+        identity: &crate::identity::Identity,
+        intent: Intent,
+        runtime: &str,
+    ) -> Result<Hash> {
+        crate::identity::scope(identity.clone(), || self.land(intent, runtime))
     }
 
     /// Land an already-ingested file map (used by land and git import).
@@ -228,6 +326,7 @@ impl Repo {
         mut evidence: Vec<crate::change::VerificationResult>,
         confidence: crate::change::Confidence,
     ) -> Result<Hash> {
+        let _lock = self.lock()?;
         // Intent lint (risk #5): advisory only — sloppy intent never blocks,
         // but it rides the change graph and the author's advisory record.
         let findings = crate::claims::lint_intent(&intent);
@@ -245,14 +344,24 @@ impl Repo {
                 failures: Vec::new(),
             });
         }
-        let (head, old_texts, old_files) = self.head_texts()?;
+        // RESULTS #5: no CST merge proves semantic correctness, so a land with
+        // no blocking evidence behind it is recorded as such — advisory, never
+        // blocking, but auditable after the fact and visible to `lat why`.
+        let ungated = !evidence.iter().any(|e| !e.advisory);
+        let already_noted = evidence.iter().any(|e| e.verifier == crate::gate::NO_VERIFIER);
+        if ungated && !already_noted {
+            evidence.push(crate::gate::no_verifier_advisory());
+        }
+        let (head, old_files) = self.head_files()?;
         if let Some(head) = head {
             provenance.parent_changes.push(head);
         }
         if old_files == new_files {
             bail!("nothing to land: working tree matches HEAD");
         }
-        let new_texts = text_contents(&self.store, &new_files)?;
+        let touched = crate::snapshot::changed_paths(&old_files, &new_files);
+        let old_texts = crate::snapshot::text_contents_only(&self.store, &old_files, &touched)?;
+        let new_texts = crate::snapshot::text_contents_only(&self.store, &new_files, &touched)?;
         let mut table = self.symbols()?;
         let inferred = diff_to_ops(&old_texts, &new_texts, &mut table);
         let ops = explicit_ops.unwrap_or(inferred);
@@ -275,10 +384,8 @@ impl Repo {
         let runtime = change.provenance.runtime.clone();
         let id = self.store.put(&Object::Change(Box::new(change)))?;
         table.save(&self.symbols_path())?;
-        let mut log = fs::read_to_string(self.lat_dir().join("log")).unwrap_or_default();
-        log.push_str(&format!("{id}\n"));
-        fs::write(self.lat_dir().join("log"), log)?;
-        fs::write(self.lat_dir().join("HEAD"), format!("{id}\n"))?;
+        crate::fsutil::append_line(&self.lat_dir().join("log"), &id.0)?;
+        crate::fsutil::write_atomic(&self.lat_dir().join("HEAD"), format!("{id}\n").as_bytes())?;
         crate::events::emit(
             self,
             "land",
@@ -338,6 +445,7 @@ impl Repo {
         };
         let change = self.get_change(&head)?;
         let files = flatten_tree(&self.store, &change.tree)?;
+        crate::pathcase::ensure_writable(files.keys(), dest)?;
         for (path, (kind, hash)) in &files {
             let bytes = crate::cst::materialize_file(&self.store, *kind, hash)?;
             let target = dest.join(path);
@@ -398,6 +506,7 @@ impl Repo {
                 }
             }
         }
+        self.record_workdir_drift(&report)?;
         Ok(report)
     }
 }

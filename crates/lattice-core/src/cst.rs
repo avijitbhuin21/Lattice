@@ -211,6 +211,7 @@ fn put_chunked(store: &Store, bytes: &[u8]) -> Result<Hash> {
 
 /// Materialize a stored file object back to its exact original bytes.
 pub fn materialize_file(store: &Store, kind: EntryKind, hash: &Hash) -> Result<Vec<u8>> {
+    crate::metrics::bump_file_materialize();
     match (kind, store.get(hash)?) {
         (EntryKind::Cst, Object::CstFile { root, .. }) => {
             Ok(render_node(store, &root)?.into_bytes())

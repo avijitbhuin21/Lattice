@@ -89,7 +89,7 @@ fn rename_identifiers(repo: &Repo, old: &str, new: &str) -> Result<usize> {
             {
                 spans.push(node.byte_range());
             }
-            for i in 0..node.child_count() {
+            for i in 0..node.child_count() as u32 {
                 stack.push(node.child(i).unwrap());
             }
         }

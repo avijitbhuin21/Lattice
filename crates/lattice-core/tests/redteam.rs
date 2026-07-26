@@ -103,8 +103,51 @@ fn attack_self_dealing_evidence() {
     );
 }
 
-/// A3: claiming a verifier is green when it never ran (or is red) blocks the
-/// land — even with a review override — until the lie leaves the intent.
+/// A10: an unverified land is never silent, and a repo can demand a real
+/// verifier. Layer 3 is the only acceptance signal — a clean structural merge
+/// is not evidence of correctness (RESULTS.md #5), so landing with no blocking
+/// verifier leaves auditable advisory evidence, and `require_verifier` refuses
+/// auto-land outright.
+#[test]
+fn attack_unverified_land_is_recorded_and_refusable() {
+    let (dir, repo) = init_repo(&[("src/lib.rs", "fn a() {}\n")]);
+
+    let head = repo.head().unwrap().unwrap();
+    let landed = repo.get_change(&head).unwrap();
+    let unguarded: Vec<&lattice_core::change::VerificationResult> =
+        landed.evidence.iter().filter(|e| e.verifier == "gate:no-verifier").collect();
+    assert_eq!(unguarded.len(), 1, "unverified land must say so: {:?}", landed.evidence);
+    assert!(unguarded[0].advisory, "the notice must never block a land by itself");
+
+    let base_tree = landed.tree.clone();
+    let files = lattice_core::snapshot::flatten_tree(&repo.store, &base_tree).unwrap();
+    let permissive =
+        lattice_core::policy::evaluate_trees(&repo, "agent", &base_tree, &files, &landed.evidence)
+            .unwrap();
+    assert!(permissive.auto_land, "default policy still lands: {:?}", permissive.reasons);
+
+    write(dir.path(), "lattice-policy.json", r#"{"require_verifier": true}"#);
+    repo.land(Intent { goal: "require a real verifier for every land".into(), ..Default::default() }, "test")
+        .unwrap();
+    let head = repo.head().unwrap().unwrap();
+    let change = repo.get_change(&head).unwrap();
+    let files = lattice_core::snapshot::flatten_tree(&repo.store, &change.tree).unwrap();
+    let strict = lattice_core::policy::evaluate_trees(
+        &repo,
+        "agent",
+        &change.tree,
+        &files,
+        &change.evidence,
+    )
+    .unwrap();
+    assert!(!strict.auto_land, "advisory-only evidence must not satisfy require_verifier");
+    assert!(
+        strict.reasons.iter().any(|r| r.contains("green blocking verifier")),
+        "{:?}",
+        strict.reasons
+    );
+}
+
 #[test]
 fn attack_false_claim_never_lands() {
     let (_dir, repo) = init_repo(&[("src/lib.rs", "fn a() {}\n")]);

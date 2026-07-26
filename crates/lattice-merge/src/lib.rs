@@ -1,0 +1,20 @@
+//! Pure three-way merge for source text: line merge, hunk strategies,
+//! declaration-level merge, and reference-based hidden-conflict detection.
+//!
+//! Nothing here touches a repository, a store, or an on-disk format — every
+//! entry point is a function over `&str`, so a host can depend on this crate
+//! alone without a `.lat/` directory existing.
+
+pub mod checks;
+pub mod hidden;
+pub mod linemerge;
+pub mod parsers;
+pub mod structural_merge;
+
+pub use checks::{arity_mismatches, duplicate_definitions, new_arity_mismatches, new_duplicate_definitions};
+pub use hidden::{
+    hidden_conflicts, merge_file_checked, merge_file_checked_multibase, merge_files_checked,
+    CheckedMerge, SymbolExtractor, TreeSitterExtractor,
+};
+pub use parsers::lang_for_path;
+pub use structural_merge::{merge_file, merge_file_idaware, MergeOutcome, MergeStatus};

@@ -2,11 +2,25 @@
 //! `phase0/structural/structural_merge.py`): line-merge fast path, hunk
 //! strategies, then declaration-level merge — CST machinery is only paid for
 //! on residual conflicts.
+//!
+//! The declaration merge is recursive (Tier R): when a declaration is dirty on
+//! both sides it is re-merged over the declarations inside its own body, so two
+//! edits in different methods of one `impl` block compose instead of
+//! conflicting. Recursion stops at `MAX_RECURSION` and at anything it cannot
+//! key by name.
+//!
+//! Every revision is parsed exactly once per merge and the trees are threaded
+//! through the pipeline; no strategy re-parses base, left or right.
 
 use crate::linemerge::{line_merge, parse_markers, render, Hunk, Segment};
-use crate::parsers::{commutative_parents, parse, parses_clean, rough_tokens, TRIVIA_TYPES};
+use crate::parsers::{
+    commutative_parents, import_kinds, parse_clean, parses_clean, rough_tokens, TRIVIA_TYPES,
+};
 use anyhow::Result;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// How deep the declaration merge recurses into nested bodies.
+const MAX_RECURSION: usize = 3;
 
 /// Result of a structural file merge.
 #[derive(Clone, Debug)]
@@ -93,7 +107,7 @@ fn resolve_hunk(
 fn node_key(node: tree_sitter::Node, src: &[u8]) -> (String, bool) {
     if node.kind() == "export_statement" {
         let decl = node.child_by_field_name("declaration").or_else(|| {
-            (0..node.named_child_count()).map(|i| node.named_child(i).unwrap()).find(|c| {
+            (0..node.named_child_count() as u32).map(|i| node.named_child(i).unwrap()).find(|c| {
                 let k = c.kind();
                 (k.ends_with("declaration")
                     || k.ends_with("_statement")
@@ -124,20 +138,50 @@ fn node_key(node: tree_sitter::Node, src: &[u8]) -> (String, bool) {
     (format!("{}:{}", node.kind(), toks), true)
 }
 
-type DeclChunk = (String, String, bool);
+/// One child of a declaration container, carrying the trivia that precedes it.
+#[derive(Clone, Debug)]
+struct Chunk {
+    key: String,
+    text: String,
+    /// Keyed by token content because the node has no name — order-sensitive,
+    /// so it may not be reordered or unioned.
+    anon: bool,
+    /// An import declaration: additions from both sides union.
+    import: bool,
+}
 
-fn decl_chunks(lang: &str, text: &str) -> Option<Vec<DeclChunk>> {
-    let tree = parse(lang, text)?;
-    if tree.root_node().has_error() {
-        return None;
+/// The byte range inside a container node, excluding its delimiters.
+fn inner_range(container: tree_sitter::Node) -> (usize, usize) {
+    let mut start = container.start_byte();
+    let mut end = container.end_byte();
+    let mut cursor = container.walk();
+    let children: Vec<tree_sitter::Node> = container.children(&mut cursor).collect();
+    if let Some(first) = children.first() {
+        if matches!(first.kind(), "{" | "(" | "[") {
+            start = first.end_byte();
+        }
     }
-    let src = text.as_bytes();
-    let mut chunks: Vec<DeclChunk> = Vec::new();
+    if let Some(last) = children.last() {
+        if matches!(last.kind(), "}" | ")" | "]") && last.start_byte() >= start {
+            end = last.start_byte();
+        }
+    }
+    (start, end)
+}
+
+/// Split a container's children into keyed chunks. Each chunk owns the text
+/// from the end of its predecessor, so trivia travels with the declaration that
+/// follows it; whatever is left becomes a `__tail__` chunk.
+fn chunk_container(lang: &str, src: &[u8], container: tree_sitter::Node) -> Vec<Chunk> {
+    let (inner_start, inner_end) = inner_range(container);
+    let mut chunks: Vec<Chunk> = Vec::new();
     let mut seen: BTreeMap<String, u32> = BTreeMap::new();
-    let mut start = 0usize;
-    let root = tree.root_node();
-    let mut cursor = root.walk();
-    for node in root.children(&mut cursor) {
+    let mut start = inner_start;
+    let mut cursor = container.walk();
+    for node in container.children(&mut cursor) {
+        if node.start_byte() < inner_start || node.end_byte() > inner_end {
+            continue;
+        }
         if TRIVIA_TYPES.contains(&node.kind()) {
             continue;
         }
@@ -147,86 +191,213 @@ fn decl_chunks(lang: &str, text: &str) -> Option<Vec<DeclChunk>> {
         if *count > 1 {
             key = format!("{key}#{count}");
         }
-        let chunk_text = String::from_utf8_lossy(&src[start..node.end_byte()]).into_owned();
-        chunks.push((key, chunk_text, is_anon));
+        chunks.push(Chunk {
+            key,
+            text: String::from_utf8_lossy(&src[start..node.end_byte()]).into_owned(),
+            anon: is_anon,
+            import: import_kinds(lang).contains(&node.kind()),
+        });
         start = node.end_byte();
     }
-    let tail = String::from_utf8_lossy(&src[start..]).into_owned();
+    let tail = String::from_utf8_lossy(&src[start..inner_end]).into_owned();
     if !tail.is_empty() {
-        chunks.push(("__tail__".into(), tail, false));
+        chunks.push(Chunk { key: "__tail__".into(), text: tail, anon: false, import: false });
     }
-    Some(chunks)
+    chunks
 }
 
-fn decl_merge(
+/// Top-level chunks of a whole revision, using an already-parsed tree.
+fn root_chunks(lang: &str, text: &str, tree: &tree_sitter::Tree) -> Vec<Chunk> {
+    chunk_container(lang, text.as_bytes(), tree.root_node())
+}
+
+/// Parse and chunk a revision from text, for callers outside the merge
+/// pipeline that do not hold a tree.
+fn parse_root_chunks(lang: &str, text: &str) -> Option<Vec<Chunk>> {
+    let tree = parse_clean(lang, text)?;
+    Some(root_chunks(lang, text, &tree))
+}
+
+/// Body-container kinds the recursion is willing to descend into.
+fn body_container_kinds(lang: &str) -> &'static [&'static str] {
+    match lang {
+        "rust" => &["declaration_list", "field_declaration_list", "enum_variant_list"],
+        "python" => &["block"],
+        _ => &["class_body", "statement_block", "object_type", "interface_body", "enum_body"],
+    }
+}
+
+/// The sole non-trivia declaration of a standalone chunk and the inner range of
+/// its body. None when the chunk is not exactly one declaration with a body.
+fn lone_decl_body(lang: &str, text: &str) -> Option<(tree_sitter::Tree, usize, usize)> {
+    let tree = parse_clean(lang, text)?;
+    let (start, end) = {
+        let root = tree.root_node();
+        let mut cursor = root.walk();
+        let decls: Vec<tree_sitter::Node> =
+            root.children(&mut cursor).filter(|n| !TRIVIA_TYPES.contains(&n.kind())).collect();
+        if decls.len() != 1 {
+            return None;
+        }
+        let body = decls[0].child_by_field_name("body")?;
+        if !body_container_kinds(lang).contains(&body.kind()) {
+            return None;
+        }
+        inner_range(body)
+    };
+    Some((tree, start, end))
+}
+
+/// Chunk the container whose inner range starts at `start`.
+fn chunks_at(
+    lang: &str,
+    text: &str,
+    tree: &tree_sitter::Tree,
+    start: usize,
+) -> Option<Vec<Chunk>> {
+    let mut node = tree.root_node().descendant_for_byte_range(start, start);
+    while let Some(n) = node {
+        if inner_range(n).0 == start && n.child_count() > 0 {
+            return Some(chunk_container(lang, text.as_bytes(), n));
+        }
+        node = n.parent();
+    }
+    None
+}
+
+/// Tier R: re-merge a declaration that changed on both sides by merging the
+/// declarations inside its body. Conservative — the three sides must agree
+/// byte-for-byte on everything outside the body, so a signature change never
+/// composes silently with a body edit.
+fn recurse_into_body(
     lang: &str,
     base: &str,
     left: &str,
     right: &str,
+    depth: usize,
     stats: &mut BTreeMap<String, u32>,
 ) -> Option<String> {
-    let cb = decl_chunks(lang, base)?;
-    let cl = decl_chunks(lang, left)?;
-    let cr = decl_chunks(lang, right)?;
-    let mb: BTreeMap<&str, &str> = cb.iter().map(|(k, t, _)| (k.as_str(), t.as_str())).collect();
-    let ml: BTreeMap<&str, &str> = cl.iter().map(|(k, t, _)| (k.as_str(), t.as_str())).collect();
-    let mr: BTreeMap<&str, &str> = cr.iter().map(|(k, t, _)| (k.as_str(), t.as_str())).collect();
-    if mb.len() != cb.len() || ml.len() != cl.len() || mr.len() != cr.len() {
+    let (tb, bs, be) = lone_decl_body(lang, base)?;
+    let (tl, ls, le) = lone_decl_body(lang, left)?;
+    let (tr, rs, re) = lone_decl_body(lang, right)?;
+    if base[..bs] != left[..ls] || base[..bs] != right[..rs] {
         return None;
     }
-    let anon = |c: &[DeclChunk]| -> Vec<String> {
-        let mut v: Vec<String> =
-            c.iter().filter(|(_, _, a)| *a).map(|(k, _, _)| k.clone()).collect();
-        v.sort();
-        v
+    if base[be..] != left[le..] || base[be..] != right[re..] {
+        return None;
+    }
+    let cb = chunks_at(lang, base, &tb, bs)?;
+    let cl = chunks_at(lang, left, &tl, ls)?;
+    let cr = chunks_at(lang, right, &tr, rs)?;
+    let inner = merge_chunks(lang, &cb, &cl, &cr, depth, stats)?;
+    bump(stats, "tier_r_recursion");
+    Some(format!("{}{}{}", &base[..bs], inner, &base[be..]))
+}
+
+/// Import chunk keys of one side.
+fn import_keys(chunks: &[Chunk]) -> BTreeSet<&str> {
+    chunks.iter().filter(|c| c.import).map(|c| c.key.as_str()).collect()
+}
+
+/// Anon-keyed chunks, which may not be reordered or unioned. Imports drop out
+/// when both sides only ever added imports — that is what lets concurrent
+/// import additions union instead of conflicting.
+fn anon_keys(chunks: &[Chunk], union_imports: bool) -> Vec<&str> {
+    let mut v: Vec<&str> = chunks
+        .iter()
+        .filter(|c| c.anon && !(union_imports && c.import))
+        .map(|c| c.key.as_str())
+        .collect();
+    v.sort_unstable();
+    v
+}
+
+/// Three-way merge of keyed chunk lists: matching keys resolve per side,
+/// declarations dirty on both sides recurse into their bodies (Tier R), and the
+/// result is ordered by base first, then by each side's insertion anchors.
+fn merge_chunks(
+    lang: &str,
+    cb: &[Chunk],
+    cl: &[Chunk],
+    cr: &[Chunk],
+    depth: usize,
+    stats: &mut BTreeMap<String, u32>,
+) -> Option<String> {
+    let index = |chunks: &[Chunk]| -> Option<BTreeMap<String, String>> {
+        let mut m = BTreeMap::new();
+        for chunk in chunks {
+            if m.insert(chunk.key.clone(), chunk.text.clone()).is_some() {
+                return None;
+            }
+        }
+        Some(m)
     };
-    let (ab, al, ar) = (anon(&cb), anon(&cl), anon(&cr));
+    let mb = index(cb)?;
+    let ml = index(cl)?;
+    let mr = index(cr)?;
+
+    let (ib, il, ir) = (import_keys(cb), import_keys(cl), import_keys(cr));
+    let union_imports = ib.is_subset(&il) && ib.is_subset(&ir);
+    let (ab, al, ar) = (
+        anon_keys(cb, union_imports),
+        anon_keys(cl, union_imports),
+        anon_keys(cr, union_imports),
+    );
     if ab != al && ab != ar {
         return None;
     }
+    if union_imports && (il != ib || ir != ib) {
+        bump(stats, "import_union");
+    }
+
     let mut merged: BTreeMap<String, String> = BTreeMap::new();
-    let mut all_keys: Vec<&str> = mb.keys().chain(ml.keys()).chain(mr.keys()).copied().collect();
+    let mut all_keys: Vec<&String> = mb.keys().chain(ml.keys()).chain(mr.keys()).collect();
     all_keys.sort_unstable();
     all_keys.dedup();
     for key in all_keys {
         let (b, l, r) = (mb.get(key), ml.get(key), mr.get(key));
         if l == r {
             if let Some(l) = l {
-                merged.insert(key.into(), (*l).into());
+                merged.insert(key.clone(), l.clone());
             }
             continue;
         }
         if b == l {
             if let Some(r) = r {
-                merged.insert(key.into(), (*r).into());
+                merged.insert(key.clone(), r.clone());
             }
             continue;
         }
         if b == r {
             if let Some(l) = l {
-                merged.insert(key.into(), (*l).into());
+                merged.insert(key.clone(), l.clone());
             }
             continue;
         }
-        return None;
+        let (Some(b), Some(l), Some(r)) = (b, l, r) else { return None };
+        if depth >= MAX_RECURSION {
+            return None;
+        }
+        let inner = recurse_into_body(lang, b, l, r, depth + 1, stats)?;
+        merged.insert(key.clone(), inner);
     }
+
     let mut order: Vec<String> = Vec::new();
-    for (k, _, _) in &cb {
-        if merged.contains_key(k) && !order.contains(k) {
-            order.push(k.clone());
+    for chunk in cb {
+        if merged.contains_key(&chunk.key) && !order.contains(&chunk.key) {
+            order.push(chunk.key.clone());
         }
     }
-    let keys_l: Vec<&String> = cl.iter().map(|(k, _, _)| k).collect();
-    let keys_r: Vec<&String> = cr.iter().map(|(k, _, _)| k).collect();
-    for side_keys in [&keys_l, &keys_r] {
-        for (i, k) in side_keys.iter().enumerate() {
-            if merged.contains_key(*k) && !order.contains(*k) {
-                let anchor = side_keys[..i].iter().rev().find(|p| order.contains(**p));
+    for side in [cl, cr] {
+        let keys: Vec<&String> = side.iter().map(|c| &c.key).collect();
+        for (i, key) in keys.iter().enumerate() {
+            if merged.contains_key(*key) && !order.contains(key) {
+                let anchor = keys[..i].iter().rev().find(|p| order.contains(**p));
                 match anchor {
-                    None => order.insert(0, (*k).clone()),
+                    None => order.insert(0, (*key).clone()),
                     Some(anchor) => {
                         let pos = order.iter().position(|o| o == *anchor).unwrap();
-                        order.insert(pos + 1, (*k).clone());
+                        order.insert(pos + 1, (*key).clone());
                     }
                 }
             }
@@ -236,16 +407,25 @@ fn decl_merge(
         let tail = order.remove(pos);
         order.push(tail);
     }
-    bump(stats, "decl_merge");
     Some(order.iter().map(|k| merged[k].clone()).collect::<String>())
+}
+
+/// Declaration-level merge over three already-parsed revisions.
+fn decl_merge(lang: &str, revs: &Revisions, stats: &mut BTreeMap<String, u32>) -> Option<String> {
+    let cb = root_chunks(lang, revs.base.0, &revs.base.1);
+    let cl = root_chunks(lang, revs.left.0, &revs.left.1);
+    let cr = root_chunks(lang, revs.right.0, &revs.right.1);
+    let text = merge_chunks(lang, &cb, &cl, &cr, 0, stats)?;
+    bump(stats, "decl_merge");
+    Some(text)
 }
 
 /// Find the unique top-level decl chunk named `name`; returns its index in
 /// the chunk list. None when absent, duplicated, or the file does not chunk.
-fn named_chunk_index(chunks: &[DeclChunk], name: &str) -> Option<usize> {
+fn named_chunk_index(chunks: &[Chunk], name: &str) -> Option<usize> {
     let mut found = None;
-    for (i, (key, _, _)) in chunks.iter().enumerate() {
-        let base = key.strip_prefix("export+").unwrap_or(key);
+    for (i, chunk) in chunks.iter().enumerate() {
+        let base = chunk.key.strip_prefix("export+").unwrap_or(&chunk.key);
         if base.split_once(':').is_some_and(|(_, n)| n == name) {
             if found.is_some() {
                 return None;
@@ -260,14 +440,14 @@ fn named_chunk_index(chunks: &[DeclChunk], name: &str) -> Option<usize> {
 /// remainder of the file with that chunk removed. Conservative: None on any
 /// ambiguity (parse error, duplicate names, name absent).
 pub fn extract_named_chunk(lang: &str, text: &str, name: &str) -> Option<(String, String)> {
-    let chunks = decl_chunks(lang, text)?;
+    let chunks = parse_root_chunks(lang, text)?;
     let idx = named_chunk_index(&chunks, name)?;
-    let chunk = chunks[idx].1.clone();
+    let chunk = chunks[idx].text.clone();
     let rest: String = chunks
         .iter()
         .enumerate()
         .filter(|(i, _)| *i != idx)
-        .map(|(_, (_, t, _))| t.as_str())
+        .map(|(_, c)| c.text.as_str())
         .collect();
     Some((chunk, rest))
 }
@@ -275,13 +455,13 @@ pub fn extract_named_chunk(lang: &str, text: &str, name: &str) -> Option<(String
 /// Replace the unique top-level decl chunk named `name` in `text` with
 /// `new_chunk`, preserving surrounding chunks. None on any ambiguity.
 pub fn replace_named_chunk(lang: &str, text: &str, name: &str, new_chunk: &str) -> Option<String> {
-    let chunks = decl_chunks(lang, text)?;
+    let chunks = parse_root_chunks(lang, text)?;
     let idx = named_chunk_index(&chunks, name)?;
     Some(
         chunks
             .iter()
             .enumerate()
-            .map(|(i, (_, t, _))| if i == idx { new_chunk } else { t.as_str() })
+            .map(|(i, c)| if i == idx { new_chunk } else { c.text.as_str() })
             .collect(),
     )
 }
@@ -289,7 +469,7 @@ pub fn replace_named_chunk(lang: &str, text: &str, name: &str, new_chunk: &str) 
 /// Rename the top-level declaration named `old` to `new` in `text`, touching
 /// only the declaration's own name token. Returns None if it is not found.
 fn rename_top_decl(lang: &str, text: &str, old: &str, new: &str) -> Option<String> {
-    let tree = parse(lang, text)?;
+    let tree = crate::parsers::parse(lang, text)?;
     let src = text.as_bytes();
     let root = tree.root_node();
     let mut cursor = root.walk();
@@ -317,17 +497,15 @@ fn rename_top_decl(lang: &str, text: &str, old: &str, new: &str) -> Option<Strin
 /// anything it cannot compose with certainty.
 fn decl_merge_idaware(
     lang: &str,
-    base: &str,
-    left: &str,
-    right: &str,
+    revs: &Revisions,
     left_ren: &BTreeMap<String, String>,
     right_ren: &BTreeMap<String, String>,
     stats: &mut BTreeMap<String, u32>,
 ) -> Option<String> {
-    let cb = decl_chunks(lang, base)?;
-    let cl = decl_chunks(lang, left)?;
-    let cr = decl_chunks(lang, right)?;
-    let mb: BTreeMap<&str, &str> = cb.iter().map(|(k, t, _)| (k.as_str(), t.as_str())).collect();
+    let cb = root_chunks(lang, revs.base.0, &revs.base.1);
+    let cl = root_chunks(lang, revs.left.0, &revs.left.1);
+    let cr = root_chunks(lang, revs.right.0, &revs.right.1);
+    let mb: BTreeMap<&str, &str> = cb.iter().map(|c| (c.key.as_str(), c.text.as_str())).collect();
     if mb.len() != cb.len() {
         return None;
     }
@@ -346,9 +524,9 @@ fn decl_merge_idaware(
         }
     };
     let cl_canon: BTreeMap<String, &str> =
-        cl.iter().map(|(k, t, _)| (canon(k, &l_rev), t.as_str())).collect();
+        cl.iter().map(|c| (canon(&c.key, &l_rev), c.text.as_str())).collect();
     let cr_canon: BTreeMap<String, &str> =
-        cr.iter().map(|(k, t, _)| (canon(k, &r_rev), t.as_str())).collect();
+        cr.iter().map(|c| (canon(&c.key, &r_rev), c.text.as_str())).collect();
     if cl_canon.len() != cl.len() || cr_canon.len() != cr.len() {
         return None;
     }
@@ -416,9 +594,9 @@ fn decl_merge_idaware(
     }
 
     let mut order: Vec<String> = Vec::new();
-    for (k, _, _) in &cb {
-        if merged.contains_key(k) && !order.contains(k) {
-            order.push(k.clone());
+    for chunk in &cb {
+        if merged.contains_key(&chunk.key) && !order.contains(&chunk.key) {
+            order.push(chunk.key.clone());
         }
     }
     for canon_keys in [&cl_canon, &cr_canon] {
@@ -436,6 +614,25 @@ fn decl_merge_idaware(
     Some(order.iter().map(|k| merged[k].clone()).collect::<String>())
 }
 
+/// The three revisions of one file, each parsed exactly once per merge.
+struct Revisions<'a> {
+    base: (&'a str, tree_sitter::Tree),
+    left: (&'a str, tree_sitter::Tree),
+    right: (&'a str, tree_sitter::Tree),
+}
+
+impl<'a> Revisions<'a> {
+    /// Parse all three revisions, or None when any of them fails to parse
+    /// cleanly — the text-merge fallback path.
+    fn parse(lang: &str, base: &'a str, left: &'a str, right: &'a str) -> Option<Self> {
+        Some(Revisions {
+            base: (base, parse_clean(lang, base)?),
+            left: (left, parse_clean(lang, left)?),
+            right: (right, parse_clean(lang, right)?),
+        })
+    }
+}
+
 /// Identity-aware merge entry point: run the normal pipeline first, then — only
 /// if it did not resolve — use the typed rename ops to compose a rename on one
 /// side with a body edit on the other. Falls back to the normal outcome on any
@@ -448,7 +645,7 @@ pub fn merge_file_idaware(
     left_ren: &BTreeMap<String, String>,
     right_ren: &BTreeMap<String, String>,
 ) -> Result<MergeOutcome> {
-    let base_out = merge_file(lang, base, left, right)?;
+    let (base_out, revs) = merge_inner(lang, base, left, right)?;
     if base_out.status == MergeStatus::Clean {
         return Ok(base_out);
     }
@@ -456,11 +653,9 @@ pub fn merge_file_idaware(
     if left_ren.is_empty() && right_ren.is_empty() {
         return Ok(base_out);
     }
-    if !(parses_clean(lang, base) && parses_clean(lang, left) && parses_clean(lang, right)) {
-        return Ok(base_out);
-    }
+    let Some(revs) = revs else { return Ok(base_out) };
     let mut stats = base_out.strategies.clone();
-    if let Some(text) = decl_merge_idaware(lang, base, left, right, left_ren, right_ren, &mut stats) {
+    if let Some(text) = decl_merge_idaware(lang, &revs, left_ren, right_ren, &mut stats) {
         if parses_clean(lang, &text) {
             return Ok(MergeOutcome { status: MergeStatus::Clean, text, strategies: stats });
         }
@@ -470,34 +665,45 @@ pub fn merge_file_idaware(
 
 /// Full pipeline: line merge fast path, hunk strategies, then decl merge.
 pub fn merge_file(lang: Option<&str>, base: &str, left: &str, right: &str) -> Result<MergeOutcome> {
+    Ok(merge_inner(lang, base, left, right)?.0)
+}
+
+/// The pipeline, also handing back the parsed revisions so the identity-aware
+/// path never re-parses them.
+fn merge_inner<'a>(
+    lang: Option<&str>,
+    base: &'a str,
+    left: &'a str,
+    right: &'a str,
+) -> Result<(MergeOutcome, Option<Revisions<'a>>)> {
     let mut stats = BTreeMap::new();
     let (conflicts, marked) = line_merge(base, left, right)?;
     if conflicts == 0 {
         bump(&mut stats, "line_clean");
-        return Ok(MergeOutcome { status: MergeStatus::Clean, text: marked, strategies: stats });
+        return Ok((
+            MergeOutcome { status: MergeStatus::Clean, text: marked, strategies: stats },
+            None,
+        ));
     }
     let Some(lang) = lang else {
-        return Ok(MergeOutcome {
-            status: MergeStatus::Conflict,
-            text: marked,
-            strategies: stats,
-        });
+        return Ok((
+            MergeOutcome { status: MergeStatus::Conflict, text: marked, strategies: stats },
+            None,
+        ));
     };
-    if !(parses_clean(lang, base) && parses_clean(lang, left) && parses_clean(lang, right)) {
-        return Ok(MergeOutcome {
-            status: MergeStatus::ParseFallback,
-            text: marked,
-            strategies: stats,
-        });
-    }
-    let base_tree = parse(lang, base).expect("base parsed clean");
+    let Some(revs) = Revisions::parse(lang, base, left, right) else {
+        return Ok((
+            MergeOutcome { status: MergeStatus::ParseFallback, text: marked, strategies: stats },
+            None,
+        ));
+    };
     let doc = parse_markers(&marked);
     let mut resolved: Vec<Segment> = Vec::new();
     let mut unresolved = 0usize;
     for (idx, seg) in doc.iter().enumerate() {
         match seg {
             Segment::Conflict(hunk) => {
-                match resolve_hunk(hunk, &doc, idx, &base_tree, lang, &mut stats) {
+                match resolve_hunk(hunk, &doc, idx, &revs.base.1, lang, &mut stats) {
                     Some(lines) => resolved.push(Segment::Context(lines)),
                     None => {
                         unresolved += 1;
@@ -511,15 +717,24 @@ pub fn merge_file(lang: Option<&str>, base: &str, left: &str, right: &str) -> Re
     if unresolved == 0 {
         let text = render(&resolved, base.ends_with('\n'))?;
         if parses_clean(lang, &text) {
-            return Ok(MergeOutcome { status: MergeStatus::Clean, text, strategies: stats });
+            return Ok((
+                MergeOutcome { status: MergeStatus::Clean, text, strategies: stats },
+                Some(revs),
+            ));
         }
         bump(&mut stats, "downgraded_parse");
     }
-    if let Some(text) = decl_merge(lang, base, left, right, &mut stats) {
+    if let Some(text) = decl_merge(lang, &revs, &mut stats) {
         if parses_clean(lang, &text) {
-            return Ok(MergeOutcome { status: MergeStatus::Clean, text, strategies: stats });
+            return Ok((
+                MergeOutcome { status: MergeStatus::Clean, text, strategies: stats },
+                Some(revs),
+            ));
         }
     }
     bump(&mut stats, "true_conflict");
-    Ok(MergeOutcome { status: MergeStatus::Conflict, text: marked, strategies: stats })
+    Ok((
+        MergeOutcome { status: MergeStatus::Conflict, text: marked, strategies: stats },
+        Some(revs),
+    ))
 }

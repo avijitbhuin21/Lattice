@@ -26,6 +26,7 @@ pub enum CaptureOutcome {
 /// atomic, lower-confidence change whose intent record is the command line
 /// itself (§3.3.2). There is no unobserved path to the store.
 pub fn capture_command(repo: &Repo, cmdline: &str) -> Result<CaptureOutcome> {
+    let _lock = repo.lock()?;
     let before = snapshot_dir(&repo.store, &repo.root)?;
     let output = if cfg!(windows) {
         Command::new("cmd").args(["/C", cmdline]).current_dir(&repo.root).output()?

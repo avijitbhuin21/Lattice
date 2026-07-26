@@ -35,12 +35,13 @@ fn load(repo: &Repo) -> Result<ReadSets> {
 }
 
 fn save(repo: &Repo, sets: &ReadSets) -> Result<()> {
-    std::fs::write(path(repo), serde_json::to_vec_pretty(sets)?)?;
-    Ok(())
+    // Atomic so a crash mid-write cannot leave a truncated read-set that
+    // silently drops every premise a session holds (PERF-9 / durability).
+    crate::fsutil::write_atomic(&path(repo), &serde_json::to_vec(sets)?)
 }
 
 fn session() -> String {
-    std::env::var("LAT_SESSION").unwrap_or_else(|_| "-".into())
+    crate::identity::current().session_label()
 }
 
 /// Record a read for the current session (replaces an older read of the
@@ -88,10 +89,42 @@ pub struct StaleRead {
     pub invalidated_by: Hash,
 }
 
-fn key_touched(repo: &Repo, key: &str, change_id: &Hash, change: &crate::change::Change) -> bool {
+/// Loads shared across every touch test in one invalidation sweep. The symbol
+/// table, the land log and each flattened tree were previously re-read for
+/// every (read, change) pair, which is quadratic in the log (PERF-5/6).
+struct TouchCtx {
+    symbols: Option<crate::symbols::SymbolTable>,
+    log: Vec<Hash>,
+    trees: BTreeMap<String, crate::snapshot::FileMap>,
+}
+
+impl TouchCtx {
+    /// Load the per-sweep caches once.
+    fn new(repo: &Repo) -> Result<Self> {
+        Ok(Self { symbols: repo.symbols().ok(), log: repo.log_ids()?, trees: BTreeMap::new() })
+    }
+
+    /// Flattened file map for a change, memoized within the sweep.
+    fn tree(&mut self, repo: &Repo, id: &Hash) -> Result<&crate::snapshot::FileMap> {
+        if !self.trees.contains_key(&id.0) {
+            let change = repo.get_change(id)?;
+            let files = crate::snapshot::flatten_tree(&repo.store, &change.tree)?;
+            self.trees.insert(id.0.clone(), files);
+        }
+        Ok(self.trees.get(&id.0).expect("just inserted"))
+    }
+}
+
+fn key_touched(
+    ctx: &mut TouchCtx,
+    repo: &Repo,
+    key: &str,
+    change_id: &Hash,
+    change: &crate::change::Change,
+) -> bool {
     // Materialized-file reads: did this change alter the file's content?
     if let Some(path) = key.strip_prefix("file:") {
-        return file_touched(repo, path, change_id, change).unwrap_or(false);
+        return file_touched(ctx, repo, path, change_id, change).unwrap_or(false);
     }
     let subject = key.split_once(':').map(|(_, s)| s).unwrap_or(key);
     if change.operations.iter().any(|op| {
@@ -99,7 +132,7 @@ fn key_touched(repo: &Repo, key: &str, change_id: &Hash, change: &crate::change:
     }) {
         return true;
     }
-    if let Ok(table) = repo.symbols() {
+    if let Some(table) = &ctx.symbols {
         let ids: Vec<&str> = table
             .symbols
             .iter()
@@ -117,21 +150,23 @@ fn key_touched(repo: &Repo, key: &str, change_id: &Hash, change: &crate::change:
 /// True when `path`'s tree entry differs between this change and its
 /// predecessor in the land log.
 fn file_touched(
+    ctx: &mut TouchCtx,
     repo: &Repo,
     path: &str,
     change_id: &Hash,
     change: &crate::change::Change,
 ) -> Result<bool> {
     let now = crate::snapshot::flatten_tree(&repo.store, &change.tree)?;
-    let log = repo.log_ids()?;
-    let pos = log.iter().position(|h| h == change_id);
-    let before = match pos {
+    let pos = ctx.log.iter().position(|h| h == change_id);
+    let entry_now = now.get(path).cloned();
+    let entry_before = match pos {
         Some(p) if p > 0 => {
-            crate::snapshot::flatten_tree(&repo.store, &repo.get_change(&log[p - 1])?.tree)?
+            let previous = ctx.log[p - 1].clone();
+            ctx.tree(repo, &previous)?.get(path).cloned()
         }
-        _ => Default::default(),
+        _ => None,
     };
-    Ok(now.get(path) != before.get(path))
+    Ok(entry_now != entry_before)
 }
 
 /// Stale reads for one session: every recorded read whose subject was
@@ -142,6 +177,7 @@ pub fn stale_reads(repo: &Repo, session_id: &str) -> Result<Vec<StaleRead>> {
         return Ok(Vec::new());
     };
     let log = repo.log_ids()?;
+    let mut ctx = TouchCtx::new(repo)?;
     let mut out = Vec::new();
     for entry in entries {
         let Some(pos) = log.iter().position(|h| *h == entry.as_of) else { continue };
@@ -153,7 +189,7 @@ pub fn stale_reads(repo: &Repo, session_id: &str) -> Result<Vec<StaleRead>> {
             if change.provenance.session == session_id {
                 continue;
             }
-            if key_touched(repo, &entry.key, later, &change) {
+            if key_touched(&mut ctx, repo, &entry.key, later, &change) {
                 out.push(StaleRead {
                     key: entry.key.clone(),
                     read_as_of: entry.as_of.clone(),
@@ -190,13 +226,14 @@ pub fn notify_invalidation(repo: &Repo, landed: &Hash) -> Result<usize> {
     let sets = load(repo)?;
     let me = session();
     let change = repo.get_change(landed)?;
+    let mut ctx = TouchCtx::new(repo)?;
     let mut notified = 0usize;
     for (sess, entries) in &sets {
         if *sess == me {
             continue;
         }
         for entry in entries {
-            if key_touched(repo, &entry.key, landed, &change) {
+            if key_touched(&mut ctx, repo, &entry.key, landed, &change) {
                 crate::events::emit(
                     repo,
                     "read_invalidated",

@@ -1,11 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["crates/lattice-core", "crates/lat", "crates/lattice-diff-wasm", "crates/agent-bench"]
+members = ["crates/lattice-core", "crates/lattice-merge", "crates/lat", "crates/lattice-diff-wasm", "crates/agent-bench"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/avijitbhuin21/Lattice"
 
 [workspace.dependencies]
 anyhow = "1"
@@ -14,13 +15,15 @@ base64 = "0.22"
 blake3 = "1"
 clap = { version = "4", features = ["derive"] }
 fastcdc = "3"
+lattice-merge = { path = "crates/lattice-merge", version = "0.2.0" }
+notify = "8"
 proptest = "1"
 reflink-copy = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 similar = "2"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
-tree-sitter = "0.25"
+tree-sitter = "0.26"
 tree-sitter-javascript = "0.25"
 tree-sitter-python = "0.25"
 tree-sitter-rust = "0.24"

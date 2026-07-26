@@ -88,11 +88,20 @@ pub fn outline(repo: &Repo, path: &str, as_of: Option<&Hash>) -> Result<Vec<Outl
     let text = texts
         .get(path)
         .with_context(|| format!("no text file {path} as of {}", state.short()))?;
+    let out = outline_from_text(path, text);
+    record_read(repo, as_of, &format!("outline:{path}"), &state)?;
+    Ok(out)
+}
+
+/// Outline one file from text already in hand. Callers that hold the source
+/// use this instead of `outline`, which would re-materialize every file in
+/// the repository just to find this one (PERF-1).
+pub fn outline_from_text(path: &str, text: &str) -> Vec<OutlineEntry> {
     let Some(lang) = lang_for_path(path) else {
-        return Ok(Vec::new());
+        return Vec::new();
     };
     let Some(tree) = parse(lang, text) else {
-        return Ok(Vec::new());
+        return Vec::new();
     };
     let src = text.as_bytes();
     let mut out = Vec::new();
@@ -114,8 +123,18 @@ pub fn outline(repo: &Repo, path: &str, as_of: Option<&Hash>) -> Result<Vec<Outl
             end_line: line_of(text, node.end_byte()),
         });
     }
-    record_read(repo, as_of, &format!("outline:{path}"), &state)?;
-    Ok(out)
+    out
+}
+
+/// True when `text` could possibly yield a hit for `symbol`.
+///
+/// Both `definition` and `references` only ever match on a node whose source
+/// bytes equal `symbol`, so a file that does not contain those bytes anywhere
+/// cannot produce a hit. Skipping the parse for such files is therefore exactly
+/// equivalent to scanning them, with no dependence on the symbol table — which
+/// is what makes this safe to do without changing result semantics (PERF-8).
+fn may_contain(text: &str, symbol: &str) -> bool {
+    text.contains(symbol)
 }
 
 /// Single-symbol definition read with location context (§4.1).
@@ -123,6 +142,9 @@ pub fn definition(repo: &Repo, symbol: &str, as_of: Option<&Hash>) -> Result<Vec
     let (state, texts) = resolve_state(repo, as_of)?;
     let mut hits = Vec::new();
     for (path, text) in &texts {
+        if !may_contain(text, symbol) {
+            continue;
+        }
         let Some(lang) = lang_for_path(path) else { continue };
         let Some(tree) = parse(lang, text) else { continue };
         let src = text.as_bytes();
@@ -150,6 +172,9 @@ pub fn references(repo: &Repo, symbol: &str, as_of: Option<&Hash>) -> Result<Vec
     let (state, texts) = resolve_state(repo, as_of)?;
     let mut hits = Vec::new();
     for (path, text) in &texts {
+        if !may_contain(text, symbol) {
+            continue;
+        }
         let Some(lang) = lang_for_path(path) else { continue };
         let Some(tree) = parse(lang, text) else { continue };
         let src = text.as_bytes();
@@ -169,7 +194,7 @@ pub fn references(repo: &Repo, symbol: &str, as_of: Option<&Hash>) -> Result<Vec
                     hits.push(ReferenceHit { path: path.clone(), line, excerpt });
                 }
             }
-            for i in 0..node.child_count() {
+            for i in 0..node.child_count() as u32 {
                 stack.push(node.child(i).unwrap());
             }
         }

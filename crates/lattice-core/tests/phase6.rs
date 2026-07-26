@@ -30,6 +30,54 @@ fn land(repo: &Repo, goal: &str) -> lattice_core::hash::Hash {
 }
 
 #[test]
+fn python_and_javascript_hidden_conflicts_reach_the_live_merge() {
+    use lattice_core::merge_stack::{self, land_workspace, LandOutcome};
+    use lattice_core::workspace::Workspace;
+
+    // Python: main deletes a def, the workspace concurrently adds a new call
+    // to it. Line-wise the two files never touch, so only reference tracking
+    // can catch it.
+    let (dir, repo) = init_repo(&[
+        ("src/util.py", "def helper():\n    pass\n"),
+        ("src/app.py", "def caller():\n    existing()\n"),
+    ]);
+    let mut ws = Workspace::create(&repo, "py-side").unwrap();
+    ws.materialize(&repo, None).unwrap();
+    write(&ws.tree_dir(), "src/app.py", "def caller():\n    existing()\n    helper()\n");
+    write(dir.path(), "src/util.py", "");
+    land(&repo, "Main drops the python helper");
+
+    let outcome =
+        land_workspace(&repo, "py-side", Intent { goal: "WS calls helper".into(), ..Default::default() })
+            .unwrap();
+    let LandOutcome::Diverged(div_id) = outcome else {
+        panic!("python hidden conflict must diverge, not merge silently: {outcome:?}")
+    };
+    let div = merge_stack::get_divergence(&repo, &div_id).unwrap();
+    assert!(div.hidden.contains(&"helper".to_string()), "python hidden: {:?}", div.hidden);
+
+    // JavaScript: same shape, different grammar.
+    let (dir, repo) = init_repo(&[
+        ("src/util.js", "function util() {}\n"),
+        ("src/app.js", "function main() { existing(); }\n"),
+    ]);
+    let mut ws = Workspace::create(&repo, "js-side").unwrap();
+    ws.materialize(&repo, None).unwrap();
+    write(&ws.tree_dir(), "src/app.js", "function main() { existing(); util(); }\n");
+    write(dir.path(), "src/util.js", "");
+    land(&repo, "Main drops the js util");
+
+    let outcome =
+        land_workspace(&repo, "js-side", Intent { goal: "WS calls util".into(), ..Default::default() })
+            .unwrap();
+    let LandOutcome::Diverged(div_id) = outcome else {
+        panic!("javascript hidden conflict must diverge, not merge silently: {outcome:?}")
+    };
+    let div = merge_stack::get_divergence(&repo, &div_id).unwrap();
+    assert!(div.hidden.contains(&"util".to_string()), "javascript hidden: {:?}", div.hidden);
+}
+
+#[test]
 fn materialized_files_enter_the_read_set() {
     use lattice_core::{readset, workspace::Workspace};
     let (dir, repo) = init_repo(&[
@@ -79,17 +127,15 @@ fn materialized_files_enter_the_read_set() {
 
 #[test]
 fn python_and_javascript_parse_as_cst_with_reference_tracking() {
-    use lattice_core::parsers;
-
     // Reference tracking (§ hidden conflicts) beyond Rust/TS.
     let py_base = "def helper():\n    pass\n\ndef caller():\n    helper()\n";
     let py_merged = "def caller():\n    helper()\n";
-    let hidden = parsers::hidden_conflicts("python", &[py_base], &[py_merged]);
+    let hidden = lattice_core::hidden::hidden_conflicts("python", &[py_base], &[py_merged]);
     assert!(hidden.contains("helper"), "python hidden conflict detected: {hidden:?}");
 
     let js_base = "function util() {}\nfunction main() { util(); }\n";
     let js_merged = "function main() { util(); }\n";
-    let hidden = parsers::hidden_conflicts("javascript", &[js_base], &[js_merged]);
+    let hidden = lattice_core::hidden::hidden_conflicts("javascript", &[js_base], &[js_merged]);
     assert!(hidden.contains("util"), "javascript hidden conflict detected: {hidden:?}");
 
     // Both languages ingest as CSTs with byte-identical round-trips and are

@@ -28,16 +28,37 @@ fn events_path(repo: &Repo) -> std::path::PathBuf {
     repo.lat_dir().join("events.jsonl")
 }
 
+fn seq_path(repo: &Repo) -> std::path::PathBuf {
+    repo.lat_dir().join("events.seq")
+}
+
+/// Next sequence number, from a sidecar rather than a full log replay. A
+/// missing, unreadable or stale sidecar falls back to scanning once and is
+/// then rewritten, so the log stays the source of truth (PERF-4).
+fn next_seq(repo: &Repo) -> Result<u64> {
+    let recorded = std::fs::read_to_string(seq_path(repo))
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok());
+    if let Some(seq) = recorded {
+        return Ok(seq + 1);
+    }
+    Ok(read_events(repo, None)?.last().map(|e| e.seq + 1).unwrap_or(1))
+}
+
 /// Append an event; sequence numbers are monotonic per store.
 pub fn emit(repo: &Repo, kind: &str, payload: Value) -> Result<()> {
-    let seq = read_events(repo, None)?.last().map(|e| e.seq + 1).unwrap_or(1);
+    let seq = next_seq(repo)?;
+    // The number is reserved before the line is written. A crash in between
+    // leaves a gap, which readers tolerate, whereas a sidecar lagging the log
+    // would hand the same sequence number to two events.
+    crate::fsutil::write_atomic(&seq_path(repo), seq.to_string().as_bytes())?;
     let event = Event {
         seq,
         when_unix: std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
             .as_secs(),
         kind: kind.to_string(),
-        session: std::env::var("LAT_SESSION").unwrap_or_else(|_| "-".into()),
+        session: crate::identity::current().session_label(),
         payload,
     };
     let mut file = OpenOptions::new().create(true).append(true).open(events_path(repo))?;
@@ -84,6 +105,7 @@ pub fn read_events(repo: &Repo, filter: Option<&EventFilter>) -> Result<Vec<Even
     if !path.exists() {
         return Ok(Vec::new());
     }
+    crate::metrics::bump_event_log_scan();
     let mut out = Vec::new();
     for line in std::fs::read_to_string(path)?.lines() {
         if line.trim().is_empty() {

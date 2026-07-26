@@ -2,8 +2,19 @@
 
 const main = document.getElementById("main");
 
+/* The server exchanges the launch token for an HttpOnly SameSite=Strict cookie
+   and redirects, so by the time this runs the token is normally gone from the
+   URL and unreadable from script — same-origin fetches carry the cookie on
+   their own. The bearer fallback stays for the case where a token is still
+   supplied explicitly. */
+const TOKEN = new URLSearchParams(location.search).get("token") || "";
+if (TOKEN) history.replaceState(null, "", location.pathname + location.hash);
+
+const authHeaders = (extra) =>
+  Object.assign(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}, extra || {});
+
 async function api(path) {
-  const res = await fetch(path);
+  const res = await fetch(path, { headers: authHeaders() });
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
@@ -11,7 +22,7 @@ async function api(path) {
 async function post(path, body) {
   const res = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(body || {}),
   });
   if (!res.ok) throw new Error(await res.text());
@@ -336,7 +347,7 @@ async function viewDivergences() {
       <span class="hash">${short(d.id)}</span>
       <span class="goal">${esc(d.theirs_goal)} <span class="meta">vs ${d.ours_goals.map(esc).join("; ")}</span></span>
       ${statusBadge(d.status)}
-      <span class="meta">${d.conflicts} conflict(s)${d.hidden.length ? " + hidden" : ""}</span>
+      <span class="meta">${d.conflicts} conflict(s)${d.hidden.length ? " + hidden" : ""}${(d.checks || []).length ? " + failed checks" : ""}</span>
     </div>`).join("");
   main.innerHTML = `
     <h2 class="view-title">Divergences</h2>
@@ -368,6 +379,7 @@ async function viewDivergence(id) {
       </dl>
     </div>
     ${div.hidden.length ? `<div class="hidden-warn">hidden conflicts — deleted but still referenced: ${div.hidden.map(esc).join(", ")}</div>` : ""}
+    ${(div.checks || []).length ? `<div class="hidden-warn">failed result checks: ${div.checks.map(esc).join(", ")}</div>` : ""}
     ${open ? `
       <p class="view-sub">edit each file below to its resolved form (remove all conflict markers), then land the resolution:</p>
       ${conflictBoxes}

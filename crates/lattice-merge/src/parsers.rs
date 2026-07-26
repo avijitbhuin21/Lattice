@@ -30,9 +30,32 @@ fn language(lang: &str) -> Option<tree_sitter::Language> {
 
 /// Parse source text with the named grammar.
 pub fn parse(lang: &str, text: &str) -> Option<tree_sitter::Tree> {
+    PARSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let mut parser = tree_sitter::Parser::new();
     parser.set_language(&language(lang)?).ok()?;
     parser.parse(text, None)
+}
+
+static PARSES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Total grammar invocations since process start — the memoization guard in
+/// the test suite asserts against this rather than against wall-clock time.
+pub fn parse_count() -> u64 {
+    PARSES.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Parse and reject anything with ERROR or MISSING nodes.
+pub fn parse_clean(lang: &str, text: &str) -> Option<tree_sitter::Tree> {
+    parse(lang, text).filter(|t| !t.root_node().has_error())
+}
+
+/// Import-declaration kinds, whose additions union instead of conflicting.
+pub fn import_kinds(lang: &str) -> &'static [&'static str] {
+    match lang {
+        "rust" => &["use_declaration", "extern_crate_declaration"],
+        "python" => &["import_statement", "import_from_statement", "future_import_statement"],
+        _ => &["import_statement", "import_alias"],
+    }
 }
 
 /// True when the text parses without ERROR or MISSING nodes.
@@ -119,7 +142,7 @@ pub fn rewrite_identifiers(lang: &str, text: &str, old: &str, new: &str) -> Opti
             }
             continue;
         }
-        for i in 0..node.child_count() {
+        for i in 0..node.child_count() as u32 {
             stack.push(node.child(i).unwrap());
         }
     }
@@ -147,7 +170,7 @@ pub fn defined_names(lang: &str, text: &str) -> BTreeSet<String> {
                 names.insert(String::from_utf8_lossy(&src[name.byte_range()]).into_owned());
             }
         }
-        for i in 0..node.child_count() {
+        for i in 0..node.child_count() as u32 {
             stack.push(node.child(i).unwrap());
         }
     }
@@ -172,33 +195,9 @@ pub fn referenced_names(lang: &str, text: &str) -> BTreeSet<String> {
                 refs.insert(String::from_utf8_lossy(&src[node.byte_range()]).into_owned());
             }
         }
-        for i in 0..node.child_count() {
+        for i in 0..node.child_count() as u32 {
             stack.push(node.child(i).unwrap());
         }
     }
     refs
-}
-
-/// Hidden-conflict check: names defined in base, vanished in the merged
-/// state, yet still referenced somewhere in it.
-pub fn hidden_conflicts(
-    lang: &str,
-    base_files: &[&str],
-    merged_files: &[&str],
-) -> BTreeSet<String> {
-    let mut base_defined = BTreeSet::new();
-    for t in base_files {
-        base_defined.extend(defined_names(lang, t));
-    }
-    let mut merged_defined = BTreeSet::new();
-    let mut merged_refs = BTreeSet::new();
-    for t in merged_files {
-        merged_defined.extend(defined_names(lang, t));
-        merged_refs.extend(referenced_names(lang, t));
-    }
-    base_defined
-        .difference(&merged_defined)
-        .filter(|n| merged_refs.contains(*n))
-        .cloned()
-        .collect()
 }

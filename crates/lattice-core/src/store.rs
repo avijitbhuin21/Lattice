@@ -7,6 +7,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+/// Objects larger than this are refused before deserialization. Untrusted
+/// objects arrive through `sync::copy_missing_objects` before any gate or
+/// policy check, so an unbounded `from_slice` is a pre-auth memory sink
+/// (SEC-9). The ceiling is above `snapshot::MAX_FILE_BYTES` because a text
+/// blob JSON-encodes larger than the file it came from.
+pub const MAX_OBJECT_BYTES: u64 = 256 << 20;
+
 /// Result of a read: live content or a redaction tombstone.
 #[derive(Debug)]
 pub enum Fetched {
@@ -27,18 +34,18 @@ impl Store {
         Ok(Store { root })
     }
 
-    fn path_for(&self, hash: &Hash) -> PathBuf {
-        let (fan, rest) = hash.fanout();
-        self.root.join(fan).join(rest)
+    fn path_for(&self, hash: &Hash) -> Result<PathBuf> {
+        let (fan, rest) = hash.fanout()?;
+        Ok(self.root.join(fan).join(rest))
     }
 
     /// Write an object; returns its content hash. Idempotent.
     pub fn put(&self, obj: &Object) -> Result<Hash> {
         let hash = obj.hash();
-        let path = self.path_for(&hash);
+        let path = self.path_for(&hash)?;
         if !path.exists() {
             fs::create_dir_all(path.parent().unwrap())?;
-            fs::write(&path, obj.canonical_bytes())
+            crate::fsutil::write_new_atomic(&path, &obj.canonical_bytes())
                 .with_context(|| format!("writing object {hash}"))?;
         }
         Ok(hash)
@@ -46,8 +53,14 @@ impl Store {
 
     /// Read an object, distinguishing live content from tombstones.
     pub fn fetch(&self, hash: &Hash) -> Result<Fetched> {
-        let path = self.path_for(hash);
+        let path = self.path_for(hash)?;
         let bytes = fs::read(&path).with_context(|| format!("object {hash} not found"))?;
+        if bytes.len() as u64 > MAX_OBJECT_BYTES {
+            bail!(
+                "object {hash} is {} bytes, over the {MAX_OBJECT_BYTES}-byte limit",
+                bytes.len()
+            );
+        }
         let obj: Object = serde_json::from_slice(&bytes)
             .with_context(|| format!("corrupt object {hash}"))?;
         if let Object::Tombstone { who, when_unix, why, .. } = obj {
@@ -66,15 +79,16 @@ impl Store {
         }
     }
 
-    /// True if the store holds this hash (live or tombstoned).
+    /// True if the store holds this hash (live or tombstoned). A malformed id
+    /// resolves to nothing rather than stat-ing outside the store.
     pub fn has(&self, hash: &Hash) -> bool {
-        self.path_for(hash).exists()
+        self.path_for(hash).is_ok_and(|p| p.exists())
     }
 
     /// Redact an object in place: its content is replaced by a tombstone that
     /// keeps the original hash as the address, so parent hashes stay valid.
     pub fn redact(&self, hash: &Hash, who: &str, why: &str) -> Result<()> {
-        let path = self.path_for(hash);
+        let path = self.path_for(hash)?;
         if !path.exists() {
             bail!("cannot redact {hash}: object not found");
         }
@@ -107,6 +121,9 @@ impl Store {
                 .and_then(|s| s.to_str())
                 .unwrap_or_default();
             let rest = entry.file_name().to_str().unwrap_or_default();
+            if rest.starts_with('.') {
+                continue;
+            }
             let hash = Hash(format!("{fan}{rest}"));
             if matches!(self.fetch(&hash)?, Fetched::Redacted { .. }) {
                 out.push(hash);

@@ -15,11 +15,74 @@ use lattice_core::query;
 use lattice_core::repo::{describe_op, Repo};
 use lattice_core::session;
 use lattice_core::workspace::Workspace;
+use serde_json::{json, Value};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::OnceLock;
+
+/// Outcome exit codes: 0 landed clean, 1 operational error, 2 diverged,
+/// 3 gate red, 4 held for review by policy.
+const EXIT_DIVERGED: u8 = 2;
+const EXIT_GATE_RED: u8 = 3;
+const EXIT_NEEDS_REVIEW: u8 = 4;
+
+/// Version of the `--json` envelope. Every machine-readable payload carries
+/// it; fields are only ever added within a schema version.
+const JSON_SCHEMA: u32 = 1;
+
+static EXIT_CODE: AtomicU8 = AtomicU8::new(0);
+static JSON_MODE: AtomicBool = AtomicBool::new(false);
+static COMMAND_PATH: OnceLock<String> = OnceLock::new();
+
+/// Record a non-zero outcome code for the process to exit with.
+fn set_exit(code: u8) {
+    EXIT_CODE.store(code, Ordering::Relaxed);
+}
+
+/// True when the caller asked for machine-readable output.
+fn json_mode() -> bool {
+    JSON_MODE.load(Ordering::Relaxed)
+}
+
+/// Print one result envelope: the caller's fields plus schema and command.
+fn emit(mut body: Value) {
+    let map = body.as_object_mut().expect("json body is an object");
+    map.insert("schema".into(), json!(JSON_SCHEMA));
+    map.insert(
+        "command".into(),
+        json!(COMMAND_PATH.get().map(String::as_str).unwrap_or("lat")),
+    );
+    match serde_json::to_string(&body) {
+        Ok(line) => println!("{line}"),
+        Err(e) => eprintln!("lat: could not serialize output: {e}"),
+    }
+}
+
+/// The full subcommand path as invoked, e.g. `ws land`.
+fn command_path(matches: &clap::ArgMatches) -> String {
+    let mut parts = Vec::new();
+    let mut current = matches.subcommand();
+    while let Some((name, sub)) = current {
+        parts.push(name.to_string());
+        current = sub.subcommand();
+    }
+    parts.join(" ")
+}
 
 #[derive(Parser)]
 #[command(name = "lat", about = "Lattice — agent-first version control", version)]
 struct Cli {
+    /// Author recorded on changes (overrides LAT_AUTHOR).
+    #[arg(long, global = true)]
+    author: Option<String>,
+    /// Session recorded on changes, traces and read-sets (overrides
+    /// LAT_SESSION).
+    #[arg(long, global = true)]
+    session: Option<String>,
+    /// Emit machine-readable JSON instead of prose (the integration
+    /// contract; see HOW-TO-USE.md §4).
+    #[arg(long, global = true)]
+    json: bool,
     #[command(subcommand)]
     command: Cmd,
 }
@@ -239,6 +302,13 @@ enum Cmd {
         /// Land even where policy demands review (human approval).
         #[arg(long)]
         override_review: bool,
+        /// Report (and clear where provably safe) a journal left by a land
+        /// that crashed mid-commit, instead of landing anything.
+        #[arg(long)]
+        recover: bool,
+        /// With `--recover`: also drop a journal whose commit never ran.
+        #[arg(long)]
+        discard: bool,
     },
     /// Semantic code search over the store's own incremental index (§4.2).
     Search {
@@ -528,8 +598,43 @@ enum DaemonCmd {
     Stop,
 }
 
-fn main() -> Result<()> {
-    let cli = Cli::parse();
+/// Resolve the acting identity once: explicit flags win over the
+/// environment, and the result is what every later call attributes to.
+fn install_identity(author: Option<&str>, session: Option<&str>) {
+    if author.is_none() && session.is_none() {
+        return;
+    }
+    let mut identity = lattice_core::identity::Identity::from_env();
+    if let Some(author) = author {
+        identity.author = author.to_string();
+    }
+    if let Some(session) = session {
+        identity.session = Some(session.to_string());
+    }
+    lattice_core::identity::set_process_default(identity);
+}
+
+fn main() -> std::process::ExitCode {
+    match run() {
+        Ok(()) => std::process::ExitCode::from(EXIT_CODE.load(Ordering::Relaxed)),
+        Err(err) => {
+            if json_mode() {
+                emit(json!({"ok": false, "error": format!("{err:#}")}));
+            } else {
+                eprintln!("error: {err:#}");
+            }
+            std::process::ExitCode::from(1)
+        }
+    }
+}
+
+fn run() -> Result<()> {
+    let matches = <Cli as clap::CommandFactory>::command().get_matches();
+    let path = command_path(&matches);
+    let cli = <Cli as clap::FromArgMatches>::from_arg_matches(&matches)?;
+    COMMAND_PATH.set(path).ok();
+    JSON_MODE.store(cli.json, Ordering::Relaxed);
+    install_identity(cli.author.as_deref(), cli.session.as_deref());
     let cwd = std::env::current_dir()?;
     match cli.command {
         Cmd::Init => {
@@ -538,14 +643,50 @@ fn main() -> Result<()> {
                 Intent { goal: "Initial snapshot".into(), ..Default::default() },
                 "cli",
             )?;
-            gitio::export_mirror(&repo)?;
-            println!("Initialized Lattice repository; initial change {}", id.short());
+            let mirrored = gitio::export_mirror(&repo)?;
+            if json_mode() {
+                emit(json!({
+                    "ok": true,
+                    "root": repo.root.display().to_string(),
+                    "change_id": id.0,
+                    "mirror_commits": mirrored,
+                }));
+            } else {
+                println!("Initialized Lattice repository; initial change {}", id.short());
+            }
         }
         Cmd::Status => {
             let repo = Repo::open(&cwd)?;
             let report = repo.status()?;
+            if json_mode() {
+                emit(json!({
+                    "ok": true,
+                    "clean": report.added.is_empty()
+                        && report.modified.is_empty()
+                        && report.deleted.is_empty(),
+                    "added": report.added,
+                    "modified": report.modified,
+                    "deleted": report.deleted,
+                    "ops": report.inferred_ops.iter().map(describe_op).collect::<Vec<_>>(),
+                    "workdir_drift": report.workdir_drift,
+                }));
+                return Ok(());
+            }
+            let print_drift = |drift: &[String]| {
+                if drift.is_empty() {
+                    return;
+                }
+                println!(
+                    "\n{} file(s) differ from HEAD and were not synced:",
+                    drift.len()
+                );
+                for p in drift {
+                    println!("  drift:  {p}");
+                }
+            };
             if report.added.is_empty() && report.modified.is_empty() && report.deleted.is_empty() {
                 println!("clean: working tree matches HEAD");
+                print_drift(&report.workdir_drift);
                 return Ok(());
             }
             for p in &report.added {
@@ -563,6 +704,7 @@ fn main() -> Result<()> {
                     println!("  {}", describe_op(op));
                 }
             }
+            print_drift(&report.workdir_drift);
         }
         Cmd::Land { goal, task, constraint, claim, no_mirror } => {
             let repo = Repo::open(&cwd)?;
@@ -572,14 +714,43 @@ fn main() -> Result<()> {
                 "cli",
             )?;
             lattice_core::readset::notify_invalidation(&repo, &id)?;
-            println!("landed {}", id.short());
-            if !no_mirror {
-                let n = gitio::export_mirror(&repo)?;
-                println!("mirror: {n} commit(s) exported");
+            let mirrored = if no_mirror { None } else { Some(gitio::export_mirror(&repo)?) };
+            if json_mode() {
+                emit(json!({
+                    "ok": true,
+                    "outcome": "landed",
+                    "change_id": id.0,
+                    "mirror_commits": mirrored,
+                }));
+            } else {
+                println!("landed {}", id.short());
+                if let Some(n) = mirrored {
+                    println!("mirror: {n} commit(s) exported");
+                }
             }
         }
         Cmd::Log { full } => {
             let repo = Repo::open(&cwd)?;
+            if json_mode() {
+                let mut changes = Vec::new();
+                for id in repo.log_ids()?.into_iter().rev() {
+                    let change = repo.get_change(&id)?;
+                    let mut entry = json!({
+                        "change_id": id.0,
+                        "goal": change.intent.goal,
+                        "author": change.provenance.author,
+                        "when_unix": change.provenance.when_unix,
+                        "runtime": change.provenance.runtime,
+                    });
+                    if full {
+                        entry["prose"] = json!(change.human_render.prose);
+                        entry["unified_diff"] = json!(change.human_render.unified_diff);
+                    }
+                    changes.push(entry);
+                }
+                emit(json!({"ok": true, "changes": changes}));
+                return Ok(());
+            }
             for id in repo.log_ids()?.into_iter().rev() {
                 let change = repo.get_change(&id)?;
                 println!(
@@ -602,7 +773,20 @@ fn main() -> Result<()> {
         }
         Cmd::Why { symbol } => {
             let repo = Repo::open(&cwd)?;
-            for (id, change, touches) in repo.why(&symbol)? {
+            let hits = repo.why(&symbol)?;
+            if json_mode() {
+                emit(json!({
+                    "ok": true,
+                    "symbol": symbol,
+                    "changes": hits.iter().map(|(id, change, touches)| json!({
+                        "change_id": id.0,
+                        "goal": change.intent.goal,
+                        "touches": touches,
+                    })).collect::<Vec<_>>(),
+                }));
+                return Ok(());
+            }
+            for (id, change, touches) in hits {
                 println!("change {}  goal: {}", id.short(), change.intent.goal);
                 for t in touches {
                     println!("  {t}");
@@ -611,7 +795,7 @@ fn main() -> Result<()> {
         }
         Cmd::Redact { hash, reason } => {
             let repo = Repo::open(&cwd)?;
-            repo.redact(&Hash(hash.clone()), &reason)?;
+            repo.redact(&Hash::parse(&hash)?, &reason)?;
             println!("redacted {hash}");
         }
         Cmd::Import { source } => {
@@ -654,13 +838,39 @@ fn main() -> Result<()> {
             let repo = Repo::open(&cwd)?;
             match action {
                 DivCmd::List => {
-                    for entry in merge_stack::list_divergences(&repo)? {
+                    let entries = merge_stack::list_divergences(&repo)?;
+                    if json_mode() {
+                        emit(json!({
+                            "ok": true,
+                            "divergences": entries.iter().map(|e| json!({
+                                "divergence_id": e.id.0,
+                                "status": e.status,
+                                "resolved_by": e.resolved_by.as_ref().map(|h| h.0.clone()),
+                                "created_unix": e.created_unix,
+                            })).collect::<Vec<_>>(),
+                        }));
+                        return Ok(());
+                    }
+                    for entry in entries {
                         println!("{}  {}", entry.id.short(), entry.status);
                     }
                 }
                 DivCmd::Show { id } => {
                     let id = resolve_div_id(&repo, &id)?;
                     let div = merge_stack::get_divergence(&repo, &id)?;
+                    if json_mode() {
+                        emit(json!({
+                            "ok": true,
+                            "divergence_id": id.0,
+                            "ours_goals": div.ours_goals,
+                            "theirs_goal": div.theirs_goal,
+                            "conflicts": div.conflicts.iter().map(|c| c.path.clone())
+                                .collect::<Vec<_>>(),
+                            "hidden": div.hidden,
+                            "checks": div.checks,
+                        }));
+                        return Ok(());
+                    }
                     println!("divergence {}", id.short());
                     println!("ours (landed): {:?}", div.ours_goals);
                     println!("theirs: {}", div.theirs_goal);
@@ -670,6 +880,9 @@ fn main() -> Result<()> {
                     if !div.hidden.is_empty() {
                         println!("hidden conflicts: {}", div.hidden.join(", "));
                     }
+                    if !div.checks.is_empty() {
+                        println!("failed result checks: {}", div.checks.join(", "));
+                    }
                 }
             }
         }
@@ -678,8 +891,16 @@ fn main() -> Result<()> {
             let id = resolve_div_id(&repo, &id)?;
             if !done {
                 let dir = merge_stack::open_resolution(&repo, &id)?;
-                println!("conflicts materialized in {}", dir.display());
-                println!("edit the files (remove all markers), then: lat resolve {} --done -m <goal>", id.short());
+                if json_mode() {
+                    emit(json!({
+                        "ok": true,
+                        "divergence_id": id.0,
+                        "resolution_dir": dir.display().to_string(),
+                    }));
+                } else {
+                    println!("conflicts materialized in {}", dir.display());
+                    println!("edit the files (remove all markers), then: lat resolve {} --done -m <goal>", id.short());
+                }
             } else {
                 if goal.is_empty() {
                     anyhow::bail!("--done requires -m <goal>");
@@ -699,13 +920,32 @@ fn main() -> Result<()> {
             let cmd = cmdline.join(" ");
             match session::capture_command(&repo, &cmd)? {
                 session::CaptureOutcome::Landed(id) => {
-                    println!("captured command as change {} (lower-confidence tier)", id.short());
                     gitio::export_mirror(&repo)?;
+                    if json_mode() {
+                        emit(json!({"ok": true, "outcome": "landed", "change_id": id.0}));
+                    } else {
+                        println!("captured command as change {} (lower-confidence tier)", id.short());
+                    }
                 }
-                session::CaptureOutcome::NoChanges => println!("command made no file changes"),
+                session::CaptureOutcome::NoChanges => {
+                    if json_mode() {
+                        emit(json!({"ok": true, "outcome": "no_changes"}));
+                    } else {
+                        println!("command made no file changes");
+                    }
+                }
                 session::CaptureOutcome::GateFailed(evidence) => {
-                    print_gate_failure(&evidence);
-                    anyhow::bail!("verification gate rejected the post-command state");
+                    if json_mode() {
+                        emit(json!({
+                            "ok": false,
+                            "outcome": "gate_failed",
+                            "gate": gate_json(&evidence),
+                        }));
+                    } else {
+                        print_gate_failure(&evidence);
+                        eprintln!("verification gate rejected the post-command state");
+                    }
+                    set_exit(EXIT_GATE_RED);
                 }
             }
         }
@@ -728,7 +968,8 @@ fn main() -> Result<()> {
                         session::CaptureOutcome::NoChanges => println!("nothing to commit"),
                         session::CaptureOutcome::GateFailed(evidence) => {
                             print_gate_failure(&evidence);
-                            anyhow::bail!("gate red — tx stays open (fix and retry, or abort)");
+                            eprintln!("gate red — tx stays open (fix and retry, or abort)");
+                            set_exit(EXIT_GATE_RED);
                         }
                     }
                 }
@@ -864,7 +1105,7 @@ fn main() -> Result<()> {
                     }
                 }
                 ReadsCmd::Stale => {
-                    let session = std::env::var("LAT_SESSION").unwrap_or_else(|_| "-".into());
+                    let session = lattice_core::identity::current().session_label();
                     let stale = lattice_core::readset::stale_reads(&repo, &session)?;
                     if stale.is_empty() {
                         println!("all reads fresh");
@@ -883,13 +1124,35 @@ fn main() -> Result<()> {
             let repo = Repo::open(&cwd)?;
             let intent = Intent { goal, claims: claim, ..Default::default() };
             let id = lattice_core::proposal::propose_workspace(&repo, &workspace, intent)?;
-            println!("proposal {} created (open)", id.short());
+            if json_mode() {
+                emit(json!({
+                    "ok": true,
+                    "proposal_id": id.0,
+                    "status": "open",
+                    "workspace": workspace,
+                }));
+            } else {
+                println!("proposal {} created (open)", id.short());
+            }
         }
         Cmd::Proposal { action } => {
             let repo = Repo::open(&cwd)?;
             match action {
                 ProposalCmd::List => {
-                    for entry in lattice_core::proposal::list(&repo)? {
+                    let entries = lattice_core::proposal::list(&repo)?;
+                    if json_mode() {
+                        emit(json!({
+                            "ok": true,
+                            "proposals": entries.iter().map(|e| json!({
+                                "proposal_id": e.id.0,
+                                "status": e.status,
+                                "landed_as": e.landed_as.as_ref().map(|h| h.0.clone()),
+                                "notes": e.notes,
+                            })).collect::<Vec<_>>(),
+                        }));
+                        return Ok(());
+                    }
+                    for entry in entries {
                         let landed = entry
                             .landed_as
                             .map(|h| format!(" -> {}", h.short()))
@@ -995,8 +1258,34 @@ fn main() -> Result<()> {
                 FedCmd::Push { name } => report(federation::push(&repo, &name)?),
             }
         }
-        Cmd::Atomic { parts, override_review } => {
-            use lattice_core::atomic::{atomic_land, AtomicOutcome};
+        Cmd::Atomic { parts, override_review, recover, discard } => {
+            use lattice_core::atomic::{atomic_land, AtomicOutcome, RecoveryState};
+            if recover {
+                let roots: Vec<String> =
+                    if parts.is_empty() { vec![cwd.to_string_lossy().into_owned()] } else { parts };
+                for root in roots {
+                    let repo = Repo::open(std::path::Path::new(&root))?;
+                    match lattice_core::atomic::recover(&repo, discard)? {
+                        RecoveryState::Clean => println!("{root}: clean (no atomic journal)"),
+                        RecoveryState::Committed { txn, change } => {
+                            println!("{root}: txn {txn} committed as {change} — journal cleared");
+                        }
+                        RecoveryState::Interrupted { txn, proposal, stores } => {
+                            println!(
+                                "{root}: txn {txn} INTERRUPTED before commit (proposal {proposal})"
+                            );
+                            println!("  participants: {}", stores.join(", "));
+                            if discard {
+                                println!("  journal discarded on request");
+                            } else {
+                                println!("  re-run the land, or pass --discard once reconciled");
+                            }
+                            set_exit(1);
+                        }
+                    }
+                }
+                return Ok(());
+            }
             let mut repos = Vec::new();
             for part in &parts {
                 let (store, prefix) = part
@@ -1198,16 +1487,39 @@ fn report_proposal(repo: &Repo, outcome: lattice_core::proposal::ProposalOutcome
     use lattice_core::proposal::ProposalOutcome;
     match outcome {
         ProposalOutcome::Landed(change) => {
-            println!("proposal landed as {}", change.short());
             gitio::export_mirror(repo)?;
-        }
-        ProposalOutcome::Diverged(div) => println!("DIVERGED: {}", div.short()),
-        ProposalOutcome::GateRed(reds) => println!("gate RED: {reds:?} — nothing landed"),
-        ProposalOutcome::NeedsReview(reasons) => {
-            println!("needs review (policy):");
-            for reason in reasons {
-                println!("  - {reason}");
+            if json_mode() {
+                emit(json!({"ok": true, "outcome": "landed", "change_id": change.0}));
+            } else {
+                println!("proposal landed as {}", change.short());
             }
+        }
+        ProposalOutcome::Diverged(div) => {
+            if json_mode() {
+                emit(json!({"ok": false, "outcome": "diverged", "divergence_id": div.0}));
+            } else {
+                println!("DIVERGED: {}", div.short());
+            }
+            set_exit(EXIT_DIVERGED);
+        }
+        ProposalOutcome::GateRed(reds) => {
+            if json_mode() {
+                emit(json!({"ok": false, "outcome": "gate_failed", "red_verifiers": reds}));
+            } else {
+                println!("gate RED: {reds:?} — nothing landed");
+            }
+            set_exit(EXIT_GATE_RED);
+        }
+        ProposalOutcome::NeedsReview(reasons) => {
+            if json_mode() {
+                emit(json!({"ok": false, "outcome": "needs_review", "reasons": reasons}));
+            } else {
+                println!("needs review (policy):");
+                for reason in reasons {
+                    println!("  - {reason}");
+                }
+            }
+            set_exit(EXIT_NEEDS_REVIEW);
         }
     }
     Ok(())
@@ -1242,23 +1554,58 @@ fn handle_ws(cwd: &std::path::Path, action: WsCmd) -> Result<()> {
     match action {
         WsCmd::New { name } => {
             Workspace::create(&repo, &name)?;
-            println!("workspace {name} created (O(1): pointer + empty overlay)");
+            if json_mode() {
+                emit(json!({"ok": true, "workspace": name}));
+            } else {
+                println!("workspace {name} created (O(1): pointer + empty overlay)");
+            }
         }
         WsCmd::List => {
+            let mut listed = Vec::new();
             for name in Workspace::list(&repo)? {
                 let ws = Workspace::open(&repo, &name)?;
-                println!("{name}  base={}", ws.manifest.base.short());
+                if json_mode() {
+                    listed.push(json!({"workspace": name, "base": ws.manifest.base.0}));
+                } else {
+                    println!("{name}  base={}", ws.manifest.base.short());
+                }
+            }
+            if json_mode() {
+                emit(json!({"ok": true, "workspaces": listed}));
             }
         }
         WsCmd::Open { name, path } => {
             let mut ws = Workspace::open(&repo, &name)?;
             let paths = if path.is_empty() { None } else { Some(path.as_slice()) };
             let n = ws.materialize(&repo, paths)?;
-            println!("materialized {n} file(s) into {}", ws.tree_dir().display());
+            if json_mode() {
+                emit(json!({
+                    "ok": true,
+                    "workspace": name,
+                    "materialized": n,
+                    "tree_dir": ws.tree_dir().display().to_string(),
+                }));
+            } else {
+                println!("materialized {n} file(s) into {}", ws.tree_dir().display());
+            }
         }
         WsCmd::Status { name } => {
             let mut ws = Workspace::open(&repo, &name)?;
             let overlay = ws.reconcile(&repo)?;
+            if json_mode() {
+                let changed: Vec<&String> =
+                    overlay.iter().filter(|(_, e)| e.is_some()).map(|(p, _)| p).collect();
+                let deleted: Vec<&String> =
+                    overlay.iter().filter(|(_, e)| e.is_none()).map(|(p, _)| p).collect();
+                emit(json!({
+                    "ok": true,
+                    "workspace": name,
+                    "clean": overlay.is_empty(),
+                    "changed": changed,
+                    "deleted": deleted,
+                }));
+                return Ok(());
+            }
             if overlay.is_empty() {
                 println!("workspace {name} is clean against its base");
             }
@@ -1303,24 +1650,70 @@ fn report_land(
 ) -> Result<()> {
     match outcome {
         merge_stack::LandOutcome::Landed(id) => {
-            println!("landed {}", id.short());
             lattice_core::readset::notify_invalidation(repo, &id)?;
             let n = gitio::export_mirror(repo)?;
-            println!("mirror: {n} commit(s) exported");
-            if let Some(prev) = prev_head {
-                report_workdir_sync(repo.sync_workdir(&prev)?);
+            let sync = match prev_head {
+                Some(prev) => Some(repo.sync_workdir(&prev)?),
+                None => None,
+            };
+            if json_mode() {
+                emit(json!({
+                    "ok": true,
+                    "outcome": "landed",
+                    "change_id": id.0,
+                    "mirror_commits": n,
+                    "workdir_updated": sync.as_ref().map(|s| s.updated.clone()).unwrap_or_default(),
+                    "workdir_deleted": sync.as_ref().map(|s| s.deleted.clone()).unwrap_or_default(),
+                    "workdir_skipped": sync.as_ref().map(|s| s.skipped.clone()).unwrap_or_default(),
+                }));
+            } else {
+                println!("landed {}", id.short());
+                println!("mirror: {n} commit(s) exported");
+                if let Some(sync) = sync {
+                    report_workdir_sync(sync);
+                }
             }
         }
         merge_stack::LandOutcome::Diverged(id) => {
-            println!("DIVERGED: stored as divergence {}", id.short());
-            println!("inspect: lat div show {}   resolve: lat resolve {}", id.short(), id.short());
+            if json_mode() {
+                emit(json!({"ok": false, "outcome": "diverged", "divergence_id": id.0}));
+            } else {
+                println!("DIVERGED: stored as divergence {}", id.short());
+                println!(
+                    "inspect: lat div show {}   resolve: lat resolve {}",
+                    id.short(),
+                    id.short()
+                );
+            }
+            set_exit(EXIT_DIVERGED);
         }
         merge_stack::LandOutcome::GateFailed(evidence) => {
-            print_gate_failure(&evidence);
-            println!("gate red — nothing landed");
+            if json_mode() {
+                emit(json!({
+                    "ok": false,
+                    "outcome": "gate_failed",
+                    "gate": gate_json(&evidence),
+                }));
+            } else {
+                print_gate_failure(&evidence);
+                println!("gate red — nothing landed");
+            }
+            set_exit(EXIT_GATE_RED);
         }
     }
     Ok(())
+}
+
+/// Per-verifier gate result in the `--json` schema.
+fn gate_json(evidence: &[lattice_core::change::VerificationResult]) -> Value {
+    json!(evidence
+        .iter()
+        .map(|v| json!({
+            "name": v.verifier,
+            "status": if v.passed { "green" } else { "red" },
+            "advisory": v.advisory,
+        }))
+        .collect::<Vec<_>>())
 }
 
 /// Print a one-line summary of a primary-working-dir auto-sync.

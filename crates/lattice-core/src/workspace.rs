@@ -171,6 +171,7 @@ impl Workspace {
         };
         let mut count = 0usize;
         let mut newly: Vec<String> = Vec::new();
+        crate::pathcase::ensure_writable(wanted.iter().copied(), &self.tree_dir())?;
         for path in wanted {
             let Some((kind, hash)) = base.get(path) else {
                 bail!("path not in workspace base: {path}");

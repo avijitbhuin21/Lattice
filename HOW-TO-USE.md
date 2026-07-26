@@ -6,9 +6,11 @@ the core concepts, the exact command sequences to implement, the HTTP/JSON APIs,
 the git publishing path.
 
 Lattice is an **agent-first version control system**. Multiple agents edit
-concurrently in isolated workspaces; Lattice merges their work *semantically*
-(typed operations over the syntax tree, not text lines), refuses to land
-semantically broken merges, stores true conflicts as first-class "divergences"
+concurrently in isolated workspaces; Lattice merges their work structurally
+(line merge, per-hunk strategies, and name-matched declaration composition over
+the syntax tree — informed by typed operations, not a semantic proof), refuses
+to land merges that break references, stores true conflicts as first-class
+"divergences"
 with both sides' intents, and gates every land behind verifiers. Every landed
 change is continuously exported to an ordinary **git mirror**, so downstream
 tooling (GitHub, CI) keeps working unchanged.
@@ -37,6 +39,15 @@ Put it on PATH, or have your app invoke it by absolute path.
 | **CLI binary** | ship `lat`, shell out to it | any host language (Electron/TS, Python, …) |
 | **HTTP API** | run `lat serve --port 7420`, call JSON endpoints | IDE UI panels |
 | **Rust library** | `lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git" }` | Rust hosts; full programmatic API |
+| **Merge only** | `lattice-merge = { git = "…", package = "lattice-merge" }` | hosts that want the merge + hidden-conflict engine without the store |
+
+`lattice-merge` is the pure layer: three-way structural merge and
+hidden-conflict detection as functions over `&str`, no `.lat/` directory and no
+on-disk format involved. `merge_file_checked(lang, base, left, right)` returns
+both the merge and the names the merged text still references but no longer
+defines; `is_clean()` is true only when neither is a problem. Hosts with their
+own symbol index implement `SymbolExtractor` and call
+`merge_file_checked_with`.
 
 ### Identity
 Every command records provenance. Set these per agent (defaults exist, but set them):
@@ -52,15 +63,19 @@ $env:LAT_SESSION = "task-1234"          # session/task grouping
 - **Change** — the commit equivalent. Carries a structured *intent* (goal,
   constraints, machine-checkable claims), typed operations, verification
   evidence, and provenance. Landed via the merge stack + gate.
-- **Workspace** — an O(1) copy-on-write working tree per agent
-  (`.lat/workspaces/<name>/tree`). Creation copies nothing; files materialize on demand.
+- **Workspace** — a working tree per agent (`.lat/workspaces/<name>/tree`).
+  `ws new` is O(1) and copies nothing (~0.05 s). `ws open` is **not** O(1): it
+  materializes files, and on filesystems without working reflinks (NTFS
+  included) that is a real copy — measured ~7.9 s for 37 files. Materialize only
+  the paths an agent needs, or let them fault in lazily, if that cost matters.
 - **Land** — integrate work into HEAD. Runs the three-layer merge
   (tree commutation → structural/CST merge with typed-op composition → verification gate).
 - **Divergence** — a true conflict, stored as a first-class object with both
   sides' intents. Not a broken working tree. Resolved once, remembered forever
   (identical conflicts replay automatically).
 - **Gate** — registered verifiers (build/test/lint) run against the *post-merge*
-  state. Red = nothing lands.
+  state. Red = nothing lands. **This is the only acceptance signal** — see the
+  caveat at the end of this section.
 - **Mirror** — a real git repo at `.lat/mirror`, auto-exported on every land.
   One change = one commit. One-way: Lattice is the source of truth.
 
@@ -70,6 +85,40 @@ What merges cleanly that would conflict or silently break in git:
 - adjacent/same-file declaration edits
 - a rename on one side automatically rewrites stale callers introduced on the other side
 - git's silent semantic breaks (deleted-but-still-referenced symbols) are caught, not landed
+
+### A clean merge is not evidence of correctness
+
+Measured on the phase-0 corpus: **18 of Lattice's clean merges differ from what
+the human actually committed** (Mergiraf: 53). No CST-based merger can prove
+semantic correctness — it composes edits, it does not understand them. The
+hidden-conflict check catches deleted-or-renamed-but-still-referenced symbols
+(9/10 on constructed cases where git is 0/10), and that is a *reference* check,
+not a semantics check.
+
+Practical consequence for unattended agent workflows: **register at least one
+real verifier and treat a green gate as the only acceptance signal.** Lattice
+does not silently pretend otherwise — any land with no blocking verifier behind
+it carries advisory evidence named `gate:no-verifier`, visible in `lat why` and
+the change graph. To refuse such lands outright, put this in `lattice-policy.json`
+at the repo root (the policy is versioned in the tree, so changing it is itself
+gated by the old policy):
+
+```json
+{ "require_verifier": true }
+```
+
+Which paths actually run the gate:
+
+| Path | Gate |
+|---|---|
+| `lat ws land`, `lat resolve`, `lat retract` | yes — verifiers run on the post-merge state |
+| `lat propose` / proposal land | yes |
+| `lat run -- <cmd>`, `lat sync`, federation pull | yes |
+| `lat land` (primary working dir) | **no** — a direct snapshot land is not gated; it is recorded as `gate:no-verifier`. Use `lat verify` afterwards, or work through a workspace. |
+| `lat import` (git) | no — imported history is taken as given |
+
+Layer 2 (the structural merge) resolves ~10.7% of cases a line merge cannot —
+useful, but it is not the thing keeping you safe; the gate is.
 
 ---
 
@@ -95,6 +144,13 @@ Register verifiers (the gate) once per project:
 }
 ```
 
+Verifiers execute in `.lat/gate/tree` — a persistent materialization of the
+post-merge state, synced incrementally (only changed paths are rewritten), so
+land cost tracks the changed-file count and not the size of the repo. Build
+artefacts left there (`target/`, `node_modules/`) survive between lands and make
+verifiers incremental too. Anything the gate itself modifies is restored on the
+next land, so do not treat it as a scratch directory.
+
 ---
 
 ## 4. The multi-agent workflow (implement this loop)
@@ -102,26 +158,68 @@ Register verifiers (the gate) once per project:
 This is the canonical loop your IDE should drive for each agent:
 
 ```powershell
-# 1. one workspace per agent — O(1), no copying
-lat ws new agent-a
-lat ws open agent-a                  # materializes files into .lat/workspaces/agent-a/tree
+# 1. one workspace per agent — `ws new` is O(1), no copying
+lat --json ws new agent-a
+lat --json ws open agent-a           # materializes files (a real copy on NTFS — see §2)
 
 # 2. the agent edits files inside its tree dir (normal file I/O)
 #    .lat/workspaces/agent-a/tree/src/...
 
 # 3. inspect what the agent changed
-lat ws status agent-a
+lat --json ws status agent-a
 
 # 4. land through the merge stack + gate
-lat ws land agent-a -m "Add retry logic to the uploader"
+lat --json ws land agent-a -m "Add retry logic to the uploader"
 ```
 
-`ws land` outcomes (parse stdout):
-| Output contains | Meaning | Next step |
-|---|---|---|
-| `landed <id>` | merged + gate green. Mirror auto-exported. **Primary working dir auto-syncs** to the new HEAD (locally-edited files are skipped and reported as `workdir: skipped <path>`). | nothing |
-| `DIVERGED: stored as divergence <id>` | true conflict, stored first-class | run the resolve flow (§5) |
-| `gate red — nothing landed` | a verifier failed on the post-merge state | fix, land again |
+### `--json` is the integration contract
+
+Pass the global `--json` flag to any command below and it prints exactly one
+JSON object on stdout instead of prose. Every object carries the envelope:
+
+```json
+{"schema": 1, "command": "ws land", "ok": true, "outcome": "landed", "change_id": "…"}
+```
+
+`schema` is the payload version — fields are only ever *added* within a
+version, never renamed or removed. `command` is the subcommand path as
+invoked. Parse these fields; **prose output is not a stability contract, and
+neither is stdout when `--json` is absent.**
+
+| Command | Key fields |
+|---|---|
+| `init` | `root`, `change_id`, `mirror_commits` |
+| `status` | `clean`, `added[]`, `modified[]`, `deleted[]`, `ops[]`, `workdir_drift[]` |
+| `land`, `ws land`, `resolve --done`, `retract`, `run` | `outcome`, `change_id` \| `divergence_id`, `gate[]`, `mirror_commits`, `workdir_updated[]`, `workdir_deleted[]`, `workdir_skipped[]` |
+| `log` | `changes[]` of `change_id`, `goal`, `author`, `when_unix`, `runtime` (`--full` adds `prose`, `unified_diff`) |
+| `why <symbol>` | `symbol`, `changes[]` of `change_id`, `goal`, `touches[]` |
+| `ws new`, `ws list`, `ws open`, `ws status` | `workspace`, `base`, `materialized`, `tree_dir`, `clean`, `changed[]`, `deleted[]` |
+| `propose`, `prop list`, `prop land` | `proposal_id`, `status`, `landed_as`, `outcome`, `reasons[]`, `red_verifiers[]` |
+| `div list`, `div show`, `resolve` | `divergence_id`, `status`, `conflicts[]`, `hidden[]`, `resolution_dir` |
+
+`outcome` is one of `landed`, `diverged`, `gate_failed`, `needs_review`,
+`no_changes`. `gate[]` entries are `{"name": …, "status": "green"|"red",
+"advisory": bool}`. On an operational error the object is
+`{"schema": 1, "command": …, "ok": false, "error": "<message>"}` and the exit
+code is `1`.
+
+### Exit codes
+
+| Exit code | `outcome` | Meaning | Next step |
+|---|---|---|---|
+| `0` | `landed` | merged + gate green. Mirror auto-exported. **Primary working dir auto-syncs** to the new HEAD (locally-edited files are listed in `workdir_skipped` and persisted — `lat status` keeps showing them in `workdir_drift` until reconciled). | nothing |
+| `2` | `diverged` | true conflict, stored first-class as `divergence_id` | run the resolve flow (§5) |
+| `3` | `gate_failed` | a verifier failed on the post-merge state (see `gate[]`) | fix, land again |
+| `4` | `needs_review` | policy holds the proposal for review (see `reasons[]`) | review, then `lat prop land` |
+| `1` | — (`ok: false`) | operational error (nothing to land, bad args, corrupt state) | fix the invocation |
+
+The same codes apply to `lat land`, `lat prop land`, `lat resolve --done`,
+`lat run` and `lat tx commit`.
+
+Concurrency is safe by construction: every mutating command takes an exclusive
+advisory lock on `.lat/lock` for the whole transaction (merge, gate, HEAD write,
+log append, mirror export), so N agents landing at once serialize instead of
+interleaving.
 
 Run any number of agents concurrently — each in its own workspace. Lands are
 serialized by the store; concurrent edits compose semantically wherever the
@@ -230,12 +328,14 @@ auto-land (`lat proposal` subcommands, or the HTTP API above).
 - Capability tokens are not cryptographically signed yet — single-user/trusted-machine assumption.
 - Verifiers run un-sandboxed (trusted-repo assumption).
 - File-rename vs. content-edit diverges conservatively (safe, but manual) — git's rename detection is better at this one case.
-- Not yet published to crates.io; consume via git dependency or the built binary.
+- Paths are stored **case-sensitively** (`Foo.rs` and `foo.rs` are two entries). On a case-folding filesystem (NTFS, default APFS/HFS+) they cannot both exist on disk, so materialization *refuses* rather than silently collapsing them — the canonical form stays as-authored, the guard is at the write boundary.
+- A clean structural merge is not a correctness proof — see §2. Run a gate.
+- Not on crates.io yet; consume via git dependency or the built binary. `lattice-merge` is publish-ready (`cargo publish --dry-run -p lattice-merge` packages, verifies and compiles standalone); the actual upload needs a crates.io account and a public repository URL for the manifest.
 
 ## 10. Verifying your integration
 
 ```powershell
-cargo test --workspace                                             # full suite (94 tests)
+cargo test --workspace                                             # full suite (112 tests, all green)
 cargo run -p agent-bench --bin lat-bench -- run crates/agent-bench/scenarios
 ```
 The benchmark replays scripted multi-agent scenarios through both Lattice and

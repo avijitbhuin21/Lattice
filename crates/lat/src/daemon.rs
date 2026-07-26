@@ -4,7 +4,7 @@
 use anyhow::{bail, Context, Result};
 use lattice_core::repo::{describe_op, Repo};
 use serde_json::{json, Value};
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
 
@@ -15,11 +15,88 @@ fn state_path(root: &Path) -> std::path::PathBuf {
 /// Shared presence table: agent -> (action, paths, expires_unix).
 type Presence = std::sync::Arc<std::sync::Mutex<std::collections::BTreeMap<String, (String, Vec<String>, u64)>>>;
 
+/// Wakeup shared by the event-log watcher and every subscriber thread: the
+/// daemon sleeps until the log actually changes instead of re-reading it on a
+/// timer. Events are appended by other processes, so the trigger has to come
+/// from the filesystem rather than from an in-process channel.
+#[derive(Default)]
+struct EventSignal {
+    generation: std::sync::Mutex<u64>,
+    changed: std::sync::Condvar,
+}
+
+impl EventSignal {
+    fn bump(&self) {
+        *self.generation.lock().unwrap() += 1;
+        self.changed.notify_all();
+    }
+
+    fn now(&self) -> u64 {
+        *self.generation.lock().unwrap()
+    }
+
+    /// Block until the log changes or `timeout` elapses. The timeout is a
+    /// liveness backstop (missed watcher event, shutdown), not a poll.
+    fn wait(&self, seen: u64, timeout: std::time::Duration) -> u64 {
+        let guard = self.generation.lock().unwrap();
+        if *guard != seen {
+            return *guard;
+        }
+        let (guard, _) = self.changed.wait_timeout(guard, timeout).unwrap();
+        *guard
+    }
+}
+
+/// Watch `.lat` for event-log appends; the returned watcher must stay alive.
+fn watch_events(
+    lat_dir: &Path,
+    signal: std::sync::Arc<EventSignal>,
+) -> Result<notify::RecommendedWatcher> {
+    use notify::Watcher;
+    let mut watcher = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
+        if let Ok(event) = res {
+            if event
+                .paths
+                .iter()
+                .any(|p| p.file_name().is_some_and(|n| n == "events.jsonl"))
+            {
+                signal.bump();
+            }
+        }
+    })?;
+    watcher.watch(lat_dir, notify::RecursiveMode::NonRecursive)?;
+    Ok(watcher)
+}
+
 fn now_unix() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs()
+}
+
+/// Largest request line accepted before authentication. The pre-auth read
+/// happens before any token check, so without a cap a local process can stream
+/// bytes with no newline until the daemon exhausts memory (SEC-4).
+const MAX_REQUEST_BYTES: u64 = 64 * 1024;
+
+/// How long an unauthenticated peer may hold a connection without completing
+/// a request. Without this a connection that opens and sends nothing pins a
+/// worker thread forever (SEC-5).
+const PRE_AUTH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+
+/// Concurrent connection ceiling. One OS thread per connection with no bound
+/// is a pre-auth thread-exhaustion sink (SEC-5).
+const MAX_CONNECTIONS: usize = 128;
+
+/// Decrements the live-connection count when a handler thread ends, however
+/// it ends.
+struct ConnectionSlot(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+
+impl Drop for ConnectionSlot {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+    }
 }
 
 /// Run the daemon in the foreground until a shutdown request arrives.
@@ -28,6 +105,7 @@ fn now_unix() -> u64 {
 pub fn run(cwd: &Path) -> Result<()> {
     let repo = Repo::open(cwd)?;
     let root = repo.root.clone();
+    let token = lattice_core::authtoken::load_or_create(&repo.lat_dir())?;
     let listener = TcpListener::bind("127.0.0.1:0")?;
     let port = listener.local_addr()?.port();
     std::fs::write(
@@ -37,17 +115,37 @@ pub fn run(cwd: &Path) -> Result<()> {
     println!("lat daemon listening on 127.0.0.1:{port}");
     let presence: Presence = Default::default();
     let shutdown = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let signal: std::sync::Arc<EventSignal> = Default::default();
+    let live = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let _watcher = watch_events(&repo.lat_dir(), signal.clone())?;
     for stream in listener.incoming() {
         if shutdown.load(std::sync::atomic::Ordering::SeqCst) {
             break;
         }
         let Ok(stream) = stream else { continue };
+        // Timeouts are armed before the peer can say anything, so an idle or
+        // slow pre-auth client cannot hold the slot indefinitely.
+        stream.set_read_timeout(Some(PRE_AUTH_TIMEOUT)).ok();
+        stream.set_write_timeout(Some(PRE_AUTH_TIMEOUT)).ok();
+
+        let taken = live.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        let slot = ConnectionSlot(live.clone());
+        if taken >= MAX_CONNECTIONS {
+            let mut stream = stream;
+            stream.write_all(b"{\"ok\": false, \"error\": \"server busy\"}\n").ok();
+            drop(slot);
+            continue;
+        }
+
         let root = root.clone();
         let presence = presence.clone();
         let shutdown_t = shutdown.clone();
+        let token = token.clone();
+        let signal = signal.clone();
         std::thread::spawn(move || {
+            let _slot = slot;
             let Ok(repo) = Repo::open(&root) else { return };
-            match handle(&repo, stream, &presence, &shutdown_t) {
+            match handle(&repo, stream, &presence, &shutdown_t, &token, &signal) {
                 Ok(_) => {}
                 Err(e) => eprintln!("daemon: request failed: {e}"),
             }
@@ -66,14 +164,31 @@ fn handle(
     stream: TcpStream,
     presence: &Presence,
     shutdown: &std::sync::Arc<std::sync::atomic::AtomicBool>,
+    token: &str,
+    signal: &std::sync::Arc<EventSignal>,
 ) -> Result<bool> {
-    let mut reader = BufReader::new(stream.try_clone()?);
+    let mut reader = BufReader::new(stream.try_clone()?).take(MAX_REQUEST_BYTES);
     let mut line = String::new();
     reader.read_line(&mut line)?;
+    if reader.limit() == 0 && !line.ends_with('\n') {
+        let mut stream = stream;
+        stream.write_all(b"{\"ok\": false, \"error\": \"request too large\"}\n")?;
+        return Ok(false);
+    }
     let request: Value = serde_json::from_str(line.trim()).unwrap_or(json!({}));
+    if !lattice_core::authtoken::matches(token, request["token"].as_str().unwrap_or("")) {
+        let mut stream = stream;
+        stream.write_all(b"{\"ok\": false, \"error\": \"unauthorized\"}\n")?;
+        return Ok(false);
+    }
+    // Authenticated: subscribers legitimately hold the connection open for a
+    // long time, so the pre-auth read deadline is lifted now that we know who
+    // this is.
+    stream.set_read_timeout(None).ok();
+    stream.set_write_timeout(None).ok();
     let cmd = request["cmd"].as_str().unwrap_or("");
     if cmd == "subscribe" {
-        handle_subscribe(repo, stream, &request, shutdown)?;
+        handle_subscribe(repo, stream, &request, shutdown, signal)?;
         return Ok(false);
     }
     let (response, is_shutdown) = match cmd {
@@ -90,7 +205,7 @@ fn handle(
             let agent = request["agent"]
                 .as_str()
                 .map(str::to_string)
-                .unwrap_or_else(|| std::env::var("LAT_SESSION").unwrap_or_else(|_| "-".into()));
+                .unwrap_or_else(|| lattice_core::identity::current().session_label());
             let action = request["action"].as_str().unwrap_or("working").to_string();
             let paths: Vec<String> = request["paths"]
                 .as_array()
@@ -124,6 +239,7 @@ fn handle(
                     "modified": report.modified,
                     "deleted": report.deleted,
                     "ops": report.inferred_ops.iter().map(describe_op).collect::<Vec<_>>(),
+                    "workdir_drift": report.workdir_drift,
                 }),
                 false,
             )
@@ -166,6 +282,7 @@ fn handle(
     stream.write_all(b"\n")?;
     if is_shutdown {
         shutdown.store(true, std::sync::atomic::Ordering::SeqCst);
+        signal.bump();
         // Unblock the accept loop with a dummy connection.
         if let Ok((port, _)) = read_state(&repo.root) {
             TcpStream::connect(("127.0.0.1", port)).ok();
@@ -179,12 +296,14 @@ fn handle_subscribe(
     mut stream: TcpStream,
     request: &Value,
     shutdown: &std::sync::Arc<std::sync::atomic::AtomicBool>,
+    signal: &std::sync::Arc<EventSignal>,
 ) -> Result<()> {
     let filter: lattice_core::events::EventFilter =
         serde_json::from_value(request["filter"].clone()).unwrap_or_default();
     let mut last_seq = request["filter"]["since_seq"].as_u64().unwrap_or(0);
-    // Push the matching backlog first, then stream new events as they land.
+    // Push the matching backlog first, then sleep until the log changes.
     stream.write_all(b"{\"ok\": true, \"streaming\": true}\n")?;
+    let mut seen = signal.now();
     loop {
         if shutdown.load(std::sync::atomic::Ordering::SeqCst) {
             return Ok(());
@@ -202,7 +321,7 @@ fn handle_subscribe(
                 return Ok(()); // client went away
             }
         }
-        std::thread::sleep(std::time::Duration::from_millis(200));
+        seen = signal.wait(seen, std::time::Duration::from_secs(30));
     }
 }
 
@@ -215,9 +334,15 @@ fn read_state(root: &Path) -> Result<(u16, u32)> {
     ))
 }
 
-/// Send one JSON request to the running daemon and return its reply.
+/// Send one JSON request to the running daemon and return its reply. The
+/// repository token is attached here, so callers never handle it.
 pub fn request(root: &Path, payload: Value) -> Result<Value> {
     let (port, _) = read_state(root)?;
+    let token = lattice_core::authtoken::load(&root.join(".lat"))?;
+    let mut payload = payload;
+    if let Some(map) = payload.as_object_mut() {
+        map.insert("token".into(), Value::String(token));
+    }
     let mut stream = TcpStream::connect(("127.0.0.1", port)).context("daemon not reachable")?;
     stream.write_all(serde_json::to_string(&payload)?.as_bytes())?;
     stream.write_all(b"\n")?;

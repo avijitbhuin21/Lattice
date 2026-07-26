@@ -6,7 +6,7 @@
 
 use anyhow::Result;
 use axum::extract::{Path as AxPath, Query, State};
-use axum::http::{header, StatusCode};
+use axum::http::{header, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -22,6 +22,138 @@ use std::sync::Mutex;
 struct ServeState {
     root: PathBuf,
     embedder: Mutex<Option<lattice_core::search::FastEmbedder>>,
+    token: String,
+}
+
+/// True when `Host` names this machine: a browser page on another origin can
+/// reach a loopback port, but not while claiming a loopback host, so this
+/// closes the DNS-rebinding path into the human view. `0.0.0.0` is excluded:
+/// it is not a name any legitimate loopback client sends, but it is reachable
+/// as a rebinding target on some stacks.
+fn host_is_local(host: &str) -> bool {
+    let host = host.rsplit_once(':').map(|(h, _)| h).unwrap_or(host);
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    matches!(host, "localhost" | "127.0.0.1" | "::1")
+}
+
+/// Name of the session cookie the launch token is exchanged for (SEC-7).
+const SESSION_COOKIE: &str = "lat_token";
+
+/// The `token=` value in the query string, if present.
+fn query_token(request: &axum::http::Request<axum::body::Body>) -> Option<String> {
+    request
+        .uri()
+        .query()
+        .unwrap_or_default()
+        .split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .find(|(key, _)| *key == "token")
+        .map(|(_, value)| value.to_string())
+}
+
+/// The `lat_token` value in the `Cookie` header, if present.
+fn cookie_token(request: &axum::http::Request<axum::body::Body>) -> Option<String> {
+    request
+        .headers()
+        .get(header::COOKIE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .split(';')
+        .filter_map(|pair| pair.trim().split_once('='))
+        .find(|(key, _)| *key == SESSION_COOKIE)
+        .map(|(_, value)| value.to_string())
+}
+
+/// Extract the presented token from `Authorization: Bearer`, the session
+/// cookie, or `?token=` — in that order.
+fn presented_token(request: &axum::http::Request<axum::body::Body>) -> String {
+    if let Some(value) = request
+        .headers()
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+    {
+        return value.trim().to_string();
+    }
+    cookie_token(request)
+        .or_else(|| query_token(request))
+        .unwrap_or_default()
+}
+
+/// The request path with the `token=` pair dropped from the query.
+fn path_without_token(request: &axum::http::Request<axum::body::Body>) -> String {
+    let kept: Vec<&str> = request
+        .uri()
+        .query()
+        .unwrap_or_default()
+        .split('&')
+        .filter(|pair| !pair.is_empty() && !pair.starts_with("token="))
+        .collect();
+    if kept.is_empty() {
+        request.uri().path().to_string()
+    } else {
+        format!("{}?{}", request.uri().path(), kept.join("&"))
+    }
+}
+
+
+/// Reject cross-origin hosts everywhere, and untokened callers on `/api`.
+async fn guard(
+    State(state): State<AppState>,
+    request: axum::http::Request<axum::body::Body>,
+    next: axum::middleware::Next,
+) -> Response {
+    let host = request
+        .headers()
+        .get(header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .to_string();
+    if !host_is_local(&host) {
+        return (StatusCode::FORBIDDEN, "host not allowed\n").into_response();
+    }
+    // Exchange a valid launch token for an HttpOnly cookie and redirect to the
+    // clean URL (SEC-7). After this one hop the token is no longer in the
+    // address bar, so it cannot reach browser history, and `HttpOnly` keeps it
+    // out of reach of any script on the page. `/api` still accepts `?token=`
+    // so shell clients keep working; only the human view is redirected.
+    let is_page = !request.uri().path().starts_with("/api") && request.method() == Method::GET;
+    if is_page {
+        if let Some(presented) = query_token(&request) {
+            if lattice_core::authtoken::matches(&state.token, &presented) {
+                return (
+                    StatusCode::SEE_OTHER,
+                    [
+                        (header::LOCATION, path_without_token(&request)),
+                        (
+                            header::SET_COOKIE,
+                            format!(
+                                "{SESSION_COOKIE}={presented}; Path=/; HttpOnly; SameSite=Strict"
+                            ),
+                        ),
+                    ],
+                )
+                    .into_response();
+            }
+        }
+    }
+    if request.uri().path().starts_with("/api")
+        && !lattice_core::authtoken::matches(&state.token, &presented_token(&request))
+    {
+        return (
+            StatusCode::UNAUTHORIZED,
+            "unauthorized: pass the token from .lat/token as ?token= or a bearer header\n",
+        )
+            .into_response();
+    }
+    // The token may arrive as `?token=`, so any outbound link on the page
+    // would otherwise leak it through the Referer header (SEC-7).
+    let mut response = next.run(request).await;
+    response.headers_mut().insert(
+        header::REFERRER_POLICY,
+        header::HeaderValue::from_static("no-referrer"),
+    );
+    response
 }
 
 type AppState = std::sync::Arc<ServeState>;
@@ -30,7 +162,11 @@ struct AppError(anyhow::Error);
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
-        (StatusCode::INTERNAL_SERVER_ERROR, format!("{:#}", self.0)).into_response()
+        // The chain names repository paths and internal state; it belongs in
+        // the operator's log, not in a response any page on this machine can
+        // read back (SEC-11).
+        eprintln!("lat serve: request failed: {:#}", self.0);
+        (StatusCode::INTERNAL_SERVER_ERROR, "internal error\n").into_response()
     }
 }
 
@@ -51,7 +187,7 @@ fn full_id(repo: &Repo, prefix: &str) -> Result<Hash> {
         repo.log_ids()?.into_iter().filter(|h| h.0.starts_with(prefix)).collect();
     match matches.len() {
         1 => Ok(matches.into_iter().next().unwrap()),
-        _ => Ok(Hash(prefix.to_string())),
+        _ => Hash::parse(prefix),
     }
 }
 
@@ -233,6 +369,7 @@ async fn divergences(State(state): State<AppState>) -> ApiResult {
             "theirs_goal": div.theirs_goal,
             "conflicts": div.conflicts.len(),
             "hidden": div.hidden,
+            "checks": div.checks,
             "created_unix": div.created_unix,
         }));
     }
@@ -391,8 +528,12 @@ fn serve_asset(name: &str) -> Response {
 
 /// Run the human-view server on localhost.
 pub fn run(root: PathBuf, port: u16) -> Result<()> {
-    let state: AppState =
-        std::sync::Arc::new(ServeState { root, embedder: Mutex::new(None) });
+    let token = lattice_core::authtoken::load_or_create(&root.join(".lat"))?;
+    let state: AppState = std::sync::Arc::new(ServeState {
+        root,
+        embedder: Mutex::new(None),
+        token: token.clone(),
+    });
     let app = Router::new()
         .route("/", get(index))
         .route("/{name}", get(asset))
@@ -411,11 +552,12 @@ pub fn run(root: PathBuf, port: u16) -> Result<()> {
         .route("/api/trust", get(trust))
         .route("/api/policy", get(policy))
         .route("/api/cst", get(cst))
+        .layer(axum::middleware::from_fn_with_state(state.clone(), guard))
         .with_state(state);
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     runtime.block_on(async {
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
-        println!("lat serve: http://{}", listener.local_addr()?);
+        println!("lat serve: http://{}/?token={token}", listener.local_addr()?);
         axum::serve(listener, app).await?;
         Ok(())
     })

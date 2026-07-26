@@ -140,6 +140,7 @@ pub enum PrepareOutcome {
 /// Phase 1 of a two-phase land: verify the proposal end-to-end WITHOUT
 /// landing. Nothing is written to the land log.
 pub fn prepare_land(repo: &Repo, id: &Hash, override_review: bool) -> Result<PrepareOutcome> {
+    let _lock = repo.lock()?;
     let proposal = get(repo, id)?;
     let head = repo.head()?.context("no HEAD")?;
     let merged = match speculative_merge(repo, &proposal)? {
@@ -193,6 +194,7 @@ pub fn prepare_land(repo: &Repo, id: &Hash, override_review: bool) -> Result<Pre
 /// (the coordinator must re-prepare — the verification no longer describes
 /// the state it would land onto).
 pub fn commit_prepared(repo: &Repo, id: &Hash, prepared: PreparedLand) -> Result<Hash> {
+    let _lock = repo.lock()?;
     let head = repo.head()?.context("no HEAD")?;
     if head != prepared.head_at_prepare {
         bail!(
@@ -262,6 +264,7 @@ fn land_merged(
 /// Land one proposal through merge + gate + policy. `override_review` lands
 /// even when policy demands review (the human clicking approve).
 pub fn land_proposal(repo: &Repo, id: &Hash, override_review: bool) -> Result<ProposalOutcome> {
+    let _lock = repo.lock()?;
     let proposal = get(repo, id)?;
     let merged = match speculative_merge(repo, &proposal)? {
         MergeResult::Diverged(div) => {

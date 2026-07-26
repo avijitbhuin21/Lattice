@@ -4,7 +4,7 @@
 use crate::hash::Hash;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use uuid::Uuid;
 
 /// A declaration extracted from one file, before identity assignment.
@@ -46,6 +46,7 @@ impl SymbolTable {
     /// Load the table from a JSON file, or start empty.
     pub fn load(path: &std::path::Path) -> Result<Self> {
         if path.exists() {
+            crate::metrics::bump_symbol_table_load();
             Ok(serde_json::from_slice(&std::fs::read(path)?)?)
         } else {
             Ok(SymbolTable::default())
@@ -74,7 +75,7 @@ impl SymbolTable {
     pub fn reconcile(&mut self, extracted: &BTreeMap<String, Vec<RawDecl>>) -> Vec<SymbolEvent> {
         let mut events = Vec::new();
         let mut unmatched_new: Vec<(String, RawDecl)> = Vec::new();
-        let mut matched_ids: Vec<String> = Vec::new();
+        let mut matched_ids: HashSet<String> = HashSet::new();
 
         for (path, decls) in extracted {
             for decl in decls {
@@ -94,7 +95,7 @@ impl SymbolTable {
                         });
                         sym.body_hash = decl.body_hash.clone();
                     }
-                    matched_ids.push(sym.id.clone());
+                    matched_ids.insert(sym.id.clone());
                 } else {
                     unmatched_new.push((path.clone(), decl.clone()));
                 }
@@ -121,9 +122,12 @@ impl SymbolTable {
                     new_name: decl.name.clone(),
                 });
                 sym.name = decl.name.clone();
-                matched_ids.push(sym.id.clone());
+                matched_ids.insert(sym.id.clone());
                 continue;
             }
+            // `extracted` only covers the files this reconcile looked at, so a
+            // symbol whose file was never re-extracted is still where it was
+            // and must not be claimed as the origin of a move.
             let moved = self.symbols.iter_mut().find(|s| {
                 s.live
                     && s.path != path
@@ -131,6 +135,7 @@ impl SymbolTable {
                     && s.name == decl.name
                     && s.body_hash == decl.body_hash
                     && !matched_ids.contains(&s.id)
+                    && extracted.contains_key(&s.path)
                     && !extracted
                         .get(&s.path)
                         .is_some_and(|ds| ds.iter().any(|d| d.name == s.name && d.kind == s.kind))
@@ -143,7 +148,7 @@ impl SymbolTable {
                     new_path: path.clone(),
                 });
                 sym.path = path.clone();
-                matched_ids.push(sym.id.clone());
+                matched_ids.insert(sym.id.clone());
                 continue;
             }
             still_new.push((path, decl));
@@ -165,7 +170,7 @@ impl SymbolTable {
                 body_hash: decl.body_hash,
                 live: true,
             });
-            matched_ids.push(self.symbols.last().unwrap().id.clone());
+            matched_ids.insert(self.symbols.last().unwrap().id.clone());
         }
 
         for sym in &mut self.symbols {
@@ -182,23 +187,44 @@ impl SymbolTable {
     }
 }
 
+thread_local! {
+    /// Building a `Parser` and re-setting its language costs more than the
+    /// parse itself on small files, and `extract_decls` runs once per changed
+    /// file (PERF-3). One parser per language per thread is reused instead.
+    static PARSERS: std::cell::RefCell<BTreeMap<&'static str, tree_sitter::Parser>> =
+        const { std::cell::RefCell::new(BTreeMap::new()) };
+}
+
+/// Parse `text` with a reused parser for `grammar`, returning None when the
+/// grammar is unsupported or the parse fails.
+fn parse_with(grammar: &'static str, text: &str) -> Option<tree_sitter::Tree> {
+    PARSERS.with(|cell| {
+        let mut parsers = cell.borrow_mut();
+        if !parsers.contains_key(grammar) {
+            let language = match grammar {
+                "rust" => tree_sitter::Language::from(tree_sitter_rust::LANGUAGE),
+                "typescript" => {
+                    tree_sitter::Language::from(tree_sitter_typescript::LANGUAGE_TYPESCRIPT)
+                }
+                _ => return None,
+            };
+            let mut parser = tree_sitter::Parser::new();
+            parser.set_language(&language).ok()?;
+            parsers.insert(grammar, parser);
+        }
+        parsers.get_mut(grammar)?.parse(text, None)
+    })
+}
+
 /// Extract named top-level declarations from source text with tree-sitter.
 pub fn extract_decls(file_name: &str, text: &str) -> Vec<RawDecl> {
     let Some(grammar) = crate::cst::grammar_for(file_name) else {
         return Vec::new();
     };
-    let mut parser = tree_sitter::Parser::new();
-    let language = match grammar.name {
-        "rust" => tree_sitter::Language::from(tree_sitter_rust::LANGUAGE),
-        "typescript" => tree_sitter::Language::from(tree_sitter_typescript::LANGUAGE_TYPESCRIPT),
-        _ => return Vec::new(),
-    };
-    if parser.set_language(&language).is_err() {
-        return Vec::new();
-    }
-    let Some(tree) = parser.parse(text, None) else {
+    let Some(tree) = parse_with(grammar.name, text) else {
         return Vec::new();
     };
+    crate::metrics::bump_decl_parse();
     let src = text.as_bytes();
     let mut out = Vec::new();
     let mut cursor = tree.root_node().walk();

@@ -28,14 +28,20 @@ fn now_unix() -> u64 {
         .as_secs()
 }
 
+/// Read the capability-signing secret, minting one on first use.
+///
+/// The secret is owner-only and created with `create_new`: a bare `fs::write`
+/// left it world-readable (any local user could mint a `*`-scoped capability,
+/// bypassing the A4 escalation defense entirely), and the old
+/// `if !path.exists()` shape let two processes both mint, with the loser's
+/// write silently invalidating every capability the winner had issued (SEC-3).
 fn secret(repo: &Repo) -> Result<Vec<u8>> {
     let path = repo.lat_dir().join("cap_secret");
-    if path.exists() {
-        return Ok(fs::read(path)?);
-    }
     let fresh = uuid::Uuid::new_v4().to_string() + &uuid::Uuid::new_v4().to_string();
-    fs::write(&path, fresh.as_bytes())?;
-    Ok(fresh.into_bytes())
+    if crate::fsutil::create_secret_new(&path, fresh.as_bytes())? {
+        return Ok(fresh.into_bytes());
+    }
+    fs::read(&path).with_context(|| format!("reading {}", path.display()))
 }
 
 fn sign(repo: &Repo, cap: &Capability) -> Result<String> {
@@ -88,7 +94,7 @@ fn encode(cap: &Capability) -> String {
 pub fn verify(repo: &Repo, token: &str) -> Result<Capability> {
     let bytes = B64.decode(token.trim()).context("malformed token")?;
     let cap: Capability = serde_json::from_slice(&bytes).context("malformed token payload")?;
-    if sign(repo, &cap)? != cap.sig {
+    if !crate::authtoken::matches(&sign(repo, &cap)?, &cap.sig) {
         bail!("invalid capability signature");
     }
     if cap.expires_unix < now_unix() {
@@ -112,13 +118,34 @@ fn traces_dir(repo: &Repo) -> std::path::PathBuf {
     repo.lat_dir().join("traces")
 }
 
+/// Turn a session label into a filename that is safe on every platform.
+///
+/// The old `replace(['/', '\\', ':'], "_")` stopped traversal and ADS but left
+/// `CON`/`NUL`/`LPT1` intact, and Win32 resolves reserved names regardless of
+/// extension — so `CON.jsonl` opened a device instead of a file (SEC-12).
+/// `LAT_SESSION` is documented as locally spoofable, so this is reachable.
+fn trace_file_name(session: &str) -> String {
+    let mut safe: String = session
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-') { c } else { '_' })
+        .collect();
+    safe = safe.trim_end_matches(['.', ' ']).to_string();
+    if safe.is_empty() {
+        safe = "unnamed".to_string();
+    }
+    if crate::relpath::is_reserved_device_name(&safe) {
+        safe.insert_str(0, "session_");
+    }
+    format!("{safe}.jsonl")
+}
+
 /// Append a trace record for the current session. Traces live beside the
 /// change graph, not in it — the change carries only the session link.
 pub fn record_trace(repo: &Repo, entry: serde_json::Value) -> Result<()> {
-    let session = std::env::var("LAT_SESSION").unwrap_or_else(|_| "-".into());
+    let session = crate::identity::current().session_label();
     let dir = traces_dir(repo);
     fs::create_dir_all(&dir)?;
-    let path = dir.join(format!("{}.jsonl", session.replace(['/', '\\', ':'], "_")));
+    let path = dir.join(trace_file_name(&session));
     let mut line = serde_json::to_string(&serde_json::json!({
         "when_unix": now_unix(),
         "session": session,
@@ -138,7 +165,7 @@ use std::io::Write;
 /// Dereference a session trace — requires a `trace:read` capability.
 pub fn read_trace(repo: &Repo, session: &str, token: &str) -> Result<Vec<serde_json::Value>> {
     check(repo, token, "trace:read")?;
-    let path = traces_dir(repo).join(format!("{}.jsonl", session.replace(['/', '\\', ':'], "_")));
+    let path = traces_dir(repo).join(trace_file_name(session));
     if !path.exists() {
         bail!("no trace for session {session}");
     }

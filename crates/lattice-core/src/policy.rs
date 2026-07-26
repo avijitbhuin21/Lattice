@@ -44,6 +44,11 @@ pub struct Policy {
     /// "green" must mean something). Failed checkable claims block always.
     #[serde(default)]
     pub require_checkable_claims: bool,
+    /// Auto-land requires at least one green *blocking* verifier in evidence.
+    /// A clean structural merge is not a correctness proof, so a repo that
+    /// wants unattended agent lands should turn this on.
+    #[serde(default)]
+    pub require_verifier: bool,
     /// Session-trace retention in days (§3.3.3); 0 = keep forever.
     #[serde(default)]
     pub trace_retention_days: u64,
@@ -76,6 +81,7 @@ impl Default for Policy {
             path_rules: Vec::new(),
             reject_self_dealing: false,
             require_checkable_claims: false,
+            require_verifier: false,
             trace_retention_days: 0,
             knowledge: KnowledgeRules::default(),
         }
@@ -187,13 +193,23 @@ pub fn evaluate(
         }
     }
 
-    // Self-dealing (§3.8): all evidence provided by the change's author.
-    if policy.reject_self_dealing && !evidence.is_empty() {
-        let all_self = evidence.iter().all(|e| e.runner == author);
-        if all_self {
+    // Self-dealing (§3.8): all *blocking* evidence provided by the change's
+    // author. Advisory entries (incl. Lattice's own) are not the author's
+    // evidence and must not launder a self-dealt land.
+    if policy.reject_self_dealing {
+        let blocking: Vec<&VerificationResult> =
+            evidence.iter().filter(|e| !e.advisory).collect();
+        if !blocking.is_empty() && blocking.iter().all(|e| e.runner == author) {
             auto_land = false;
             reasons.push("author-provided-evidence-only (self-dealing flag)".into());
         }
+    }
+
+    // RESULTS #5: a clean merge is not a correctness proof — the gate is the
+    // only acceptance signal, so a repo may demand one be present.
+    if policy.require_verifier && !evidence.iter().any(|e| !e.advisory && e.passed) {
+        auto_land = false;
+        reasons.push("policy requires a green blocking verifier; none in evidence".into());
     }
 
     Ok(PolicyDecision { auto_land, require_review, reasons })

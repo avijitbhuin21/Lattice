@@ -93,12 +93,10 @@ fn files_at(repo: &Repo, change: Option<&Hash>) -> Result<FileMap> {
 /// Extract embeddable units for one file: per-symbol when it parses,
 /// whole-file otherwise. Returns (symbol, kind, line, text).
 fn extract_units(
-    repo: &Repo,
     path: &str,
     text: &str,
-    head: &Hash,
 ) -> Vec<(Option<String>, String, usize, String)> {
-    let outline = crate::query::outline(repo, path, Some(head)).unwrap_or_default();
+    let outline = crate::query::outline_from_text(path, text);
     if outline.is_empty() {
         let mut body: String = text.chars().take(MAX_UNIT_CHARS).collect();
         body.insert_str(0, &format!("{path}\n"));
@@ -141,7 +139,7 @@ pub fn update_index(repo: &Repo, embedder: &mut dyn Embedder) -> Result<UpdateSt
         }
     });
 
-    if let Some(head) = &head {
+    if head.is_some() {
         let touched: FileMap = new_files
             .iter()
             .filter(|(p, _)| changed.contains(*p))
@@ -151,7 +149,7 @@ pub fn update_index(repo: &Repo, embedder: &mut dyn Embedder) -> Result<UpdateSt
         let mut pending: Vec<IndexUnit> = Vec::new();
         let mut pending_texts: Vec<String> = Vec::new();
         for (path, text) in &texts {
-            for (symbol, kind, line, unit_text) in extract_units(repo, path, text, head) {
+            for (symbol, kind, line, unit_text) in extract_units(path, text) {
                 let content_hash = Hash::of_bytes(unit_text.as_bytes());
                 if let Some(vector) = reusable.get(&(path.clone(), content_hash.clone())) {
                     stats.reused += 1;

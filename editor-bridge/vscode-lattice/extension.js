@@ -4,6 +4,7 @@
 const vscode = require("vscode");
 const cp = require("child_process");
 const path = require("path");
+const fs = require("fs");
 
 function repoRoot(doc) {
   const folder = vscode.workspace.getWorkspaceFolder(doc.uri);
@@ -155,7 +156,26 @@ async function openHumanView() {
     serveTerminal = vscode.window.createTerminal({ name: "lat serve", cwd: root });
     serveTerminal.sendText("lat serve");
   }
-  await vscode.env.openExternal(vscode.Uri.parse("http://127.0.0.1:7420"));
+  const token = await waitForToken(root);
+  const url = token
+    ? `http://127.0.0.1:7420/?token=${encodeURIComponent(token)}`
+    : "http://127.0.0.1:7420";
+  await vscode.env.openExternal(vscode.Uri.parse(url));
+}
+
+/// Poll `.lat/token` briefly: `lat serve` mints it as it starts up.
+async function waitForToken(root) {
+  const tokenPath = path.join(root, ".lat", "token");
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const text = fs.readFileSync(tokenPath, "utf8").trim();
+      if (text) return text;
+    } catch (e) {
+      /* not minted yet */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  return null;
 }
 
 function activate(context) {

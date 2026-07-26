@@ -1,0 +1,24 @@
+[package]
+name = "lattice-merge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure three-way structural merge and hidden-conflict detection over source text, with no repository or on-disk format dependency"
+readme = "README.md"
+keywords = ["merge", "three-way", "tree-sitter", "conflict", "vcs"]
+categories = ["development-tools", "parser-implementations"]
+
+[dependencies]
+anyhow.workspace = true
+tree-sitter.workspace = true
+tree-sitter-javascript.workspace = true
+tree-sitter-python.workspace = true
+tree-sitter-rust.workspace = true
+tree-sitter-typescript.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
