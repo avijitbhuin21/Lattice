@@ -16,6 +16,10 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+# Phase 0 benchmark artifacts (regenerable; manifest is committed, corpus is not)
+/phase0/corpus/
+/phase0/.clonecache/
+
 # Editors / IDEs
 .vscode/
 .idea/

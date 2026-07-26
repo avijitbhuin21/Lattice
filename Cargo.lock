@@ -14,6 +14,7 @@ version = "0.2.0"
 dependencies = [
  "anyhow",
  "lattice-core",
+ "lattice-merge",
  "serde",
  "serde_json",
  "tempfile",

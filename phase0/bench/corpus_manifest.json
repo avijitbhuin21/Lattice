@@ -1,0 +1,2497 @@
+{
+ "schema": 1,
+ "generated_from": "phase0/bench_results.json",
+ "note": "Cases are addressed by merge commit SHA prefix, not by rev-list HEAD, so this manifest is stable as upstream history advances. 'key' is the first 8 hex of sha1(NUL.join((path, base, left, right))) and is the integrity check that a restored case is byte-identical to the one originally measured. 'recorded' holds the original per-case verdicts so a restore can assert baseline_drift=0.",
+ "repos": {
+  "cargo": {
+   "url": "https://github.com/rust-lang/cargo",
+   "cases": 25
+  },
+  "helix": {
+   "url": "https://github.com/helix-editor/helix",
+   "cases": 35
+  },
+  "nest": {
+   "url": "https://github.com/nestjs/nest",
+   "cases": 55
+  },
+  "svelte": {
+   "url": "https://github.com/sveltejs/svelte",
+   "cases": 35
+  },
+  "tokio": {
+   "url": "https://github.com/tokio-rs/tokio",
+   "cases": 25
+  },
+  "vue-core": {
+   "url": "https://github.com/vuejs/core",
+   "cases": 49
+  }
+ },
+ "cases": [
+  {
+   "repo": "cargo",
+   "merge": "1e800abcab",
+   "key": "6d3790cf",
+   "path": "tests/testsuite/build.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "31ef7affcb",
+   "key": "21ae32d6",
+   "path": "tests/testsuite/doc.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "31ef7affcb",
+   "key": "9bf0f17b",
+   "path": "src/cargo/core/compiler/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "3c93f6c7ea",
+   "key": "f7059e4c",
+   "path": "src/cargo/core/compiler/context/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "3cecc8e4a3",
+   "key": "4339f813",
+   "path": "src/cargo/sources/git/known_hosts.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "47e19f057e",
+   "key": "332e3d91",
+   "path": "tests/testsuite/doc.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "6bc97fc223",
+   "key": "ed3b559a",
+   "path": "src/cargo/core/features.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "a740608352",
+   "key": "d92924ab",
+   "path": "src/cargo/ops/cargo_compile.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "a8fffa827b",
+   "key": "8082d88a",
+   "path": "src/cargo/ops/cargo_compile.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "ba584a95ae",
+   "key": "0507f191",
+   "path": "src/cargo/util/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "ba584a95ae",
+   "key": "f4c723b4",
+   "path": "src/cargo/core/features.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "ce0b8e8574",
+   "key": "39454806",
+   "path": "src/cargo/util/config/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "da2327f129",
+   "key": "29d1abcd",
+   "path": "src/cargo/ops/tree/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "da2327f129",
+   "key": "58672ea5",
+   "path": "tests/testsuite/tree.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "da2327f129",
+   "key": "b6e6178c",
+   "path": "src/bin/cargo/commands/tree.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "dc23d97d5b",
+   "key": "30255299",
+   "path": "src/cargo/core/compiler/build_config.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "dc23d97d5b",
+   "key": "35d1bda8",
+   "path": "src/cargo/util/config/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "dc23d97d5b",
+   "key": "67b7b79d",
+   "path": "src/cargo/util/command_prelude.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "dc23d97d5b",
+   "key": "945c2c0e",
+   "path": "src/cargo/core/compiler/context/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "dc23d97d5b",
+   "key": "cedb4c4d",
+   "path": "src/cargo/ops/registry.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "dc23d97d5b",
+   "key": "d1525120",
+   "path": "tests/testsuite/build.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "dc23d97d5b",
+   "key": "d57b0894",
+   "path": "src/cargo/ops/cargo_package.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "eca63cfd4e",
+   "key": "b476fae1",
+   "path": "src/cargo/ops/cargo_test.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "f962ec1f44",
+   "key": "16f26c2e",
+   "path": "tests/testsuite/config_include.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "cargo",
+   "merge": "f962ec1f44",
+   "key": "9373ec61",
+   "path": "tests/testsuite/config_cli.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "2224a1527e",
+   "key": "5629cd4b",
+   "path": "helix-term/src/ui/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "2224a1527e",
+   "key": "85a45ee2",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "2224a1527e",
+   "key": "8cfbf098",
+   "path": "helix-core/src/selection.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "449624965b",
+   "key": "716c177f",
+   "path": "helix-view/src/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "5b20f6020a",
+   "key": "1c695afe",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "7233ab2deb",
+   "key": "471edb4d",
+   "path": "helix-term/src/application.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "85d5b399de",
+   "key": "5363c6cb",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "85d5b399de",
+   "key": "a1bb269a",
+   "path": "helix-view/src/document.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "85d5b399de",
+   "key": "d6dd5d90",
+   "path": "helix-term/src/ui/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "9ed930b233",
+   "key": "637a8b46",
+   "path": "helix-view/src/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "9ed930b233",
+   "key": "dd50ddf8",
+   "path": "helix-term/src/ui/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "bd549d8a20",
+   "key": "5fcc0ab0",
+   "path": "helix-term/src/ui/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "bd549d8a20",
+   "key": "77bdaf31",
+   "path": "helix-term/src/application.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "bd549d8a20",
+   "key": "acdc6bdc",
+   "path": "helix-view/src/gutter.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "bd549d8a20",
+   "key": "c2b5b05a",
+   "path": "helix-term/src/ui/picker.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "bd549d8a20",
+   "key": "e06b49b1",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "bf53aff27d",
+   "key": "79cf0ad9",
+   "path": "helix-term/src/ui/picker.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "bf53aff27d",
+   "key": "9221689a",
+   "path": "helix-term/src/ui/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "bf53aff27d",
+   "key": "ed8fd76f",
+   "path": "helix-term/src/application.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "c7759a5aa0",
+   "key": "bc89e27c",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "cdd9347457",
+   "key": "e93577f2",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "d1854d8e6a",
+   "key": "16ac297d",
+   "path": "helix-term/src/ui/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "d1854d8e6a",
+   "key": "5913c1be",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "d1854d8e6a",
+   "key": "88c711e9",
+   "path": "helix-view/src/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "d4fb1d0633",
+   "key": "f5c97272",
+   "path": "helix-view/src/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "e315394631",
+   "key": "f052a877",
+   "path": "helix-term/src/application.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "e686c3e462",
+   "key": "1cf48612",
+   "path": "helix-view/src/document.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "e686c3e462",
+   "key": "7de967f1",
+   "path": "helix-view/src/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "f2b709a3c3",
+   "key": "805910ca",
+   "path": "helix-term/src/ui/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "f2b709a3c3",
+   "key": "d8319f13",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "f2b709a3c3",
+   "key": "e05077e6",
+   "path": "helix-core/src/syntax.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "f2b709a3c3",
+   "key": "e61c0081",
+   "path": "helix-view/src/editor.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "f2b709a3c3",
+   "key": "fd871b76",
+   "path": "helix-core/src/indent.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "f62ec6e51e",
+   "key": "0ca25173",
+   "path": "helix-term/src/commands.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "helix",
+   "merge": "f62ec6e51e",
+   "key": "1795a59d",
+   "path": "helix-core/src/comment.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "2545a4ca3c",
+   "key": "6c8fff74",
+   "path": "packages/core/scanner.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "25dd621132",
+   "key": "548e6b58",
+   "path": "packages/core/nest-application.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "25dd621132",
+   "key": "57f8a940",
+   "path": "packages/core/test/middleware/middleware-module.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "25dd621132",
+   "key": "5bcd533c",
+   "path": "packages/core/middleware/utils.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "25dd621132",
+   "key": "7013a2c4",
+   "path": "packages/core/test/application-config.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "25dd621132",
+   "key": "9416cda9",
+   "path": "packages/core/middleware/middleware-module.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "42d5157f",
+   "path": "packages/microservices/test/server/server-kafka.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "598da73a",
+   "path": "packages/microservices/test/client/client-redis.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "649da33f",
+   "path": "packages/microservices/interfaces/microservice-configuration.interface.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "6a087519",
+   "path": "packages/microservices/server/server-rmq.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "79435762",
+   "path": "packages/microservices/test/client/client-kafka.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "8ed40062",
+   "path": "packages/microservices/server/server-nats.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "a27405ec",
+   "path": "packages/microservices/nest-microservice.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "a88d3dbd",
+   "path": "packages/microservices/constants.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "ca4df780",
+   "path": "packages/microservices/test/server/server-redis.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "ddebfa6e",
+   "path": "packages/microservices/test/server/server-rmq.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "3267135f2d",
+   "key": "fe5224de",
+   "path": "packages/microservices/test/client/client-tcp.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "339be465fe",
+   "key": "18930af2",
+   "path": "packages/microservices/client/client-kafka.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "339be465fe",
+   "key": "2aec8f48",
+   "path": "packages/microservices/client/client-rmq.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "339be465fe",
+   "key": "80826b71",
+   "path": "packages/common/pipes/validation.pipe.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "33ef121d6b",
+   "key": "3737fd34",
+   "path": "packages/core/test/services/reflector.service.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "33ef121d6b",
+   "key": "82869860",
+   "path": "packages/core/services/reflector.service.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "43804c7c40",
+   "key": "111e142d",
+   "path": "packages/microservices/server/server-mqtt.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "43804c7c40",
+   "key": "42dfbbf2",
+   "path": "packages/microservices/test/serializers/mqtt-record.serializer.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "43804c7c40",
+   "key": "8dce599f",
+   "path": "packages/microservices/client/client-mqtt.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "43804c7c40",
+   "key": "b024f76b",
+   "path": "packages/microservices/serializers/mqtt-record.serializer.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "5662fc1ac9",
+   "key": "8b38c503",
+   "path": "packages/microservices/exceptions/base-rpc-exception-filter.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "5662fc1ac9",
+   "key": "9702ac9a",
+   "path": "integration/websockets/e2e/error-gateway.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Format",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "5820bed145",
+   "key": "2fa41cda",
+   "path": "packages/common/exceptions/http.exception.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "661104d981",
+   "key": "9f8f3f42",
+   "path": "packages/platform-fastify/interfaces/nest-fastify-application.interface.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "6752144a86",
+   "key": "cf6d8b6c",
+   "path": "packages/core/middleware/builder.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "68723ce0c2",
+   "key": "9c0a8f0e",
+   "path": "packages/common/services/logger.service.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "702eebf9b5",
+   "key": "39ed840a",
+   "path": "packages/platform-express/interfaces/nest-express-application.interface.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "81597f7ed9",
+   "key": "02db41d0",
+   "path": "integration/scopes/e2e/durable-providers.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Format",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "81597f7ed9",
+   "key": "251f2920",
+   "path": "integration/scopes/src/durable/durable-context-id.strategy.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "81597f7ed9",
+   "key": "d86a724b",
+   "path": "integration/scopes/src/durable/durable.service.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "8769a9d6b9",
+   "key": "933879ed",
+   "path": "packages/core/middleware/route-info-path-extractor.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "9b690d95a2",
+   "key": "f81b55f1",
+   "path": "packages/common/serializer/class-serializer.interceptor.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "9e5f77c169",
+   "key": "39ebdb78",
+   "path": "packages/platform-fastify/adapters/fastify-adapter.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "a185e63281",
+   "key": "350c0c2c",
+   "path": "packages/core/scanner.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "a185e63281",
+   "key": "62202fee",
+   "path": "packages/testing/testing-module.builder.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "a185e63281",
+   "key": "c675f20d",
+   "path": "packages/core/router/router-explorer.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "ad97a73ab2",
+   "key": "8374f57e",
+   "path": "packages/microservices/test/server/server-nats.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "cb4b41fa61",
+   "key": "46da0437",
+   "path": "packages/core/scanner.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "d27628aafa",
+   "key": "a85b38a3",
+   "path": "packages/core/injector/injector.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "d27628aafa",
+   "key": "eb284605",
+   "path": "packages/common/pipes/validation.pipe.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "db2a9b5aa3",
+   "key": "1890b25c",
+   "path": "packages/platform-fastify/interfaces/nest-fastify-application.interface.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "db2a9b5aa3",
+   "key": "800b8d4a",
+   "path": "packages/core/nest-application.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "db2a9b5aa3",
+   "key": "a96553fe",
+   "path": "packages/platform-fastify/adapters/fastify-adapter.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "e46147ebcb",
+   "key": "e934ccee",
+   "path": "packages/platform-ws/adapters/ws-adapter.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "fd46a65dc8",
+   "key": "1a3d6699",
+   "path": "packages/common/pipes/file/file-type.validator.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Format",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "fdfabf978c",
+   "key": "7443445a",
+   "path": "packages/testing/testing-module.builder.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "fdfabf978c",
+   "key": "c0269a38",
+   "path": "packages/core/injector/container.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "fdfabf978c",
+   "key": "cdae391f",
+   "path": "packages/core/test/scanner.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "nest",
+   "merge": "fdfabf978c",
+   "key": "d11dc222",
+   "path": "packages/core/scanner.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "02ea3e7a44",
+   "key": "6666085d",
+   "path": "src/generators/dom/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "0c66e9e2f7",
+   "key": "73548198",
+   "path": "src/generators/nodes/IfBlock.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "1a798ec8ad",
+   "key": "8b5568d7",
+   "path": "src/generators/server-side-rendering/visitors/Text.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Format",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "263a34d35c",
+   "key": "b77be156",
+   "path": "src/generators/dom/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "304a0e8282",
+   "key": "59e26759",
+   "path": "src/validate/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "324be53a70",
+   "key": "d4948da6",
+   "path": "src/runtime/internal/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "3a384f004d",
+   "key": "7d5985d9",
+   "path": "src/runtime/internal/utils.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "3a384f004d",
+   "key": "8a2aa4e8",
+   "path": "src/runtime/internal/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "418f4c2381",
+   "key": "7b0cd701",
+   "path": "src/compiler/compile/Component.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "456f5372e6",
+   "key": "b6948abe",
+   "path": "src/compiler/compile/render_dom/wrappers/DebugTag.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "4e09479a9f",
+   "key": "54737c92",
+   "path": "src/compile/render-dom/wrappers/InlineComponent/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "52733f3040",
+   "key": "0188f95e",
+   "path": "src/interfaces.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "528527aaea",
+   "key": "9220611f",
+   "path": "src/compile/render-dom/wrappers/InlineComponent/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "5ca6893f58",
+   "key": "cbb62c79",
+   "path": "src/generators/dom/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "5d6333aa8f",
+   "key": "cfd55e5a",
+   "path": "src/compile/render-dom/wrappers/Slot.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "769e03296f",
+   "key": "90eeaab8",
+   "path": "src/compile/nodes/Element.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "7b282e58a0",
+   "key": "25c2930c",
+   "path": "src/generators/server-side-rendering/visitors/Text.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "86fd8f3e16",
+   "key": "a7d7984d",
+   "path": "src/compile/nodes/Window.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "9200613352",
+   "key": "d04d9d7c",
+   "path": "src/compiler/compile/render-dom/wrappers/EachBlock.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "9508b0d3dd",
+   "key": "e5ea10e8",
+   "path": "src/compile/Component.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "98bd5a1916",
+   "key": "eef78964",
+   "path": "src/compile/nodes/CatchBlock.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Format",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "9d94321333",
+   "key": "a204899e",
+   "path": "src/compiler/compile/render-ssr/handlers/Element.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "a2d3d05bfa",
+   "key": "a30a269f",
+   "path": "src/generators/server-side-rendering/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "a821aa7a15",
+   "key": "185b285b",
+   "path": "src/compiler/compile/render_dom/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "a821aa7a15",
+   "key": "81003d4c",
+   "path": "src/compiler/compile/Component.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "a821aa7a15",
+   "key": "af845af3",
+   "path": "src/compiler/compile/render_dom/wrappers/IfBlock.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "a821aa7a15",
+   "key": "e34551c2",
+   "path": "src/compiler/compile/render_dom/wrappers/Element/Attribute.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "b7d8c49dc8",
+   "key": "3f0caa48",
+   "path": "src/generators/Generator.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "b801c67403",
+   "key": "6e5a2cfe",
+   "path": "src/compiler/compile/render-ssr/handlers/Element.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "c1960f9ef8",
+   "key": "e746ab64",
+   "path": "src/compiler/compile/render-ssr/handlers/Element.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "cf56c0ba04",
+   "key": "db45f4dd",
+   "path": "src/generators/dom/preprocess.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "d08c04d313",
+   "key": "ce17d9fe",
+   "path": "src/generators/server-side-rendering/index.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "d0c696bb2b",
+   "key": "782837dc",
+   "path": "src/generators/nodes/Element.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "eaec840e77",
+   "key": "2d4ec40a",
+   "path": "src/runtime/internal/ssr.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "svelte",
+   "merge": "ede6ccce0a",
+   "key": "add391a0",
+   "path": "src/compiler/compile/render_dom/wrappers/EachBlock.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "085f819f28",
+   "key": "ecff877d",
+   "path": "tokio/src/lib.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "0d10b0e05a",
+   "key": "7dcded86",
+   "path": "src/io/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "0d8fe5fe75",
+   "key": "eaf61f69",
+   "path": "tokio/src/io/split.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "0de05422ce",
+   "key": "a55e233b",
+   "path": "tokio/src/task/local.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "22b3a65934",
+   "key": "94e96b5a",
+   "path": "tokio/src/runtime/io/registration.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "2348f678e6",
+   "key": "050b0631",
+   "path": "tokio/tests/sync_mpsc.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "2348f678e6",
+   "key": "0c36641f",
+   "path": "tokio/src/io/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "2348f678e6",
+   "key": "16dbf352",
+   "path": "tokio/src/io/util/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "2348f678e6",
+   "key": "6e50480e",
+   "path": "tokio/src/time/delay_queue.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "2348f678e6",
+   "key": "eaf7f7ce",
+   "path": "tokio/src/sync/rwlock.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "38092010c4",
+   "key": "9547578f",
+   "path": "tokio-timer/src/lib.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "38092010c4",
+   "key": "e7c9c80b",
+   "path": "tokio/src/lib.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "42d5a9fcd4",
+   "key": "29099f05",
+   "path": "tokio-util/src/sync/cancellation_token.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "5a1879c2d0",
+   "key": "59bdb3b3",
+   "path": "tokio/tests/sync_broadcast.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "8d0f102de8",
+   "key": "7d26e24d",
+   "path": "tokio-tcp/tests/tcp.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "8d0f102de8",
+   "key": "c8feb633",
+   "path": "tokio-sync/src/lib.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "8d0f102de8",
+   "key": "e113b347",
+   "path": "tokio/src/lib.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "9faea740df",
+   "key": "6dbf6195",
+   "path": "tokio/src/sync/broadcast.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "9faea740df",
+   "key": "947a86cf",
+   "path": "tokio/src/runtime/tests/queue.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "a8fe333cc4",
+   "key": "55090df2",
+   "path": "tokio/src/net/windows/named_pipe.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "cb08fbc6c3",
+   "key": "41555840",
+   "path": "tokio/src/runtime/tests/queue.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "ccb37c4f39",
+   "key": "5e4c2876",
+   "path": "tokio/src/util/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Differ",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "e3c3a56718",
+   "key": "eec99d34",
+   "path": "tokio/src/sync/broadcast.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "e56ff72fe7",
+   "key": "2c974098",
+   "path": "tokio/src/runtime/scheduler/multi_thread/queue.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "tokio",
+   "merge": "fd37fb0f17",
+   "key": "8e85c037",
+   "path": "src/reactor/mod.rs",
+   "lang": "rust",
+   "recorded": {
+    "lattice": "Parse",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "1d8727ec97",
+   "key": "0505cabf",
+   "path": "packages/reactivity/src/effect.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "1d8727ec97",
+   "key": "12f64c11",
+   "path": "packages/runtime-core/src/directives.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "1d8727ec97",
+   "key": "1a09b758",
+   "path": "packages/reactivity/__tests__/ref.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "1d8727ec97",
+   "key": "89f8cc1f",
+   "path": "packages/dts-test/defineComponent.test-d.tsx",
+   "lang": "tsx",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "1d8727ec97",
+   "key": "c2b97da2",
+   "path": "packages/runtime-dom/src/directives/vOn.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "1d8727ec97",
+   "key": "ff6c0e4a",
+   "path": "packages/runtime-core/__tests__/apiWatch.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "1ea775633d",
+   "key": "5f129797",
+   "path": "packages/runtime-core/__tests__/apiWatch.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "26356264d2",
+   "key": "1fb7fb12",
+   "path": "packages/runtime-core/src/directives.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "26356264d2",
+   "key": "38724210",
+   "path": "packages/runtime-core/src/scheduler.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "26356264d2",
+   "key": "4021f9bc",
+   "path": "packages/compiler-core/src/codegen.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "26356264d2",
+   "key": "69bf3fe4",
+   "path": "packages/runtime-core/src/hmr.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "26356264d2",
+   "key": "6b6c9f83",
+   "path": "packages/compiler-core/__tests__/scopeId.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "26356264d2",
+   "key": "9131deb8",
+   "path": "packages/runtime-core/src/apiCreateApp.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "26356264d2",
+   "key": "a6909162",
+   "path": "packages/runtime-core/src/renderer.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "26356264d2",
+   "key": "d56f6a63",
+   "path": "packages/reactivity/src/ref.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "468e0d95cf",
+   "key": "8734e117",
+   "path": "packages/runtime-core/src/component.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "524e660e35",
+   "key": "2352378d",
+   "path": "packages/reactivity/src/effect.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "524e660e35",
+   "key": "56dbeb59",
+   "path": "packages/reactivity/src/computed.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "524e660e35",
+   "key": "8e0a80ea",
+   "path": "packages/reactivity/__tests__/computed.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "58d827cb71",
+   "key": "82ab8449",
+   "path": "packages/reactivity/src/ref.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "58d827cb71",
+   "key": "93928996",
+   "path": "packages/reactivity/src/computed.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "5ae74144f2",
+   "key": "77df4012",
+   "path": "packages/runtime-core/src/apiWatch.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "5ae74144f2",
+   "key": "80d905ab",
+   "path": "packages/runtime-core/__tests__/apiTemplateRef.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "5ae74144f2",
+   "key": "f406889e",
+   "path": "packages/reactivity/src/ref.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "7d06ca3a83",
+   "key": "3a5438e3",
+   "path": "packages/reactivity/src/effect.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "7d06ca3a83",
+   "key": "42dd7cc2",
+   "path": "packages/reactivity/src/computed.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "7d06ca3a83",
+   "key": "982f7370",
+   "path": "packages/runtime-dom/__tests__/customElement.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "801b8dea3b",
+   "key": "868573bf",
+   "path": "packages/reactivity/src/effect.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "982a145d38",
+   "key": "59c4dd2c",
+   "path": "packages/compiler-sfc/src/compileScript.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "9f64d2b681",
+   "key": "d7ac8a34",
+   "path": "packages/runtime-core/src/hydration.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "bb5c31e614",
+   "key": "087d6d58",
+   "path": "packages/reactivity/src/baseHandlers.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "e12b10ac3e",
+   "key": "d3fab4ba",
+   "path": "packages/compiler-sfc/src/parse.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Parse",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "eaf5455d77",
+   "key": "097e18c3",
+   "path": "packages/runtime-dom/__tests__/customElement.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "eaf5455d77",
+   "key": "5730cdc4",
+   "path": "packages/dts-test/ref.test-d.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "087cf306",
+   "path": "packages/reactivity/__tests__/computed.spec.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "166b38ae",
+   "path": "packages/runtime-core/src/scheduler.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "332e21f6",
+   "path": "packages/compiler-core/src/codegen.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "5687d3de",
+   "path": "packages/compiler-core/src/ast.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "75ae03b5",
+   "path": "packages/shared/src/toDisplayString.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "864a4a2c",
+   "path": "packages/runtime-core/src/renderer.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "b3207017",
+   "path": "packages/runtime-core/src/componentEmits.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Exact",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "b5dce47c",
+   "path": "packages/reactivity/src/effect.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "cbc5b477",
+   "path": "packages/reactivity/src/constants.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "e02f2184",
+   "path": "packages/runtime-core/src/errorHandling.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Differ"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "f1c3c3a9",
+   "path": "packages/reactivity/src/collectionHandlers.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Format"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f15ba2c2e2",
+   "key": "f363c8e6",
+   "path": "packages/reactivity/src/computed.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f35080daf5",
+   "key": "6b4d05f0",
+   "path": "packages/runtime-core/src/components/Teleport.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f35080daf5",
+   "key": "d00b9edf",
+   "path": "packages/reactivity/src/collectionHandlers.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Exact"
+   }
+  },
+  {
+   "repo": "vue-core",
+   "merge": "f35080daf5",
+   "key": "d3f71da2",
+   "path": "packages/runtime-core/src/componentProps.ts",
+   "lang": "typescript",
+   "recorded": {
+    "lattice": "Conflict",
+    "mergiraf": "Conflict"
+   }
+  }
+ ]
+}

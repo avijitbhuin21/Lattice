@@ -12,8 +12,13 @@ path = "src/lib.rs"
 name = "lat-bench"
 path = "src/bin/lat-bench.rs"
 
+[[bin]]
+name = "corpus-merge"
+path = "src/bin/corpus-merge.rs"
+
 [dependencies]
 lattice-core = { path = "../lattice-core" }
+lattice-merge = { path = "../lattice-merge" }
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
