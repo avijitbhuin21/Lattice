@@ -220,10 +220,10 @@ foreach ($k in @("cargo","tokio","helix","vue-core","nest","svelte")) {
 .\venv\Scripts\python.exe phase0\bench\run_bench.py .rustic\tmp\corpus --json out.json
 ```
 
-The Tier R prototype and the bail-reason instrumentation lived in `.rustic/tmp/tiers.py`
-(scratch, deleted). It re-implemented the shipped pipeline, asserted `baseline_drift=0`
-against `phase0/bench_results.json`, then measured each tier as a diff against that baseline —
-the pattern to reuse for any future merge-quality claim.
+The Tier R prototype and the bail-reason instrumentation originally lived in `.rustic/tmp/tiers.py`
+(scratch, deleted). That pattern — re-implement the pipeline, assert `baseline_drift=0` against
+`phase0/bench_results.json`, then measure each change as a diff against that baseline — is now a
+committed tool: `phase0/bench/harness.py` (see §13).
 
 ---
 
@@ -342,7 +342,9 @@ Two honest consequences:
 1. **Change the scoreboard.** Track precision and silent-wrong rate alongside solve rate.
    Publish `all_ours` = 22.9% as the control on every future comparison — it is the number that
    shows what solve rate is worth. Without a control, 26.3% looks like competence.
-2. **Ship Tier R** (§4, §7.1) — +5 solved, 0 regressions. Still the best available change.
+2. ~~**Ship Tier R** (§4, §7.1) — +5 solved, 0 regressions. Still the best available change.~~
+   **WITHDRAWN — see §13.** Tier R is shipped, and on the full 224-case corpus it solves 0 and
+   produces 1 silently-wrong merge. The +5 does not reproduce.
 3. **Build the import/use union pass.** 18 hard-core cases are conflicts entirely inside
    import blocks, and only 4 are simple side-takes, so most need real set-union with dedup and
    ordered insertion. This is mechanically justifiable (no editorial guessing), was already on
@@ -359,7 +361,82 @@ Two honest consequences:
 
 ### Reproducing Part 2
 
-`.rustic/tmp/hardcore.py` (scratch, deleted) ran all three measurements in ~125s over the
-corpus from §7: per-case candidate enumeration with a token-count prefilter and early-bail
-comparison, `refcheck` over each tool's clean output, and the trivial-policy control. Baseline
-sanity per run: `lattice_solved=23`, `mergiraf_solved=59`, `hard_core=157`.
+All three measurements are now in the committed harness rather than a scratch file — see §13.
+The scratch original (`.rustic/tmp/hardcore.py`, deleted) ran them in ~125s with these baseline
+sanity values: `lattice_solved=23`, `mergiraf_solved=59`, `hard_core=157`. Two of the three
+reproduce exactly; `lattice_solved` is **24**, not 23, in both `phase0/bench_results.json` and
+`phase0/RESULTS.md` §3, so the scratch figure was the outlier and 22.9%/10.3% percentages
+derived from a 223-case denominator in §9–§10 should be read as 22.3%/10.7% over 224.
+
+## 13. Re-measurement on the restored corpus, and two corrections
+
+The corpus was never committed (multi-GB working trees). It is now reconstructible: a pinned
+224-case manifest plus a restore script that refetches each case from upstream by merge SHA and
+verifies content hashes. Restoring all six repos reports **224/224 verified, 0 mismatches**, and
+the harness then asserts **`baseline_drift = 0 of 224`** against the recorded per-case verdicts —
+so the numbers below sit on the same corpus as everything above, not a lookalike.
+
+This is also the first time the **shipped Rust engine** has been scored against the real corpus;
+previously only the Python prototype had been. Both engines are categorised by the same
+`categorize()` call, and the Rust engine is scored from the merge text it emits, not its own
+classifier.
+
+| engine | solved | rate | clean | silently wrong | precision |
+|---|---:|---:|---:|---:|---:|
+| `lattice_py` (prototype) | 24 | 10.7% | 42 | 18 | 57.1% |
+| **`lattice_rs` (shipped)** | **24** | **10.7%** | **43** | **19** | **55.8%** |
+| `mergiraf` 0.18.0 | 59 | 26.3% | 112 | 53 | 52.7% |
+| `git merge-file` | 0 | 0.0% | 2 | 2 | 0.0% |
+| `all_ours` (control) | 50 | 22.3% | 224 | 174 | 22.3% |
+| `all_theirs` (control) | 19 | 8.5% | 224 | 205 | 8.5% |
+| `all_union` (control) | 18 | 8.0% | 224 | 206 | 8.0% |
+
+**Correction 1 — the Rust port matches the Python prototype, minus one case.** The two engines
+agree on 223 of 224 cases. The single divergence (`cargo/dc23d97d5b_35d1bda8`,
+`src/cargo/util/config/mod.rs`) is one the Python engine conflicts on and the Rust engine merges
+cleanly *and wrongly*. So the port is faithful, and its one behavioural difference costs
+precision rather than buying solve rate.
+
+**Correction 2 — Tier R does not reproduce on the real corpus, and §12.2 is withdrawn.** §12
+recommended shipping Tier R on the strength of "+5 solved, 0 regressions". Tier R is shipped in
+the Rust engine, and on all 224 cases `tier_r_recursion` fires **3 times**, produces **1 clean
+merge — the silently-wrong one above — and solves 0**:
+
+| strategy (clean outputs only) | Exact | Format | Differ |
+|---|---:|---:|---:|
+| `commutative_insert` | 12 | 2 | 14 |
+| `format_only` | 4 | 3 | 1 |
+| `decl_merge` | 3 | 0 | 2 |
+| `import_union` | 1 | 0 | 0 |
+| `line_clean` | 0 | 0 | 2 |
+| **`tier_r_recursion`** | **0** | **0** | **1** |
+
+The claimed +5 is not visible in the shipped engine. Either the prototype and the shipped pass
+differ, or the original diff was measured against a different baseline; the shipped version's
+only effect on this corpus is to turn a conflict (a task an agent can act on) into a silent wrong
+merge (a shipped bug). By §10's own argument that is the wrong direction on the one axis we
+lead. **Tier R needs re-justification or removal before it is quoted again.**
+
+The hard-core classification reproduces the §8 shape with the identifier-level novelty check
+restored (`novel_identifiers = 14` matches §8 exactly). Residual deltas of ≤4 cases —
+reachable 57 (was 61), imports-only 15 (was 18), neither 86 (was 82) — come from the 224 vs 223
+denominator and hunk-parsing details; the search is exact, not budget-truncated
+(`search_exhausted = 0`). The conclusions in §8–§10 are unchanged.
+
+`refcheck` still has no discriminating power: `lattice_rs` 14.0%, `lattice_py` 14.3%,
+`mergiraf` 14.3%, against **16.1% on the humans' own commits**. §11 stands.
+
+```powershell
+# 1. restore the pinned corpus (refetches from upstream, verifies hashes)
+.\venv\Scripts\python.exe phase0\bench\restore_corpus.py
+# 2. score the shipped Rust engine
+cargo run -q -p agent-bench --bin corpus-merge -- phase0\corpus --out .rustic\tmp\rust_verdicts.jsonl
+# 3. all engines + controls + hard core + refcheck, asserting baseline_drift=0
+.\venv\Scripts\python.exe phase0\bench\harness.py phase0\corpus `
+  --rust-verdicts .rustic\tmp\rust_verdicts.jsonl --mergiraf mergiraf `
+  --json phase0\harness_results.json
+```
+
+The harness refuses to score a `--rust-verdicts` file that does not cover every case (exit 2)
+rather than silently dividing by the wrong denominator — the failure mode that inflated an
+intermediate Rust number during this work.

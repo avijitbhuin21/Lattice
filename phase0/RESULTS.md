@@ -58,6 +58,20 @@ merge result as ground truth. Categories are Mergiraf-compatible.
 Per language: Rust 7.1% / TS 13.0% (Lattice). Runtime: Lattice 63.6s total (~0.3s/case,
 unoptimized Python); Mergiraf wall time not comparable (run with a 10s per-case budget).
 
+**The shipped Rust engine, measured on the same corpus** (added later; the table above is the
+Python prototype). The corpus is restorable from a pinned manifest and the measurement asserts
+`baseline_drift = 0 of 224` against the recorded verdicts, so the two are directly comparable:
+
+| | solved | rate | clean | silently wrong | precision |
+|---|---:|---:|---:|---:|---:|
+| Python prototype | 24 | 10.7% | 42 | 18 | 57.1% |
+| **Rust (shipped)** | **24** | **10.7%** | **43** | **19** | **55.8%** |
+
+The port is faithful — the engines agree on 223 of 224 cases. The one divergence is a case the
+Python engine conflicts on and the Rust engine merges cleanly but wrongly, attributable to the
+`tier_r_recursion` pass; on this corpus Tier R fires 3 times, solves 0, and yields that single
+silent wrong. See `MERGE-FEASIBILITY.md` §13 — the recommendation to ship it is withdrawn there.
+
 **Reading the numbers honestly:**
 - Git's line merge solves **zero** of these by construction; structural merge eliminates a
   measurable, real fraction — the thesis's core claim stands, with Mergiraf (26.3%) as the
@@ -124,6 +138,24 @@ $env:PYTHONPATH="phase0"; .\venv\Scripts\python.exe phase0/tests/test_hidden.py 
 .\venv\Scripts\python.exe phase0/bench/mine.py <repo> <corpus_dir>                # re-mine corpus
 .\venv\Scripts\python.exe phase0/bench/run_bench.py <corpus_dir> --json out.json  # replay benchmark
 ```
+
+The corpus itself is not committed (multi-GB working trees), so re-mining it does not reproduce
+*these* numbers — it mines whatever the repos look like today. To reproduce the exact 224 cases,
+restore them from the pinned manifest (`phase0/bench/corpus_manifest.json`) and replay with the
+measurement harness, which scores both engines plus Mergiraf, git, and the trivial-policy
+controls through one shared categoriser:
+
+```powershell
+.\venv\Scripts\python.exe phase0\bench\restore_corpus.py     # 224/224 verified by content hash
+cargo run -q -p agent-bench --bin corpus-merge -- phase0\corpus --out .rustic\tmp\rust_verdicts.jsonl
+.\venv\Scripts\python.exe phase0\bench\harness.py phase0\corpus `
+  --rust-verdicts .rustic\tmp\rust_verdicts.jsonl --mergiraf mergiraf `
+  --json phase0\harness_results.json
+```
+
+The harness asserts `baseline_drift = 0` against `phase0/bench_results.json` on every run: if the
+restored corpus or the engine drifts, the run says so instead of quietly publishing new numbers.
+Last recorded output is committed as `phase0/harness_results.json`.
 
 Benchmark repos (clone with `--no-checkout`): rust-lang/cargo, tokio-rs/tokio,
 helix-editor/helix, vuejs/core, nestjs/nest, sveltejs/svelte.
