@@ -24,22 +24,44 @@ tooling (GitHub, CI) keeps working unchanged.
 - `git` on PATH (used by the mirror and history import)
 - Windows, macOS, or Linux
 
+### Releases and versioning
+
+Releases are cut as annotated git tags and published as GitHub Releases:
+<https://github.com/avijitbhuin21/Lattice/releases>. The current release is
+**v0.2.0**. Every crate in the workspace shares one version number.
+
+**Always pin to a tag.** `master` moves, and the `--json` payloads are only
+stable within a `schema` version.
+
 ### Build from source
 ```powershell
-git clone https://github.com/avijitbhuin21/Lattice.git
+git clone --branch v0.2.0 --depth 1 https://github.com/avijitbhuin21/Lattice.git
 cd Lattice
 cargo build --release -p lat
 ```
 The binary lands at `target/release/lat` (`lat.exe` on Windows).
 Put it on PATH, or have your app invoke it by absolute path.
 
+To move an existing clone onto the release:
+```powershell
+git fetch --tags; git checkout v0.2.0
+```
+
 ### Embedding options (pick one)
 | Option | How | Best for |
 |---|---|---|
 | **CLI binary** | ship `lat`, shell out to it | any host language (Electron/TS, Python, …) |
 | **HTTP API** | run `lat serve --port 7420`, call JSON endpoints | IDE UI panels |
-| **Rust library** | `lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git" }` | Rust hosts; full programmatic API |
-| **Merge only** | `lattice-merge = { git = "…", package = "lattice-merge" }` | hosts that want the merge + hidden-conflict engine without the store |
+| **Rust library** | `lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.2.0" }` | Rust hosts; full programmatic API |
+| **Merge only** | `lattice-merge = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.2.0" }` | hosts that want the merge + hidden-conflict engine without the store |
+
+Cargo resolves the package by name from the workspace at that tag, so no
+`package = ` key is needed. A worked example:
+
+```toml
+[dependencies]
+lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.2.0" }
+```
 
 `lattice-merge` is the pure layer: three-way structural merge and
 hidden-conflict detection as functions over `&str`, no `.lat/` directory and no
@@ -330,12 +352,12 @@ auto-land (`lat proposal` subcommands, or the HTTP API above).
 - File-rename vs. content-edit diverges conservatively (safe, but manual) — git's rename detection is better at this one case.
 - Paths are stored **case-sensitively** (`Foo.rs` and `foo.rs` are two entries). On a case-folding filesystem (NTFS, default APFS/HFS+) they cannot both exist on disk, so materialization *refuses* rather than silently collapsing them — the canonical form stays as-authored, the guard is at the write boundary.
 - A clean structural merge is not a correctness proof — see §2. Run a gate.
-- Not on crates.io yet; consume via git dependency or the built binary. `lattice-merge` is publish-ready (`cargo publish --dry-run -p lattice-merge` packages, verifies and compiles standalone); the actual upload needs a crates.io account and a public repository URL for the manifest.
+- Not on crates.io yet; consume via the git dependency above or the built binary. `lattice-merge` is publish-ready (`cargo package -p lattice-merge` succeeds standalone). `lattice-core` **cannot** publish under that name — it is already taken on crates.io by an unrelated lattice/graph library — so it would need renaming first.
 
 ## 10. Verifying your integration
 
 ```powershell
-cargo test --workspace                                             # full suite (112 tests, all green)
+cargo test --workspace                                             # full suite (162 tests, all green)
 cargo run -p agent-bench --bin lat-bench -- run crates/agent-bench/scenarios
 ```
 The benchmark replays scripted multi-agent scenarios through both Lattice and
