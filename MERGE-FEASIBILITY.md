@@ -471,3 +471,133 @@ cargo run -q -p agent-bench --bin corpus-merge -- phase0\corpus --out .rustic\tm
 The harness refuses to score a `--rust-verdicts` file that does not cover every case (exit 2)
 rather than silently dividing by the wrong denominator — the failure mode that inflated an
 intermediate Rust number during this work.
+
+---
+
+# Part 3: do cross-file hidden conflicts actually happen?
+
+## 14. Multi-file corpus: a null result, and the control that makes it meaningful
+
+Everything above scores one file at a time. The cross-file checks (`merge_files_checked`,
+§"Merge result checks") were built for a different failure: a tree where every file merges
+cleanly and the *combination* is broken — right renames a function, left adds a call to the old
+name, both files merge without a conflict marker. That story is the main argument for structural
+merge over line merge under autonomous landing. This section tests whether it happens.
+
+**The corpus.** 125 real merge commits from 7 repositories, 1708 files:
+
+| repo | cases | languages |
+|---|---:|---|
+| `cargo` | 22 | rust |
+| `tokio` | 22 | rust |
+| `numpy` | 22 | python |
+| `svelte` | 22 | javascript + typescript |
+| `webpack` | 22 | javascript + typescript |
+| `nest` | 12 | typescript |
+| `vue-core` | 3 | typescript |
+
+Totals by language: rust 687, javascript 517, typescript 317, python 187. Selection differs from
+the §3 corpus in one decisive way: **every supported-language file changed on either side since
+the merge base is included, not only conflicted files** — a cross-file hidden conflict lives in
+files that merge cleanly, so filtering to conflicted files would define the phenomenon out of
+existence. Merges touching more than 40 supported files are rejected whole rather than truncated;
+those are months-of-main-into-branch merges, not the concurrent-edit shape. `helix` was dropped
+(GitHub refuses blob-OID fetches for it, and git's lazy path needed ~244s per case).
+
+Pinned as `phase0/bench/multifile_manifest.json`; restore reports **125/125 verified, 0 key
+mismatches**. Ground truth is the human's own merge commit, and every engine's output is checked
+by the same Rust implementation, so no engine is judged by a reimplementation of the checker.
+
+| engine | clean | conflicted | exact | byte-exact | clean-but-wrong | flagged | real defects | noise |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `git merge-file` | 122 | 3 | 122 | 122 | **0** | 22 | **0** | 22 |
+| **`lattice_rs`** | 122 | 3 | 122 | 122 | **0** | 22 | **0** | 22 |
+| `mergiraf` 0.18.0 | 124 | 1 | 124 | 123 | **0** | 24 | **0** | 24 |
+| `all_ours` (control) | 125 | 0 | 2 | 2 | **123** | 18 | **0** | 18 |
+| `all_theirs` (control) | 125 | 0 | 1 | 1 | **124** | 8 | **0** | 8 |
+| human (ground truth) | 125 | 0 | 125 | 125 | 0 | 24 | — | 24 |
+
+Four findings, in descending order of how much they should change the roadmap.
+
+**14.1 — Concurrent same-file editing is rare, so there is almost nothing for a structural
+engine to do.** Only **24 of 125 cases (19%)** contain even one file edited on *both* sides;
+1684 of 1708 files were touched by exactly one parent, making their merge result forced by the
+inputs. No engine is invoked on a forced file — inventing a merge call there would let engine
+noise into cases where every correct engine must agree. Across the whole corpus the text engines
+were invoked on a few dozen files, not 1708. This is the same shape as §9's complaint about the
+benchmark, now measured on merges rather than files: **real merges are overwhelmingly disjoint at
+file granularity.**
+
+**14.2 — No engine produced a silently wrong clean merge. Not one, out of three engines ×
+125 cases.** Whenever `git merge-file` came out clean it was byte-identical to the human's merge,
+122 for 122. `lattice_rs` matches it exactly — same 122 clean, same 122 exact, same 3 conflicts.
+Mergiraf resolves 2 of those 3 (`tokio/e56ff72fe7`, `vue-core/468e0d95cf`) and gets both exactly
+right, conflicting on only 1. On this corpus Mergiraf is strictly better than both of us and
+costs nothing: the §13 trade — Mergiraf wins solve rate, loses wrong-content 40 to 9 — **does not
+reproduce on real multi-file merges.** There is no wrong-content column to win.
+
+The `exact` / `byte-exact` split exists because of a measurement artifact worth recording:
+Mergiraf omits the file's final newline when it writes a merge to stdout. Scored byte-exactly
+that reads as 1 silently-wrong merge (`svelte/5b0b2d9fd2`, `src/runtime/internal/dev.ts`); the
+output is otherwise character-identical to the human's. Attributing a defect to an engine over
+one absent byte would have been a false accusation, so `same_text` tolerates a missing EOF
+newline and `byte_exact_cases` keeps the artifact visible instead of hiding it.
+
+**14.3 — The cross-file checks found zero real defects, and the controls prove that is a
+sensitivity ceiling rather than a clean corpus.** Zero real defects for every engine invites the
+reading "these merges had no cross-file defects to find". The controls refute it. `all_ours`
+discards the other parent entirely: it is wrong on **123 of 125 cases**, maximally wrong by
+construction — and the cross-file checker reports **zero real defects on it**. So does
+`all_theirs`, wrong on 124.
+
+The reason is structural, and it invalidates these two as controls for this metric: taking one
+parent's version of every file yields a subset of a tree that was a real commit, and a real
+commit is internally consistent. Dangling references, duplicate declarations and arity mismatches
+are exactly what such a tree does not contain. A control that can detect cross-file breakage has
+to *manufacture* it — take right's rename and left's call site — which means synthesizing merges
+rather than replaying real ones. **This corpus cannot measure cross-file detection sensitivity at
+all**, and no corpus of replayed real merges can, because both inputs and the expected output are
+always internally consistent trees. That is a limitation of the experimental design, discovered
+by running it.
+
+**14.4 — The checker's absolute false-positive rate on known-correct code is 19%; only the
+differential gate makes it usable.** Run against the humans' own merge trees — correct by
+definition — the checks fire on **24 of 125 cases**: 59 dangling references, 16 arity mismatches,
+2 duplicate declarations. These are macro-generated names, re-exports, and cross-language callers
+that the symbol resolution does not follow. Scoring a defect as real only when the human's tree
+does not also have it suppresses **100%** of them, which is why the shipped design computes the
+checks against the base and reports only what the merge introduces. That decision is now
+measured, not assumed: without it the feature would fire spuriously on a fifth of all merges.
+
+### What this changes
+
+- **Do not invest further in cross-file hidden-conflict detection as a headline capability.** The
+  conditions for it are rare (14.1), no engine trips over them on real merges (14.2), and the
+  benchmark cannot demonstrate sensitivity even in principle (14.3). The checks are cheap and
+  already shipped behind a differential gate; leave them there as a safety net and stop treating
+  them as a differentiator.
+- **The "wrong merges are worse than conflicts" argument needs a corpus where wrong merges
+  happen.** §13 found it on single files in the hard core; §14 shows it is invisible at merge
+  granularity. Any future claim should quote both denominators.
+- **`git merge-file` is a very strong baseline on real merges** — 122/122 exact when clean. The
+  remaining value of a structural engine is concentrated in the 19% of merges with concurrent
+  same-file edits, and Mergiraf currently handles those better than we do (14.2).
+
+```powershell
+# 1. build the pinned manifest (per-repo; hours, network-bound)
+.\venv\Scripts\python.exe phase0\bench\build_multifile_manifest.py --repo cargo `
+  --limit 250 --cases 22 --max-files 40 --out .rustic\tmp\mf_cargo.json
+# 2. restore and verify content keys
+.\venv\Scripts\python.exe phase0\bench\restore_multifile.py
+# 3. score the shipped Rust engine and keep its merged texts
+cargo run -q --release -p agent-bench --bin multifile-merge -- phase0\multifile `
+  --out .rustic\tmp\mf_verdicts.jsonl --out-dir .rustic\tmp\mf_lat_out
+# 4. all engines + controls + human ground truth through the same Rust checker
+.\venv\Scripts\python.exe phase0\bench\multifile_harness.py phase0\multifile `
+  --lattice-verdicts .rustic\tmp\mf_verdicts.jsonl --lattice-out-dir .rustic\tmp\mf_lat_out `
+  --checker target/release/multifile-merge.exe --mergiraf mergiraf `
+  --json phase0\multifile_results.json
+```
+
+Step 4 is ~40 minutes, almost all of it symbol resolution over 935 check requests; pass
+`--reuse-checks` to re-derive the report from cached results when only the scoring changed.
