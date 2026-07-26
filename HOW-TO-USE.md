@@ -65,11 +65,31 @@ lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0
 
 `lattice-merge` is the pure layer: three-way structural merge and
 hidden-conflict detection as functions over `&str`, no `.lat/` directory and no
-on-disk format involved. `merge_file_checked(lang, base, left, right)` returns
-both the merge and the names the merged text still references but no longer
-defines; `is_clean()` is true only when neither is a problem. Hosts with their
-own symbol index implement `SymbolExtractor` and call
-`merge_file_checked_with`.
+on-disk format involved.
+
+```rust
+use lattice_merge::merge_file_checked;
+
+// lang is Option<&str> — `None` skips the structural checks and line-merges only.
+let r = merge_file_checked(Some("rust"), base, left, right)?;
+
+r.is_clean();      // safe to accept unattended
+r.outcome.text;    // the merged text
+r.defects();       // flat labels: dangling:… / duplicate:… / arity:…
+```
+
+`CheckedMerge` reports three separate defect sets that the merge *introduces*:
+`hidden` (names still referenced but no longer defined), `duplicates` (a name
+defined twice in one scope) and `arity` (call sites left at an argument count no
+signature accepts). `is_clean()` is true only when the merge is textually clean
+**and** all three are empty. Checks run only on a textually clean merge — a
+conflicted one already needs resolution.
+
+Also available: `merge_files_checked` (pools the checks across a whole file set,
+so a signature change in one file is compared against calls in another),
+`merge_file_checked_multibase` (criss-cross safety — accepts a clean result only
+if every candidate base agrees), and `merge_file_checked_with` for hosts that
+have their own symbol index and implement `SymbolExtractor`.
 
 ### Identity
 Every command records provenance. Set these per agent (defaults exist, but set them):
