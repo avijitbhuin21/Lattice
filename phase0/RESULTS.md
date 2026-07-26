@@ -62,15 +62,21 @@ unoptimized Python); Mergiraf wall time not comparable (run with a 10s per-case 
 Python prototype). The corpus is restorable from a pinned manifest and the measurement asserts
 `baseline_drift = 0 of 224` against the recorded verdicts, so the two are directly comparable:
 
-| | solved | rate | clean | silently wrong | precision |
-|---|---:|---:|---:|---:|---:|
-| Python prototype | 24 | 10.7% | 42 | 18 | 57.1% |
-| **Rust (shipped)** | **24** | **10.7%** | **43** | **19** | **55.8%** |
+| | solved | rate | clean | silently wrong | order-only | content | precision | prec. mod order |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Python prototype | 24 | 10.7% | 42 | 18 | 7 | 11 | 57.1% | 73.8% |
+| **Rust (shipped)** | **26** | **11.6%** | **43** | **17** | **8** | **9** | **60.5%** | **79.1%** |
 
-The port is faithful — the engines agree on 223 of 224 cases. The one divergence is a case the
-Python engine conflicts on and the Rust engine merges cleanly but wrongly, attributable to the
-`tier_r_recursion` pass; on this corpus Tier R fires 3 times, solves 0, and yields that single
-silent wrong. See `MERGE-FEASIBILITY.md` §13 — the recommendation to ship it is withdrawn there.
+A silently-wrong output is split by whether it differs from the human's in content or only in the
+order of declarations inside a container the language treats as order-insensitive; `prec. mod
+order` credits the latter as correct. The same split is applied to every engine and control.
+
+The port is faithful — before the `insert_dedup` guard the engines agreed on 223 of 224 cases,
+and the one divergence (attributable to `tier_r_recursion`) is a case the Python engine conflicts
+on and the Rust engine merges cleanly with the same content in a different order. On this corpus
+Tier R fires 3 times and solves 0, so `MERGE-FEASIBILITY.md` §13 withdraws the recommendation to
+ship it for solve rate while keeping the pass. The Rust engine's 2-case lead comes from
+`insert_dedup`, which stops `commutative_insert` from duplicating a declaration both sides added.
 
 **Reading the numbers honestly:**
 - Git's line merge solves **zero** of these by construction; structural merge eliminates a

@@ -76,6 +76,20 @@ def categorize(lang: str, clean: bool, text: str | None, actual: str,
     return "Differ"
 
 
+def differ_kind(text: str, actual: str) -> str:
+    """Split a clean-but-different merge into a pure reordering versus a content difference.
+
+    A merge that emits exactly the human's lines in a different order is a different kind of
+    result from one that emits different code, but `Differ` conflates them. Both passes that
+    can reorder (`commutative_insert`, Tier R) only fire inside containers declared
+    order-insensitive by `commutative_parents`, so a reordering there preserves meaning while
+    a content difference may not.
+    """
+    ours = Counter(ln.rstrip() for ln in text.splitlines() if ln.strip())
+    theirs = Counter(ln.rstrip() for ln in actual.splitlines() if ln.strip())
+    return "reorder" if ours == theirs else "content"
+
+
 def run_lattice_py(case: dict) -> tuple[str, str | None]:
     """Merge one case with the phase-0 Python prototype."""
     try:
@@ -264,17 +278,25 @@ def normalize_recorded_case(raw: str) -> str:
     return "/".join(parts[-2:])
 
 
-def summarize(name: str, verdicts: dict[str, tuple[str, str | None]], total: int) -> dict:
+def summarize(name: str, verdicts: dict[str, tuple[str, str | None]], total: int,
+              by_id: dict[str, dict]) -> dict:
     """Solve rate, silent-wrong count and precision for one engine."""
     cats = Counter(v[0] for v in verdicts.values())
     clean = sum(cats[c] for c in ("Exact", "Format", "Differ"))
     solved = sum(cats[c] for c in SOLVED)
+    kinds = Counter(
+        differ_kind(text, by_id[cid]["actual"])
+        for cid, (cat, text) in verdicts.items() if cat == "Differ" and text is not None)
     return {"engine": name, "n": total, "categories": dict(cats), "clean_outputs": clean,
             "solved": solved,
             "solve_rate": round(100.0 * solved / total, 1) if total else 0.0,
             "silently_wrong": cats["Differ"],
             "silently_wrong_rate": round(100.0 * cats["Differ"] / total, 1) if total else 0.0,
-            "precision": round(100.0 * solved / clean, 1) if clean else None}
+            "wrong_reorder": kinds["reorder"],
+            "wrong_content": kinds["content"],
+            "precision": round(100.0 * solved / clean, 1) if clean else None,
+            "precision_mod_order": (round(100.0 * (solved + kinds["reorder"]) / clean, 1)
+                                    if clean else None)}
 
 
 def main() -> int:
@@ -340,7 +362,7 @@ def main() -> int:
                     "per_repo": dict(Counter(c["repo"] for c in cases)),
                     "engines": {}}
     for name, verdicts in engines.items():
-        report["engines"][name] = summarize(name, verdicts, total)
+        report["engines"][name] = summarize(name, verdicts, total, by_id)
 
     drift = {"checked": 0, "mismatches": []}
     baseline_path = Path(args.baseline)
@@ -393,11 +415,14 @@ def main() -> int:
     report["refcheck"] = refchecks
     report["elapsed_s"] = round(time.perf_counter() - t0, 1)
 
-    print(f"\n{'engine':<12} {'solved':>7} {'rate':>7} {'clean':>7} {'wrong':>7} {'prec':>7}")
+    print(f"\n{'engine':<12} {'solved':>7} {'rate':>7} {'clean':>7} {'wrong':>7} "
+          f"{'reord':>6} {'cont':>6} {'prec':>7} {'p/ord':>7}")
     for name, s in report["engines"].items():
         prec = "n/a" if s["precision"] is None else f"{s['precision']}%"
+        pord = "n/a" if s["precision_mod_order"] is None else f"{s['precision_mod_order']}%"
         print(f"{name:<12} {s['solved']:>7} {s['solve_rate']:>6}% {s['clean_outputs']:>7} "
-              f"{s['silently_wrong']:>7} {prec:>7}")
+              f"{s['silently_wrong']:>7} {s['wrong_reorder']:>6} {s['wrong_content']:>6} "
+              f"{prec:>7} {pord:>7}")
     print(f"\nbaseline_drift: {report['baseline_drift']['mismatches']} mismatches "
           f"of {report['baseline_drift']['checked']} checked")
     print(f"hard core: {report['hard_core']}")

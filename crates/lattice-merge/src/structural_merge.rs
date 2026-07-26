@@ -96,12 +96,43 @@ fn resolve_hunk(
         let offset = prefix.len() + usize::from(!prefix.is_empty());
         if enclosing_commutative(base_tree, offset, lang) {
             bump(stats, "commutative_insert");
-            let mut both = hunk.ours.clone();
-            both.extend(hunk.theirs.clone());
-            return Some(both);
+            return Some(union_insertions(&hunk.ours, &hunk.theirs, stats));
         }
     }
     None
+}
+
+/// True when every non-blank line of `needle` occurs as one contiguous run inside `haystack`.
+fn contains_run(haystack: &[String], needle: &[String]) -> bool {
+    let n: Vec<&str> = needle.iter().map(|l| l.trim_end()).filter(|l| !l.is_empty()).collect();
+    let h: Vec<&str> = haystack.iter().map(|l| l.trim_end()).filter(|l| !l.is_empty()).collect();
+    if n.is_empty() || n.len() > h.len() {
+        return false;
+    }
+    h.windows(n.len()).any(|w| w == n.as_slice())
+}
+
+/// Union two independent insertions, dropping a side the other already spells out verbatim.
+///
+/// A commutative container makes the two insertions order-independent, but it does not make
+/// them disjoint: both sides frequently add the *same* declaration, and concatenating then
+/// emits it twice. Containment is checked rather than assumed, so nothing is ever invented.
+fn union_insertions(
+    ours: &[String],
+    theirs: &[String],
+    stats: &mut BTreeMap<String, u32>,
+) -> Vec<String> {
+    if contains_run(ours, theirs) {
+        bump(stats, "insert_dedup");
+        return ours.to_vec();
+    }
+    if contains_run(theirs, ours) {
+        bump(stats, "insert_dedup");
+        return theirs.to_vec();
+    }
+    let mut both = ours.to_vec();
+    both.extend_from_slice(theirs);
+    both
 }
 
 fn node_key(node: tree_sitter::Node, src: &[u8]) -> (String, bool) {

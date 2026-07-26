@@ -60,6 +60,45 @@ fn merge_file_needs_no_repository() {
 }
 
 #[test]
+fn both_sides_adding_the_same_declaration_is_not_duplicated() {
+    let base = "fn alpha() { one(); }\n";
+    let added = "\nfn shared() -> u32 { 7 }\n";
+    let left = format!("{base}{added}");
+    let extra = "\nfn only_theirs() -> u32 { 8 }\n";
+    let right = format!("{base}{added}{extra}");
+
+    let outcome = merge_file(Some("rust"), base, &left, &right).unwrap();
+    assert_eq!(outcome.status, MergeStatus::Clean, "{:?}", outcome.strategies);
+    assert_eq!(
+        outcome.text.matches("fn shared").count(),
+        1,
+        "the shared declaration must appear once, not once per side: {}",
+        outcome.text
+    );
+    assert!(outcome.text.contains("only_theirs"), "{}", outcome.text);
+    assert!(
+        outcome.strategies.contains_key("insert_dedup"),
+        "the dedup guard should account for itself: {:?}",
+        outcome.strategies
+    );
+}
+
+#[test]
+fn distinct_insertions_in_a_commutative_container_still_union() {
+    let base = "fn alpha() { one(); }\n";
+    let left = format!("{base}\nfn ours() -> u32 {{ 1 }}\n");
+    let right = format!("{base}\nfn theirs() -> u32 {{ 2 }}\n");
+    let outcome = merge_file(Some("rust"), base, &left, &right).unwrap();
+    assert_eq!(outcome.status, MergeStatus::Clean, "{:?}", outcome.strategies);
+    assert!(
+        outcome.text.contains("fn ours") && outcome.text.contains("fn theirs"),
+        "{}",
+        outcome.text
+    );
+    assert!(!outcome.strategies.contains_key("insert_dedup"), "{:?}", outcome.strategies);
+}
+
+#[test]
 fn delete_versus_new_reference_is_hidden_in_every_supported_language() {
     for case in cases() {
         let checked = merge_file_checked(Some(case.lang), case.base, case.left, case.right).unwrap();

@@ -343,8 +343,9 @@ Two honest consequences:
    Publish `all_ours` = 22.9% as the control on every future comparison — it is the number that
    shows what solve rate is worth. Without a control, 26.3% looks like competence.
 2. ~~**Ship Tier R** (§4, §7.1) — +5 solved, 0 regressions. Still the best available change.~~
-   **WITHDRAWN — see §13.** Tier R is shipped, and on the full 224-case corpus it solves 0 and
-   produces 1 silently-wrong merge. The +5 does not reproduce.
+   **WITHDRAWN as a solve-rate claim — see §13.** Tier R is shipped, and on the full 224-case
+   corpus it solves 0. The +5 does not reproduce. It is kept because its one non-exact output is
+   an order-only permutation inside a commutative container, not wrong content.
 3. **Build the import/use union pass.** 18 hard-core cases are conflicts entirely inside
    import blocks, and only 4 are simple side-takes, so most need real set-union with dedup and
    ordered insertion. This is mechanically justifiable (no editorial guessing), was already on
@@ -368,7 +369,7 @@ reproduce exactly; `lattice_solved` is **24**, not 23, in both `phase0/bench_res
 `phase0/RESULTS.md` §3, so the scratch figure was the outlier and 22.9%/10.3% percentages
 derived from a 223-case denominator in §9–§10 should be read as 22.3%/10.7% over 224.
 
-## 13. Re-measurement on the restored corpus, and two corrections
+## 13. Re-measurement on the restored corpus, two corrections, and one real bug
 
 The corpus was never committed (multi-GB working trees). It is now reconstructible: a pinned
 224-case manifest plus a restore script that refetches each case from upstream by merge SHA and
@@ -381,50 +382,80 @@ previously only the Python prototype had been. Both engines are categorised by t
 `categorize()` call, and the Rust engine is scored from the merge text it emits, not its own
 classifier.
 
-| engine | solved | rate | clean | silently wrong | precision |
+The `silently wrong` column is split by *why* the output differs from the human's. A merge whose
+line multiset equals the human's — same content, different order inside a container the language
+says is order-insensitive — is counted `order-only`; anything else is `content`. `precision mod
+order` credits order-only outputs as correct. Both splits are computed by the same harness code
+for every engine, including the controls.
+
+| engine | solved | rate | clean | silently wrong | order-only | content | precision | prec. mod order |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `lattice_py` (prototype) | 24 | 10.7% | 42 | 18 | 7 | 11 | 57.1% | 73.8% |
+| **`lattice_rs` (shipped)** | **26** | **11.6%** | **43** | **17** | **8** | **9** | **60.5%** | **79.1%** |
+| `mergiraf` 0.18.0 | 58 | 25.9% | 110 | 52 | 12 | 40 | 52.7% | 63.6% |
+| `git merge-file` | 0 | 0.0% | 2 | 2 | 0 | 2 | 0.0% | 0.0% |
+| `all_ours` (control) | 50 | 22.3% | 224 | 174 | 0 | 174 | 22.3% | 22.3% |
+| `all_theirs` (control) | 19 | 8.5% | 224 | 205 | 0 | 205 | 8.5% | 8.5% |
+| `all_union` (control) | 18 | 8.0% | 224 | 206 | 8 | 198 | 8.0% | 11.6% |
+
+Mergiraf's row moves by ±1–2 between runs (58–59 solved, 110–112 clean) because it is invoked as
+a subprocess under a 10s per-case budget; quote it as a range, not a point.
+
+Read down the `content` column rather than the `solved` column: Mergiraf wins solve rate 2.2× and
+loses wrong-content 40 to 9. Under autonomous landing — where a wrong merge is a shipped bug and
+a conflict is a task — that is the trade that matters, and it is the only place in this document
+where the structural engine beats the alternative by a wide margin on its own terms.
+
+**Correction 1 — the Rust port is faithful, and now diverges deliberately.** Before the dedup
+guard below, the two engines agreed on 223 of 224 cases; the single divergence
+(`cargo/dc23d97d5b_35d1bda8`, `src/cargo/util/config/mod.rs`) is one the Python engine conflicts
+on and the Rust engine merges cleanly, in a different order but with the same content. So the
+port is faithful. The Rust engine is now 3 cases ahead: that one, plus the two the dedup guard
+turned from wrong into exact.
+
+**Correction 2 — §12.2's Tier R solve-rate claim is withdrawn, but Tier R stays.** §12
+recommended shipping Tier R on the strength of "+5 solved, 0 regressions". On all 224 cases
+`tier_r_recursion` fires **3 times, produces 1 clean output, and solves 0** — the +5 does not
+reproduce, so the claim is withdrawn. It was previously called a silently-wrong merge; that was
+wrong. The output is an order-only permutation of the human's, inside a commutative container.
+An A/B on the same corpus (Tier R off: 24 solved, 42 clean, 18 wrong; on: 26/43/17 with the
+dedup guard) shows it costs nothing and the scenario suite passes identically in both arms, so it
+is kept as a capability with no measured solve-rate value on this corpus.
+
+**A real bug found by the split, and fixed.** Splitting `commutative_insert`'s 14 non-exact
+outputs showed 7 order-only, 5 content, and 2 that were strict *supersets* of the human's file —
+both sides had added the same declaration and the pass concatenated them, duplicating it. A
+containment check before concatenation (`insert_dedup`) fixes both:
+
+| | solved | clean | wrong | precision |
+|---|---:|---:|---:|---:|
+| before | 24 | 43 | 19 | 55.8% |
+| after | **26** | 43 | **17** | **60.5%** |
+
+| strategy | fires | Exact | Format | Differ/order | Differ/content |
 |---|---:|---:|---:|---:|---:|
-| `lattice_py` (prototype) | 24 | 10.7% | 42 | 18 | 57.1% |
-| **`lattice_rs` (shipped)** | **24** | **10.7%** | **43** | **19** | **55.8%** |
-| `mergiraf` 0.18.0 | 59 | 26.3% | 112 | 53 | 52.7% |
-| `git merge-file` | 0 | 0.0% | 2 | 2 | 0.0% |
-| `all_ours` (control) | 50 | 22.3% | 224 | 174 | 22.3% |
-| `all_theirs` (control) | 19 | 8.5% | 224 | 205 | 8.5% |
-| `all_union` (control) | 18 | 8.0% | 224 | 206 | 8.0% |
+| `commutative_insert` | 37 | 14 | 2 | 7 | 5 |
+| `format_only` | 8 | 4 | 3 | 0 | 1 |
+| `decl_merge` | 7 | 3 | 0 | 1 | 1 |
+| `import_union` | 6 | 1 | 0 | 0 | 0 |
+| `tier_r_recursion` | 3 | 0 | 0 | 1 | 0 |
+| `insert_dedup` | 3 | 2 | 0 | 0 | 0 |
+| `line_clean` | 2 | 0 | 0 | 0 | 2 |
 
-**Correction 1 — the Rust port matches the Python prototype, minus one case.** The two engines
-agree on 223 of 224 cases. The single divergence (`cargo/dc23d97d5b_35d1bda8`,
-`src/cargo/util/config/mod.rs`) is one the Python engine conflicts on and the Rust engine merges
-cleanly *and wrongly*. So the port is faithful, and its one behavioural difference costs
-precision rather than buying solve rate.
-
-**Correction 2 — Tier R does not reproduce on the real corpus, and §12.2 is withdrawn.** §12
-recommended shipping Tier R on the strength of "+5 solved, 0 regressions". Tier R is shipped in
-the Rust engine, and on all 224 cases `tier_r_recursion` fires **3 times**, produces **1 clean
-merge — the silently-wrong one above — and solves 0**:
-
-| strategy (clean outputs only) | Exact | Format | Differ |
-|---|---:|---:|---:|
-| `commutative_insert` | 12 | 2 | 14 |
-| `format_only` | 4 | 3 | 1 |
-| `decl_merge` | 3 | 0 | 2 |
-| `import_union` | 1 | 0 | 0 |
-| `line_clean` | 0 | 0 | 2 |
-| **`tier_r_recursion`** | **0** | **0** | **1** |
-
-The claimed +5 is not visible in the shipped engine. Either the prototype and the shipped pass
-differ, or the original diff was measured against a different baseline; the shipped version's
-only effect on this corpus is to turn a conflict (a task an agent can act on) into a silent wrong
-merge (a shipped bug). By §10's own argument that is the wrong direction on the one axis we
-lead. **Tier R needs re-justification or removal before it is quoted again.**
+`fires` counts every case the pass ran on, including cases that ended in a conflict because
+another hunk did not resolve, so rows do not sum to their clean outputs. `line_clean`'s 2
+non-exact outputs are ground-truth artifacts, not defects: the human folded follow-up edits into
+the merge commit, and Lattice's output is byte-identical to `git merge-file`'s on both.
 
 The hard-core classification reproduces the §8 shape with the identifier-level novelty check
-restored (`novel_identifiers = 14` matches §8 exactly). Residual deltas of ≤4 cases —
-reachable 57 (was 61), imports-only 15 (was 18), neither 86 (was 82) — come from the 224 vs 223
+restored (`novel_identifiers = 14` matches §8 exactly). Residual deltas of ≤5 cases —
+reachable 57 (was 61), imports-only 15 (was 18), neither 87 (was 82) — come from the 224 vs 223
 denominator and hunk-parsing details; the search is exact, not budget-truncated
-(`search_exhausted = 0`). The conclusions in §8–§10 are unchanged.
+(`search_exhausted = 0`). The conclusions in §8–§10 are unchanged. §12.3's "18 import-only
+cases" should be read as **15**.
 
 `refcheck` still has no discriminating power: `lattice_rs` 14.0%, `lattice_py` 14.3%,
-`mergiraf` 14.3%, against **16.1% on the humans' own commits**. §11 stands.
+`mergiraf` 14.5%, against **16.1% on the humans' own commits**. §11 stands.
 
 ```powershell
 # 1. restore the pinned corpus (refetches from upstream, verifies hashes)

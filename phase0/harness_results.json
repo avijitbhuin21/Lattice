@@ -24,7 +24,10 @@
       "solve_rate": 10.7,
       "silently_wrong": 18,
       "silently_wrong_rate": 8.0,
-      "precision": 57.1
+      "wrong_reorder": 7,
+      "wrong_content": 11,
+      "precision": 57.1,
+      "precision_mod_order": 73.8
     },
     "git": {
       "engine": "git",
@@ -38,7 +41,10 @@
       "solve_rate": 0.0,
       "silently_wrong": 2,
       "silently_wrong_rate": 0.9,
-      "precision": 0.0
+      "wrong_reorder": 0,
+      "wrong_content": 2,
+      "precision": 0.0,
+      "precision_mod_order": 0.0
     },
     "all_ours": {
       "engine": "all_ours",
@@ -53,7 +59,10 @@
       "solve_rate": 22.3,
       "silently_wrong": 174,
       "silently_wrong_rate": 77.7,
-      "precision": 22.3
+      "wrong_reorder": 0,
+      "wrong_content": 174,
+      "precision": 22.3,
+      "precision_mod_order": 22.3
     },
     "all_theirs": {
       "engine": "all_theirs",
@@ -68,7 +77,10 @@
       "solve_rate": 8.5,
       "silently_wrong": 205,
       "silently_wrong_rate": 91.5,
-      "precision": 8.5
+      "wrong_reorder": 0,
+      "wrong_content": 205,
+      "precision": 8.5,
+      "precision_mod_order": 8.5
     },
     "all_union": {
       "engine": "all_union",
@@ -83,40 +95,49 @@
       "solve_rate": 8.0,
       "silently_wrong": 206,
       "silently_wrong_rate": 92.0,
-      "precision": 8.0
+      "wrong_reorder": 8,
+      "wrong_content": 198,
+      "precision": 8.0,
+      "precision_mod_order": 11.6
     },
     "mergiraf": {
       "engine": "mergiraf",
       "n": 224,
       "categories": {
-        "Conflict": 112,
-        "Differ": 53,
-        "Exact": 49,
+        "Conflict": 114,
+        "Differ": 52,
+        "Exact": 48,
         "Format": 10
       },
-      "clean_outputs": 112,
-      "solved": 59,
-      "solve_rate": 26.3,
-      "silently_wrong": 53,
-      "silently_wrong_rate": 23.7,
-      "precision": 52.7
+      "clean_outputs": 110,
+      "solved": 58,
+      "solve_rate": 25.9,
+      "silently_wrong": 52,
+      "silently_wrong_rate": 23.2,
+      "wrong_reorder": 12,
+      "wrong_content": 40,
+      "precision": 52.7,
+      "precision_mod_order": 63.6
     },
     "lattice_rs": {
       "engine": "lattice_rs",
       "n": 224,
       "categories": {
-        "Exact": 19,
-        "Differ": 19,
+        "Exact": 21,
+        "Differ": 17,
         "Conflict": 179,
         "Format": 5,
         "Parse": 2
       },
       "clean_outputs": 43,
-      "solved": 24,
-      "solve_rate": 10.7,
-      "silently_wrong": 19,
-      "silently_wrong_rate": 8.5,
-      "precision": 55.8
+      "solved": 26,
+      "solve_rate": 11.6,
+      "silently_wrong": 17,
+      "silently_wrong_rate": 7.6,
+      "wrong_reorder": 8,
+      "wrong_content": 9,
+      "precision": 60.5,
+      "precision_mod_order": 79.1
     }
   },
   "baseline_drift": {
@@ -125,7 +146,7 @@
     "detail": []
   },
   "hard_core": {
-    "n": 157,
+    "n": 158,
     "reachable": 57,
     "uniform_choice": 55,
     "uniform_breakdown": {
@@ -137,7 +158,7 @@
     "imports_only": 15,
     "novel_identifiers": 14,
     "novel_unsupported": 0,
-    "neither": 86,
+    "neither": 87,
     "search_exhausted": 0
   },
   "refcheck": {
@@ -168,8 +189,8 @@
     },
     "mergiraf": {
       "flagged": 16,
-      "denominator": 112,
-      "rate": 14.3
+      "denominator": 110,
+      "rate": 14.5
     },
     "lattice_rs": {
       "flagged": 6,
@@ -182,5 +203,5 @@
       "rate": 16.1
     }
   },
-  "elapsed_s": 189.4
+  "elapsed_s": 222.5
 }
