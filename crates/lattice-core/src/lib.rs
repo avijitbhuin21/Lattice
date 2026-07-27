@@ -37,5 +37,6 @@ pub mod trust;
 pub mod workspace;
 
 pub use lattice_merge::{
-    algebra, checks, hash, hidden, linemerge, metrics, parsers, structural_merge, symbols,
+    algebra, checks, diff_ops, engine_b, hash, hidden, linemerge, metrics, parsers,
+    structural_merge, symbols,
 };

@@ -7,6 +7,8 @@
 
 pub mod algebra;
 pub mod checks;
+pub mod diff_ops;
+pub mod engine_b;
 pub mod hash;
 pub mod hidden;
 pub mod linemerge;

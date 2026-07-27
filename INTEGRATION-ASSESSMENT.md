@@ -230,14 +230,31 @@ through the other two.
 2. **Thread `SymbolExtractor` through the `duplicates` and `arity` checks** (§2.3) — 1–2 d.
    Currently a silent false-negative for any host-supplied language.
 3. **Doc corrections** (§2) — 1 d. The `git` runtime dependency is resolved in code and
-   the Requirements list now scopes `git` to the mirror and history import; the
-   single-file vs set-wise distinction is still the one worth fixing.
+   the Requirements list now scopes `git` to the mirror and history import. The
+   single-file vs set-wise distinction is now addressed in code rather than only in
+   prose: `engine_b::merge_texts` is the set-wise entry point, and both READMEs say
+   which of the two you want.
 4. **P1.1, the object store** — unchanged from IMPROVEMENTS, and now the *only* thing
    standing between `lat` and being a usable VCS. Everything else on that list is done
    or minor. If `lat`-as-a-product matters, this is the whole remaining project; if
    `lattice-merge`-as-a-library matters, it's irrelevant.
 5. Publish `lattice-merge` to crates.io. It's ready (`cargo package` succeeds) and the
    `lattice-core` name collision doesn't block it.
+
+### Engine B is now in the library
+
+The identity-aware merge used to live in `lattice-core::merge_stack`, reachable only
+through a `Repo` and the object store. Everything it depends on that is not
+storage-bound — `symbols`, `algebra/`, `hash`, `metrics`, `diff_ops` and the
+orchestration itself — now lives in `lattice-merge`, which has no `lattice-core` in its
+dependency tree at all.
+
+The consequence for a host: pulling `lattice-merge` alone gets you the rename-vs-body-edit
+and cross-file move-vs-edit composition, not just the line merge and the checks.
+Identities are derived from the base text per call, so the host needs no symbol table of
+its own and no persistent state. `lattice-core` re-exports the moved modules, so its
+public API is unchanged.
+
 
 ---
 

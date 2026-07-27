@@ -92,6 +92,24 @@ so a signature change in one file is compared against calls in another),
 if every candidate base agrees), and `merge_file_checked_with` for hosts that
 have their own symbol index and implement `SymbolExtractor`.
 
+For a whole tree at once there is `engine_b::merge_texts`, which takes base,
+ours and theirs as `BTreeMap<String, String>` path→text maps:
+
+```rust
+use lattice_merge::engine_b::merge_texts;
+
+let result = merge_texts(&base, &ours, &theirs);
+result.is_clean();    // no conflicts, no hidden breakage, no failed checks
+result.merged;        // path -> merged text
+result.conflicts;     // path -> marked-up text
+```
+
+Unlike the per-file calls, this one derives stable symbol identities from the
+base itself, so it can compose a rename on one side with a body edit on the
+other, and a cross-file move with an in-place edit — cases a single-file merge
+has no way to see. Still no repository and no on-disk state.
+
+
 ### Identity
 Every command records provenance. Set these per agent (defaults exist, but set them):
 ```powershell

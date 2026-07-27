@@ -29,6 +29,33 @@ assert!(checked.hidden.is_empty());
 
 Supported languages: Rust, TypeScript, TSX, JavaScript, Python.
 
+## Merging a whole file set
+
+`merge_file*` works one file at a time, which means you supply the rename ops
+yourself. `engine_b::merge_texts` does the set-wise job instead: it derives
+stable symbol identities from the base, diffs both sides into typed ops against
+that shared frame, and uses them to compose edits that a per-file merge would
+have to reject.
+
+```rust
+use lattice_merge::engine_b::merge_texts;
+
+// base / ours / theirs are each a BTreeMap<String, String> of path -> text.
+let result = merge_texts(&base, &ours, &theirs);
+if result.is_clean() {
+    for (path, text) in &result.merged { /* write it out */ }
+} else {
+    // result.conflicts — marked-up text, per path
+    // result.hidden    — references the merge left dangling
+    // result.checks    — duplicate definitions and stale call arities
+}
+```
+
+This is what buys you rename-vs-body-edit and cross-file move-vs-edit
+composition, neither of which a single-file merge can see. It needs no
+repository and no identity table of your own — identities are derived from the
+base text on each call.
+
 ## Bring your own symbol index
 
 Hidden-conflict detection is name-based (no type info, no arity awareness, no

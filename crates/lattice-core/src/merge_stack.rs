@@ -4,20 +4,16 @@
 //! are never re-resolved; retraction is the first-class inverse (§3.4.2);
 //! derived files re-run their generator instead of merging (§3.4.3).
 
-use crate::algebra::commute::commute;
-use crate::algebra::model::{Decl, State};
 use crate::algebra::Op;
 use crate::change::{Confidence, Intent, VerificationResult};
 use crate::cst::materialize_file;
+use crate::engine_b::Alignment;
 use crate::hash::Hash;
 use crate::object::{EntryKind, Object};
-use crate::parsers::{lang_for_path, parses_clean, rewrite_identifiers, rough_tokens};
+use crate::parsers::{lang_for_path, parses_clean, rewrite_identifiers};
 use crate::repo::{inject_provenance, Repo};
-use crate::snapshot::{build_tree, diff_to_ops, flatten_tree, text_contents, FileMap};
-use crate::structural_merge::{
-    extract_named_chunk, merge_file_idaware, replace_named_chunk, MergeStatus,
-};
-use crate::symbols::{extract_decls, SymbolTable};
+use crate::snapshot::{build_tree, flatten_tree, text_contents, FileMap};
+use crate::structural_merge::{merge_file_idaware, MergeStatus};
 use crate::workspace::Workspace;
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -128,195 +124,6 @@ fn text_of(repo: &Repo, entry: Option<&(EntryKind, Hash)>) -> Result<Option<Stri
     }
 }
 
-/// Build the algebra `State` and symbol table for the base tree — the shared
-/// identity frame both sides' ops are computed against.
-fn base_model(base_texts: &BTreeMap<String, String>) -> (State, SymbolTable) {
-    let mut extracted = BTreeMap::new();
-    for (path, text) in base_texts {
-        let name = path.rsplit('/').next().unwrap_or(path);
-        extracted.insert(path.clone(), extract_decls(name, text));
-    }
-    let mut table = SymbolTable::default();
-    table.reconcile(&extracted);
-    let mut decls = BTreeMap::new();
-    for s in &table.symbols {
-        if s.live {
-            decls.insert(
-                s.id.clone(),
-                Decl {
-                    id: s.id.clone(),
-                    scope: s.path.clone(),
-                    name: s.name.clone(),
-                    body: String::new(),
-                    refs: BTreeSet::new(),
-                },
-            );
-        }
-    }
-    (State { decls, files: BTreeMap::new() }, table)
-}
-
-/// The typed ops for one side, computed against the shared base identity frame
-/// so ids line up across sides.
-fn aligned_ops(
-    base_table: &SymbolTable,
-    base_texts: &BTreeMap<String, String>,
-    side_texts: &BTreeMap<String, String>,
-) -> Vec<Op> {
-    diff_to_ops(base_texts, side_texts, &mut base_table.clone())
-}
-
-/// The base file a typed op pertains to (its declaration's home file).
-fn op_path(op: &Op, base_table: &SymbolTable) -> Option<String> {
-    match op {
-        Op::EditText { file, .. } => Some(file.clone()),
-        Op::AddDecl { scope, .. } => Some(scope.clone()),
-        _ => op.target_id().and_then(|id| base_table.get(id).map(|s| s.path.clone())),
-    }
-}
-
-/// For one file: the per-side rename maps (base name -> new name), but only
-/// when every op pair the two sides made on the *same* declaration commutes
-/// (the Engine-B gate). Returns empty maps otherwise, which disables the
-/// identity-aware compose and preserves the existing merge behaviour.
-fn idaware_renames(
-    path: &str,
-    base_table: &SymbolTable,
-    base_state: &State,
-    ops_ours: &[Op],
-    ops_theirs: &[Op],
-) -> (BTreeMap<String, String>, BTreeMap<String, String>) {
-    let empty = (BTreeMap::new(), BTreeMap::new());
-    let here = |ops: &[Op]| -> Vec<Op> {
-        ops.iter().filter(|o| op_path(o, base_table).as_deref() == Some(path)).cloned().collect()
-    };
-    let ours_here = here(ops_ours);
-    let theirs_here = here(ops_theirs);
-    for a in &ours_here {
-        for b in &theirs_here {
-            if a.target_id().is_some()
-                && a.target_id() == b.target_id()
-                && !commute(base_state, a, b, None, None)
-            {
-                return empty;
-            }
-        }
-    }
-    let renames = |ops: &[Op]| -> BTreeMap<String, String> {
-        let mut m = BTreeMap::new();
-        for op in ops {
-            if let Op::Rename { id, new_name } = op {
-                if let Some(sym) = base_table.get(id) {
-                    m.insert(sym.name.clone(), new_name.clone());
-                }
-            }
-        }
-        m
-    };
-    (renames(&ours_here), renames(&theirs_here))
-}
-
-/// Cross-file Move-vs-body-edit compose (Engine B, multi-path): when one side
-/// moved a declaration to another file and the other side edited its body in
-/// place, the ops commute — produce the merged text for both files directly
-/// (declaration lands at the new location with the edited body). Conservative:
-/// only fires when each side touched nothing else in the involved files.
-fn move_edit_overrides(
-    base_table: &SymbolTable,
-    base_state: &State,
-    base_texts: &BTreeMap<String, String>,
-    ours_texts: &BTreeMap<String, String>,
-    theirs_texts: &BTreeMap<String, String>,
-    ops_ours: &[Op],
-    ops_theirs: &[Op],
-) -> BTreeMap<String, String> {
-    let mut overrides: BTreeMap<String, String> = BTreeMap::new();
-    let mut poisoned: BTreeSet<String> = BTreeSet::new();
-    let sides = [
-        (ops_ours, ours_texts, ops_theirs, theirs_texts),
-        (ops_theirs, theirs_texts, ops_ours, ours_texts),
-    ];
-    for (mover_ops, mover_texts, editor_ops, editor_texts) in sides {
-        for op in mover_ops {
-            let Op::Move { id, new_scope } = op else { continue };
-            let mover_on_id =
-                mover_ops.iter().filter(|o| o.target_id() == Some(id)).count();
-            let editor_on_id: Vec<&Op> =
-                editor_ops.iter().filter(|o| o.target_id() == Some(id)).collect();
-            if mover_on_id != 1 || editor_on_id.len() != 1 {
-                continue;
-            }
-            let edit = editor_on_id[0];
-            if !matches!(edit, Op::ModifyBody { .. })
-                || !commute(base_state, op, edit, None, None)
-            {
-                continue;
-            }
-            let Some(sym) = base_table.get(id) else { continue };
-            let (src, dst, name) = (sym.path.clone(), new_scope.clone(), sym.name.clone());
-            if src == dst {
-                continue;
-            }
-            let (Some(lang), Some(lang_dst)) = (lang_for_path(&src), lang_for_path(&dst))
-            else {
-                continue;
-            };
-            if lang != lang_dst {
-                continue;
-            }
-            if editor_texts.get(&dst) != base_texts.get(&dst) {
-                continue;
-            }
-            let (Some(base_src), Some(mover_src), Some(editor_src), Some(mover_dst)) = (
-                base_texts.get(&src),
-                mover_texts.get(&src),
-                editor_texts.get(&src),
-                mover_texts.get(&dst),
-            ) else {
-                continue;
-            };
-            let Some((base_chunk, base_rest)) = extract_named_chunk(lang, base_src, &name)
-            else {
-                continue;
-            };
-            // Mover: pure removal at source, body-preserving insert at destination.
-            if rough_tokens(mover_src) != rough_tokens(&base_rest) {
-                continue;
-            }
-            let Some((moved_chunk, _)) = extract_named_chunk(lang, mover_dst, &name) else {
-                continue;
-            };
-            if rough_tokens(&moved_chunk) != rough_tokens(&base_chunk) {
-                continue;
-            }
-            // Editor: changed only this declaration in the source file.
-            let Some((edited_chunk, editor_rest)) = extract_named_chunk(lang, editor_src, &name)
-            else {
-                continue;
-            };
-            if rough_tokens(&editor_rest) != rough_tokens(&base_rest) {
-                continue;
-            }
-            let Some(merged_dst) = replace_named_chunk(lang, mover_dst, &name, &edited_chunk)
-            else {
-                continue;
-            };
-            if !parses_clean(lang, &merged_dst) || !parses_clean(lang, mover_src) {
-                continue;
-            }
-            for (path, text) in [(src, mover_src.clone()), (dst, merged_dst)] {
-                if overrides.insert(path.clone(), text).is_some() {
-                    poisoned.insert(path);
-                }
-            }
-        }
-    }
-    for path in poisoned {
-        overrides.remove(&path);
-    }
-    overrides
-}
-
 /// Three-way merge of file maps through layers 1 and 2. `use_layer1` is
 /// false for command-originated changes (lower-confidence tier): both-side
 /// paths then always go through the structural machinery.
@@ -343,18 +150,7 @@ pub fn merge_trees(
     let base_texts_all = text_contents(&repo.store, base_files)?;
     let ours_texts_all = text_contents(&repo.store, ours_files)?;
     let theirs_texts_all = text_contents(&repo.store, theirs_files)?;
-    let (base_state, base_table) = base_model(&base_texts_all);
-    let ops_ours = aligned_ops(&base_table, &base_texts_all, &ours_texts_all);
-    let ops_theirs = aligned_ops(&base_table, &base_texts_all, &theirs_texts_all);
-    let overrides = move_edit_overrides(
-        &base_table,
-        &base_state,
-        &base_texts_all,
-        &ours_texts_all,
-        &theirs_texts_all,
-        &ops_ours,
-        &ops_theirs,
-    );
+    let alignment = Alignment::new(&base_texts_all, &ours_texts_all, &theirs_texts_all);
 
     let mut paths: BTreeSet<&String> = BTreeSet::new();
     paths.extend(base_files.keys());
@@ -364,7 +160,7 @@ pub fn merge_trees(
     for path in paths {
         // Engine B multi-path compose: a Move on one side + body edit on the
         // other resolved to a definitive merged text for both files involved.
-        if let Some(text) = overrides.get(path) {
+        if let Some(text) = alignment.override_for(path) {
             *strategies.entry("move_edit_compose".into()).or_insert(0) += 1;
             let name = path.rsplit('/').next().unwrap_or(path);
             let entry = crate::cst::ingest_file(&repo.store, name, text.as_bytes())?;
@@ -430,8 +226,7 @@ pub fn merge_trees(
             continue;
         };
         let outcome = {
-            let (lr, rr) =
-                idaware_renames(path, &base_table, &base_state, &ops_ours, &ops_theirs);
+            let (lr, rr) = alignment.renames_for(path);
             merge_file_idaware(lang_for_path(path), &base_text, &ours_text, &theirs_text, &lr, &rr)?
         };
         for (k, v) in outcome.strategies {
@@ -504,9 +299,9 @@ pub fn merge_trees(
     if conflicts.is_empty() && !hidden.is_empty() {
         let mut renames: BTreeMap<String, String> = BTreeMap::new();
         let mut ambiguous: BTreeSet<String> = BTreeSet::new();
-        for op in ops_ours.iter().chain(ops_theirs.iter()) {
+        for op in alignment.ops_ours.iter().chain(alignment.ops_theirs.iter()) {
             if let Op::Rename { id, new_name } = op {
-                if let Some(sym) = base_table.get(id) {
+                if let Some(sym) = alignment.base_table.get(id) {
                     if let Some(prev) = renames.insert(sym.name.clone(), new_name.clone()) {
                         if prev != *new_name {
                             ambiguous.insert(sym.name.clone());
