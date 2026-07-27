@@ -61,14 +61,13 @@ and §2's "a clean merge is not evidence of correctness" is the right thing to l
 
 Six things the updated doc still gets wrong or omits. The first is the important one.
 
-1. **`lattice-merge` is not pure, and the doc's central claim about it is false.**
-   §1 says it offers "three-way structural merge and hidden-conflict detection as
-   functions over `&str`, no `.lat/` directory and no on-disk format involved."
-   In fact `linemerge.rs:23` **spawns `git merge-file --diff3` as a subprocess** and
-   writes three temp files under `%TEMP%` on *every* merge. So the crate requires
-   `git` on PATH and a writable temp dir. §1's Requirements says `git` is "used by
-   the mirror and history import" — it is used by every single merge. Fix the code
-   (§4) or, at minimum, the claim.
+1. ~~**`lattice-merge` is not pure, and the doc's central claim about it is false.**~~
+   **RESOLVED.** As reported, `linemerge.rs` spawned `git merge-file --diff3` as a
+   subprocess and wrote three temp files under `%TEMP%` on *every* merge, so the crate
+   required `git` on PATH and a writable temp dir while §1 claimed it was pure.
+   The line merge is now in-process on top of `diffy` (`MIT OR Apache-2.0`); `uuid` and
+   the subprocess are gone, and §1's Requirements now scopes `git` to the mirror and
+   history import. The purity claim is true as written. See §4 for the latency result.
 
 2. **The single-file check silently misses the cross-file case.**
    `hidden_conflicts_with` intersects only the file set it is handed, so
@@ -130,28 +129,38 @@ the five are still failing.**
 
 ---
 
-## 4. The one blocking defect in `lattice-merge`
+## 4. The one blocking defect in `lattice-merge` — FIXED
 
-*Measured:* **41 ms per `merge_file_checked` call** on a 10-line file, against
-**0.05 ms per tree-sitter parse** of the same text. Parsing is 0.1% of the cost.
+**As reported.** *Measured:* **41 ms per `merge_file_checked` call** on a 10-line file,
+against **0.05 ms per tree-sitter parse** of the same text — parsing was 0.1% of the
+cost. The cause was `linemerge.rs`: every merge created a temp directory, wrote
+`base`/`left`/`right`, spawned `git merge-file`, read stdout, and deleted the directory.
+It sat on the **fast path**, before any language handling, so even a trivially clean
+merge paid full process-spawn cost. That blocked Rustic three ways: 41 ms at the
+file-write choke point is ~12 s of pure overhead on a 300-file changeset and N
+concurrent agents multiply it; process spawn and temp-file I/O are the two most
+expensive things on Windows, with Defender scanning every temp write; and it made a
+*library* depend on an external binary's presence and version.
 
-The cause is `linemerge.rs:23-43`: every merge creates a temp directory, writes
-`base`/`left`/`right`, spawns `git merge-file`, reads stdout, and deletes the directory.
-It happens on the **fast path** — before any language handling — so even a trivially
-clean merge pays full process-spawn cost.
+**Now.** The 3-way line merge runs in-process on `diffy` (`MIT OR Apache-2.0`), in
+diff3 conflict style at marker length 7. *Measured:* **1.36 ms per `merge_file_checked`
+call** on the same 10-line file — **~30× faster**, and the same 300-file changeset now
+costs ~0.4 s instead of ~12 s. No subprocess, no temp files, no `git` on PATH; `uuid`
+is gone from the crate's dependencies.
 
-Why this blocks Rustic specifically:
+Two behavioural notes for anyone diffing output against the old subprocess:
 
-- Rustic would call this at the file-write choke point, on every agent write. At 41 ms
-  a 300-file changeset is ~12 s of pure overhead, and N concurrent agents multiply it.
-- Process spawn and temp-file I/O are the two most expensive things on Windows, and
-  Defender scans the temp writes.
-- It makes a *library* depend on an external binary's presence and version.
+- diffy labels the diff3 base section `||||||| original` where `git merge-file -L base`
+  wrote `||||||| base`. Marked text is persisted in divergence records, so `line_merge`
+  relabels it to git's spelling and conflict output stays byte-compatible.
+- diffy appends a marker directly to an unterminated final line (`}=======`), which
+  hides it from marker parsing. When an input lacks a final newline and the merge
+  conflicts, `line_merge` retries with newline-normalized inputs. `tests/pure.rs` has
+  the regression test.
 
-**Fix:** do the 3-way line merge in-process. `diffy` and `gix-merge` are both
-`MIT OR Apache-2.0` and both expose base/left/right → merged-with-markers. Expect
-41 ms → well under 1 ms, and `uuid` drops out of the dependency list. **~2–3 days**,
-and it is the single highest-leverage change left in the project.
+Verified against the phase-0 corpora: `is_clean` parity 37/37 on the Rust corpus and
+122 byte-exact / 0 wrong on the multifile corpus, both unchanged from the subprocess
+baseline.
 
 ---
 
@@ -216,12 +225,13 @@ through the other two.
 
 ## 7. Upstream asks, in priority order
 
-1. **In-process line merge** (§4) — 2–3 d. Unblocks embedding in a hot path and makes
-   the "pure crate" claim true.
+1. ~~**In-process line merge** (§4) — 2–3 d.~~ **DONE.** 41 ms → 1.36 ms per call, no
+   subprocess, no temp files, no `git` on PATH. The "pure crate" claim is now true.
 2. **Thread `SymbolExtractor` through the `duplicates` and `arity` checks** (§2.3) — 1–2 d.
    Currently a silent false-negative for any host-supplied language.
-3. **Doc corrections** (§2) — 1 d. Especially the `git` runtime dependency and the
-   single-file vs set-wise distinction.
+3. **Doc corrections** (§2) — 1 d. The `git` runtime dependency is resolved in code and
+   the Requirements list now scopes `git` to the mirror and history import; the
+   single-file vs set-wise distinction is still the one worth fixing.
 4. **P1.1, the object store** — unchanged from IMPROVEMENTS, and now the *only* thing
    standing between `lat` and being a usable VCS. Everything else on that list is done
    or minor. If `lat`-as-a-product matters, this is the whole remaining project; if

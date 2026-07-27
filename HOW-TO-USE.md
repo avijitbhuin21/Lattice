@@ -21,7 +21,8 @@ tooling (GitHub, CI) keeps working unchanged.
 
 ### Requirements
 - Rust toolchain (the repo pins the version via `rust-toolchain.toml` — `rustup` picks it up automatically)
-- `git` on PATH (used by the mirror and history import)
+- `git` on PATH (used by the mirror and history import only — `lattice-merge`
+  merges in-process and needs neither `git` nor a writable temp dir)
 - Windows, macOS, or Linux
 
 ### Releases and versioning

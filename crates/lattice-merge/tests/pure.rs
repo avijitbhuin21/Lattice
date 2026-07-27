@@ -2,8 +2,44 @@
 //! no repository, no `.lat/` directory, no store.
 
 use lattice_merge::hidden::{merge_file_checked, merge_file_checked_with, SymbolExtractor};
+use lattice_merge::linemerge::{line_merge, parse_markers, Segment};
 use lattice_merge::{hidden_conflicts, merge_file, MergeStatus};
 use std::collections::BTreeSet;
+
+/// A final line without a newline must not have the next conflict marker
+/// appended to it: `parse_markers` only sees a marker that starts a line, so a
+/// glued `}=======` silently degrades the structural merge to a raw conflict.
+#[test]
+fn conflict_markers_start_a_line_when_an_input_lacks_a_final_newline() {
+    let base = "const a = 1;\n\nfunction x() {\n  return 0;\n}";
+    let left = "const a = 1;\n\nfunction x() {\n  return 1;\n}\n";
+    let right = "const a = 1;\n\nfunction x() {\n  return 2;\n}\n";
+
+    let (conflicts, text) = line_merge(base, left, right).expect("merge runs");
+    assert!(conflicts >= 1, "expected a conflict, got:\n{text}");
+
+    for marker in ["<<<<<<<", "|||||||", "=======", ">>>>>>>"] {
+        let mut from = 0;
+        let mut seen = false;
+        while let Some(offset) = text[from..].find(marker) {
+            let at = from + offset;
+            assert!(
+                at == 0 || text.as_bytes()[at - 1] == b'\n',
+                "{marker} does not start a line in:\n{text}"
+            );
+            seen = true;
+            from = at + marker.len();
+        }
+        assert!(seen, "{marker} missing from:\n{text}");
+    }
+
+    let conflicted = parse_markers(&text)
+        .into_iter()
+        .filter(|s| matches!(s, Segment::Conflict(_)))
+        .count();
+    assert_eq!(conflicted, 1, "parse_markers must see the hunk in:\n{text}");
+}
+
 
 /// Base/left/right triple where left deletes `helper` and right adds a
 /// reference to it — the T4 case that a text merge resolves silently.

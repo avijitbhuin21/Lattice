@@ -1,8 +1,16 @@
-//! Line-level 3-way merge via `git merge-file --diff3` plus conflict-marker
-//! parsing (port of `phase0/structural/linemerge.py`).
+//! In-process line-level 3-way merge plus conflict-marker parsing (port of
+//! `phase0/structural/linemerge.py`).
 
-use anyhow::{bail, Context, Result};
-use std::process::Command;
+use anyhow::{bail, Result};
+use diffy::{ConflictStyle, MergeOptions};
+use std::borrow::Cow;
+
+const MARKER_LEN: usize = 7;
+const OURS_MARKER: &str = "<<<<<<<";
+/// diffy labels the diff3 base section `original`; `git merge-file -L base` wrote
+/// `base`, and marked text is persisted in divergence records, so keep git's spelling.
+const DIFFY_BASE_LINE: &str = "\n||||||| original\n";
+const GIT_BASE_LINE: &str = "\n||||||| base\n";
 
 /// One conflict hunk with all three sides' lines.
 #[derive(Clone, Debug, PartialEq)]
@@ -19,27 +27,50 @@ pub enum Segment {
     Conflict(Hunk),
 }
 
-/// Run git's 3-way line merge; returns (conflict_count, diff3-marked output).
-pub fn line_merge(base: &str, left: &str, right: &str) -> Result<(i32, String)> {
-    let dir = std::env::temp_dir().join(format!("lat-merge-{}", uuid::Uuid::new_v4()));
-    std::fs::create_dir_all(&dir)?;
-    let (pb, pl, pr) = (dir.join("base"), dir.join("left"), dir.join("right"));
-    std::fs::write(&pb, base)?;
-    std::fs::write(&pl, left)?;
-    std::fs::write(&pr, right)?;
-    let out = Command::new("git")
-        .args(["merge-file", "--diff3", "-p", "-L", "ours", "-L", "base", "-L", "theirs"])
-        .arg(&pl)
-        .arg(&pb)
-        .arg(&pr)
-        .output()
-        .context("failed to spawn git merge-file")?;
-    std::fs::remove_dir_all(&dir).ok();
-    let code = out.status.code().unwrap_or(-1);
-    if code < 0 {
-        bail!("git merge-file failed: {}", String::from_utf8_lossy(&out.stderr));
+/// Three-way merge in diff3 style: `Ok` clean text, `Err` conflict-marked text.
+fn merge_diff3(base: &str, left: &str, right: &str) -> std::result::Result<String, String> {
+    MergeOptions::new()
+        .set_conflict_style(ConflictStyle::Diff3)
+        .set_conflict_marker_length(MARKER_LEN)
+        .merge(base, left, right)
+}
+
+/// The text with a final newline, so a last line lacking one cannot have the
+/// following conflict marker appended to it.
+fn with_final_newline(text: &str) -> Cow<'_, str> {
+    if text.is_empty() || text.ends_with('\n') {
+        Cow::Borrowed(text)
+    } else {
+        Cow::Owned(format!("{text}\n"))
     }
-    Ok((code, String::from_utf8_lossy(&out.stdout).into_owned()))
+}
+
+/// Run an in-process 3-way line merge; returns (conflict_count, diff3-marked output).
+pub fn line_merge(base: &str, left: &str, right: &str) -> Result<(i32, String)> {
+    let marked = match merge_diff3(base, left, right) {
+        Ok(clean) => return Ok((0, clean)),
+        Err(conflicted) => {
+            let unterminated =
+                [base, left, right].iter().any(|t| !t.is_empty() && !t.ends_with('\n'));
+            if unterminated {
+                match merge_diff3(
+                    &with_final_newline(base),
+                    &with_final_newline(left),
+                    &with_final_newline(right),
+                ) {
+                    Ok(clean) => return Ok((0, clean)),
+                    Err(reconflicted) => reconflicted,
+                }
+            } else {
+                conflicted
+            }
+        }
+    };
+    let conflicts = marked.lines().filter(|l| l.starts_with(OURS_MARKER)).count();
+    Ok((
+        i32::try_from(conflicts).unwrap_or(i32::MAX).max(1),
+        marked.replace(DIFFY_BASE_LINE, GIT_BASE_LINE),
+    ))
 }
 
 /// Split diff3-marked merge output into context segments and hunks.

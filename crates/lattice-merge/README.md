@@ -44,7 +44,8 @@ what the human actually committed. Run your build and tests on the result.
 
 ## Requirements
 
-`merge_file` shells out to `git merge-file --diff3` for the line-merge layer, so
-`git` must be on `PATH`.
+None beyond the Rust toolchain. The line-merge layer runs in-process on
+[`diffy`](https://crates.io/crates/diffy) — no `git` on `PATH`, no subprocess and
+no temp files.
 
 License: MIT OR Apache-2.0
