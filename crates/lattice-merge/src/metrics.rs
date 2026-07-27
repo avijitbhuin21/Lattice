@@ -16,7 +16,9 @@ macro_rules! counter {
             $name.load(Ordering::Relaxed)
         }
 
-        pub(crate) fn $bump_fn() {
+        /// Increment the counter. Public because `lattice-core` records the
+        /// store-side events into the same registry.
+        pub fn $bump_fn() {
             $name.fetch_add(1, Ordering::Relaxed);
         }
     };

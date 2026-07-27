@@ -2,7 +2,6 @@
 //! objects, merge algebra, snapshot engine, and Git interop.
 
 pub mod advisory;
-pub mod algebra;
 pub mod atomic;
 pub mod authtoken;
 pub mod capability;
@@ -16,12 +15,10 @@ pub mod format;
 pub mod fsutil;
 pub mod gate;
 pub mod gitio;
-pub mod hash;
 pub mod identity;
 pub mod knowledge;
 pub mod lockfile;
 pub mod merge_stack;
-pub mod metrics;
 pub mod object;
 pub mod pathcase;
 pub mod policy;
@@ -34,9 +31,11 @@ pub mod search;
 pub mod session;
 pub mod snapshot;
 pub mod store;
-pub mod symbols;
+pub mod symbol_store;
 pub mod sync;
 pub mod trust;
 pub mod workspace;
 
-pub use lattice_merge::{checks, hidden, linemerge, parsers, structural_merge};
+pub use lattice_merge::{
+    algebra, checks, hash, hidden, linemerge, metrics, parsers, structural_merge, symbols,
+};

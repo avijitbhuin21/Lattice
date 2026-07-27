@@ -5,11 +5,15 @@
 //! entry point is a function over `&str`, so a host can depend on this crate
 //! alone without a `.lat/` directory existing.
 
+pub mod algebra;
 pub mod checks;
+pub mod hash;
 pub mod hidden;
 pub mod linemerge;
+pub mod metrics;
 pub mod parsers;
 pub mod structural_merge;
+pub mod symbols;
 
 pub use checks::{arity_mismatches, duplicate_definitions, new_arity_mismatches, new_duplicate_definitions};
 pub use hidden::{

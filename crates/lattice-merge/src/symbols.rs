@@ -2,7 +2,6 @@
 //! survive renames and moves; matching runs body-hash rename/move detection.
 
 use crate::hash::Hash;
-use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use uuid::Uuid;
@@ -43,22 +42,6 @@ pub enum SymbolEvent {
 }
 
 impl SymbolTable {
-    /// Load the table from a JSON file, or start empty.
-    pub fn load(path: &std::path::Path) -> Result<Self> {
-        if path.exists() {
-            crate::metrics::bump_symbol_table_load();
-            Ok(serde_json::from_slice(&std::fs::read(path)?)?)
-        } else {
-            Ok(SymbolTable::default())
-        }
-    }
-
-    /// Persist the table as JSON.
-    pub fn save(&self, path: &std::path::Path) -> Result<()> {
-        std::fs::write(path, serde_json::to_vec_pretty(self)?)?;
-        Ok(())
-    }
-
     /// Find a live symbol by its stable id.
     pub fn get(&self, id: &str) -> Option<&Symbol> {
         self.symbols.iter().find(|s| s.id == id)
@@ -216,12 +199,27 @@ fn parse_with(grammar: &'static str, text: &str) -> Option<tree_sitter::Tree> {
     })
 }
 
+/// Grammar name for a file name, mirroring the CST grammar registry's
+/// extension table. Kept separate from `parsers::lang_for_path`, which maps
+/// `.tsx` to its own `tsx` language id; declaration extraction parses `.tsx`
+/// with the TypeScript grammar, and narrowing that would silently drop the
+/// symbol identities of every `.tsx` file.
+fn grammar_name(file_name: &str) -> Option<&'static str> {
+    match file_name.rsplit('.').next()? {
+        "rs" => Some("rust"),
+        "ts" | "tsx" | "mts" | "cts" => Some("typescript"),
+        "py" | "pyi" => Some("python"),
+        "js" | "mjs" | "cjs" | "jsx" => Some("javascript"),
+        _ => None,
+    }
+}
+
 /// Extract named top-level declarations from source text with tree-sitter.
 pub fn extract_decls(file_name: &str, text: &str) -> Vec<RawDecl> {
-    let Some(grammar) = crate::cst::grammar_for(file_name) else {
+    let Some(grammar) = grammar_name(file_name) else {
         return Vec::new();
     };
-    let Some(tree) = parse_with(grammar.name, text) else {
+    let Some(tree) = parse_with(grammar, text) else {
         return Vec::new();
     };
     crate::metrics::bump_decl_parse();

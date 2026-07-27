@@ -1601,6 +1601,7 @@ name = "lattice-merge"
 version = "0.2.0"
 dependencies = [
  "anyhow",
+ "blake3",
  "diffy",
  "proptest",
  "serde",
@@ -1610,6 +1611,7 @@ dependencies = [
  "tree-sitter-python",
  "tree-sitter-rust",
  "tree-sitter-typescript",
+ "uuid",
 ]
 
 [[package]]

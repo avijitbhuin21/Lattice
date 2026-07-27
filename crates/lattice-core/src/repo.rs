@@ -140,7 +140,7 @@ impl Repo {
 
     /// Load the persistent symbol table.
     pub fn symbols(&self) -> Result<SymbolTable> {
-        SymbolTable::load(&self.symbols_path())
+        crate::symbol_store::load(&self.symbols_path())
     }
 
     fn head_files(&self) -> Result<(Option<Hash>, FileMap)> {
@@ -383,7 +383,7 @@ impl Repo {
         let author = change.provenance.author.clone();
         let runtime = change.provenance.runtime.clone();
         let id = self.store.put(&Object::Change(Box::new(change)))?;
-        table.save(&self.symbols_path())?;
+        crate::symbol_store::save(&table, &self.symbols_path())?;
         crate::fsutil::append_line(&self.lat_dir().join("log"), &id.0)?;
         crate::fsutil::write_atomic(&self.lat_dir().join("HEAD"), format!("{id}\n").as_bytes())?;
         crate::events::emit(

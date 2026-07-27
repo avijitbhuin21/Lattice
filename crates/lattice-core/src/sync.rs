@@ -169,7 +169,7 @@ fn rebuild_symbols(repo: &Repo) -> Result<()> {
         })
         .collect();
     table.reconcile(&extracted);
-    table.save(&repo.lat_dir().join("symbols.json"))?;
+    crate::symbol_store::save(&table, &repo.lat_dir().join("symbols.json"))?;
     Ok(())
 }
 
