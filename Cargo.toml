@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/lattice-core", "crates/lattice-merge", "crates/lat", "crates/lattice-diff-wasm", "crates/agent-bench"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/avijitbhuin21/Lattice"
@@ -16,7 +16,7 @@ blake3 = "1"
 clap = { version = "4", features = ["derive"] }
 diffy = "0.4"
 fastcdc = "3"
-lattice-merge = { path = "crates/lattice-merge", version = "0.2.0" }
+lattice-merge = { path = "crates/lattice-merge", version = "0.3.0" }
 notify = "8"
 proptest = "1"
 reflink-copy = "0.1"

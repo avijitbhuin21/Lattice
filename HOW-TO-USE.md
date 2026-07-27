@@ -29,14 +29,14 @@ tooling (GitHub, CI) keeps working unchanged.
 
 Releases are cut as annotated git tags and published as GitHub Releases:
 <https://github.com/avijitbhuin21/Lattice/releases>. The current release is
-**v0.2.0**. Every crate in the workspace shares one version number.
+**v0.3.0**. Every crate in the workspace shares one version number.
 
 **Always pin to a tag.** `master` moves, and the `--json` payloads are only
 stable within a `schema` version.
 
 ### Build from source
 ```powershell
-git clone --branch v0.2.0 --depth 1 https://github.com/avijitbhuin21/Lattice.git
+git clone --branch v0.3.0 --depth 1 https://github.com/avijitbhuin21/Lattice.git
 cd Lattice
 cargo build --release -p lat
 ```
@@ -45,7 +45,7 @@ Put it on PATH, or have your app invoke it by absolute path.
 
 To move an existing clone onto the release:
 ```powershell
-git fetch --tags; git checkout v0.2.0
+git fetch --tags; git checkout v0.3.0
 ```
 
 ### Embedding options (pick one)
@@ -53,15 +53,15 @@ git fetch --tags; git checkout v0.2.0
 |---|---|---|
 | **CLI binary** | ship `lat`, shell out to it | any host language (Electron/TS, Python, …) |
 | **HTTP API** | run `lat serve --port 7420`, call JSON endpoints | IDE UI panels |
-| **Rust library** | `lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.2.0" }` | Rust hosts; full programmatic API |
-| **Merge only** | `lattice-merge = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.2.0" }` | hosts that want the merge + hidden-conflict engine without the store |
+| **Rust library** | `lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.3.0" }` | Rust hosts; full programmatic API |
+| **Merge only** | `lattice-merge = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.3.0" }` | hosts that want the merge + hidden-conflict engine without the store |
 
 Cargo resolves the package by name from the workspace at that tag, so no
 `package = ` key is needed. A worked example:
 
 ```toml
 [dependencies]
-lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.2.0" }
+lattice-core = { git = "https://github.com/avijitbhuin21/Lattice.git", tag = "v0.3.0" }
 ```
 
 `lattice-merge` is the pure layer: three-way structural merge and
