@@ -2,6 +2,7 @@
 name = "lattice-merge"
 version.workspace = true
 edition.workspace = true
+rust-version = "1.91"
 license.workspace = true
 repository.workspace = true
 description = "Pure three-way structural merge and hidden-conflict detection over source text, with no repository or on-disk format dependency"
@@ -19,7 +20,6 @@ tree-sitter-javascript.workspace = true
 tree-sitter-python.workspace = true
 tree-sitter-rust.workspace = true
 tree-sitter-typescript.workspace = true
-uuid.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true

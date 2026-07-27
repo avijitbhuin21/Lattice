@@ -17,10 +17,14 @@ pub mod parsers;
 pub mod structural_merge;
 pub mod symbols;
 
-pub use checks::{arity_mismatches, duplicate_definitions, new_arity_mismatches, new_duplicate_definitions};
+pub use checks::{
+    arity_mismatches, arity_mismatches_in, duplicate_definitions, duplicates_in,
+    new_arity_mismatches, new_duplicate_definitions, Arity, CallSite, Definition, Signature,
+};
+pub use engine_b::{merge_texts, SetMerge};
 pub use hidden::{
     hidden_conflicts, merge_file_checked, merge_file_checked_multibase, merge_files_checked,
-    CheckedMerge, SymbolExtractor, TreeSitterExtractor,
+    CheckCoverage, CheckedMerge, SymbolExtractor, TreeSitterExtractor,
 };
 pub use parsers::lang_for_path;
 pub use structural_merge::{merge_file, merge_file_idaware, MergeOutcome, MergeStatus};

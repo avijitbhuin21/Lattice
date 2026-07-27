@@ -4,7 +4,6 @@
 use crate::hash::Hash;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
-use uuid::Uuid;
 
 /// A declaration extracted from one file, before identity assignment.
 #[derive(Clone, Debug, PartialEq)]
@@ -12,6 +11,35 @@ pub struct RawDecl {
     pub name: String,
     pub kind: String,
     pub body_hash: Hash,
+}
+
+/// A symbol id derived from the declaration itself rather than drawn at random.
+///
+/// Reconciling a fresh table over the same texts must produce the same ids:
+/// anything keyed on them (the algebra's `State::decls`, for one) would
+/// otherwise iterate in a different order every run, making merges
+/// irreproducible. `nonce` disambiguates the rare case of two declarations
+/// sharing a path, kind, name *and* body hash.
+fn fresh_symbol_id(path: &str, decl: &RawDecl, taken: &HashSet<String>) -> String {
+    for nonce in 0u32.. {
+        let mut buf = Vec::new();
+        buf.extend_from_slice(path.as_bytes());
+        buf.push(0);
+        buf.extend_from_slice(decl.kind.as_bytes());
+        buf.push(0);
+        buf.extend_from_slice(decl.name.as_bytes());
+        buf.push(0);
+        buf.extend_from_slice(decl.body_hash.0.as_bytes());
+        if nonce > 0 {
+            buf.push(0);
+            buf.extend_from_slice(&nonce.to_le_bytes());
+        }
+        let id = Hash::of_bytes(&buf).0;
+        if !taken.contains(&id) {
+            return id;
+        }
+    }
+    unreachable!("u32 nonce space exhausted for one declaration")
 }
 
 /// A tracked symbol: identity is the `id`, everything else is metadata.
@@ -137,8 +165,10 @@ impl SymbolTable {
             still_new.push((path, decl));
         }
 
+        let mut taken: HashSet<String> = self.symbols.iter().map(|s| s.id.clone()).collect();
         for (path, decl) in still_new {
-            let id = Uuid::new_v4().to_string();
+            let id = fresh_symbol_id(&path, &decl, &taken);
+            taken.insert(id.clone());
             events.push(SymbolEvent::Added {
                 id: id.clone(),
                 path: path.clone(),

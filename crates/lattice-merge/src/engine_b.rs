@@ -272,12 +272,35 @@ pub struct SetMerge {
     pub hidden: BTreeSet<String>,
     /// Duplicate definitions and stale call arities the merge introduced.
     pub checks: BTreeSet<String>,
+    /// Merged paths a bundled grammar covered, so `hidden` and `checks` apply
+    /// to them. Every other merged path was line-merged only and carries no
+    /// structural guarantee — see [`SetMerge::unverified`].
+    pub structural: BTreeSet<String>,
 }
 
 impl SetMerge {
-    /// True when nothing needs a human: no conflicts, no hidden breakage.
+    /// True when nothing needs a human: no conflicts, no hidden breakage, no
+    /// failed check, and every merged file was structurally verified.
+    ///
+    /// A set containing even one file in an unsupported language is not clean,
+    /// because no structural claim can be made about that file. Hosts that want
+    /// a weaker policy should read `structural` / [`SetMerge::unverified`] and
+    /// decide explicitly.
     pub fn is_clean(&self) -> bool {
-        self.conflicts.is_empty() && self.hidden.is_empty() && self.checks.is_empty()
+        self.conflicts.is_empty()
+            && self.hidden.is_empty()
+            && self.checks.is_empty()
+            && self.unverified().is_empty()
+    }
+
+    /// Merged paths that received no structural analysis, only a line merge.
+    pub fn unverified(&self) -> BTreeSet<String> {
+        self.merged.keys().filter(|p| !self.structural.contains(*p)).cloned().collect()
+    }
+
+    /// Whether structural checks ran for `path`.
+    pub fn was_structurally_checked(&self, path: &str) -> bool {
+        self.structural.contains(path)
     }
 }
 
@@ -387,6 +410,12 @@ pub fn merge_texts(base: &TextMap, ours: &TextMap, theirs: &TextMap) -> SetMerge
                     .map(|a| format!("stale-call-arity: {a}")),
             );
         }
+        out.structural = out
+            .merged
+            .keys()
+            .filter(|p| lang_for_path(p).is_some_and(|l| LANGS.contains(&l)))
+            .cloned()
+            .collect();
     }
 
     out

@@ -76,21 +76,73 @@ let r = merge_file_checked(Some("rust"), base, left, right)?;
 
 r.is_clean();      // safe to accept unattended
 r.outcome.text;    // the merged text
-r.defects();       // flat labels: dangling:… / duplicate:… / arity:…
+r.defects();       // flat labels: dangling:… / duplicate:… / arity:… / unchecked:…
 ```
 
 `CheckedMerge` reports three separate defect sets that the merge *introduces*:
 `hidden` (names still referenced but no longer defined), `duplicates` (a name
 defined twice in one scope) and `arity` (call sites left at an argument count no
-signature accepts). `is_clean()` is true only when the merge is textually clean
-**and** all three are empty. Checks run only on a textually clean merge — a
-conflicted one already needs resolution.
+signature accepts). Checks run only on a textually clean merge — a conflicted one
+already needs resolution.
+
+It also reports `coverage: CheckCoverage { hidden, duplicates, arity }`, which
+records whether each check actually *ran*. For a language outside the five
+bundled grammars the parse never happens, so the sets come back empty — empty
+because nothing looked, not because nothing is wrong. `is_clean()` is therefore
+true only when the merge is textually clean, all three defect sets are empty,
+**and** `coverage.is_complete()`. A check that could not run appears in
+`defects()` as `unchecked:<name>`.
+
+```rust
+r.is_conflicted();            // textual conflict — defects() is meaningless here
+r.coverage.is_complete();     // every check actually ran
+```
+
+Two traps worth stating explicitly:
+
+- **`defects()` being empty does not mean clean.** Checks are skipped on a
+  conflicted merge, so a conflict reports zero defects. Branch on `is_clean()`,
+  or pair `defects()` with `is_conflicted()`.
+- **`lang: None` is not a safe default.** It line-merges with no structural
+  analysis at all. Prefer passing the real language and letting coverage tell you
+  what could not be checked.
 
 Also available: `merge_files_checked` (pools the checks across a whole file set,
 so a signature change in one file is compared against calls in another),
 `merge_file_checked_multibase` (criss-cross safety — accepts a clean result only
 if every candidate base agrees), and `merge_file_checked_with` for hosts that
 have their own symbol index and implement `SymbolExtractor`.
+
+#### Bringing your own languages
+
+`SymbolExtractor` has two required methods for hidden-conflict detection
+(`defined` / `referenced`) and three optional ones that back the other two
+checks. Each optional method returns `Option`, where `None` means *no opinion*
+and falls back to the bundled grammar for that language. So implementing only the
+two required methods still gets you full duplicate and arity coverage on the five
+bundled languages; coverage is reported missing only when your extractor and the
+bundled grammars both decline.
+
+Return `None`, not `Some(vec![])`, for a language you cannot analyse — an empty
+vector means *I looked and found nothing* and will be trusted. That distinction
+is what keeps `coverage` honest.
+
+```rust
+use lattice_merge::{CallSite, Definition, Signature, SymbolExtractor};
+
+impl SymbolExtractor for MyIndex {
+    fn defined(&self, lang: &str, text: &str) -> BTreeSet<String> { … }
+    fn referenced(&self, lang: &str, text: &str) -> BTreeSet<String> { … }
+
+    fn definitions(&self, lang: &str, text: &str) -> Option<Vec<Definition>> { … }
+    fn signatures(&self, lang: &str, text: &str)  -> Option<Vec<Signature>>  { … }
+    fn call_sites(&self, lang: &str, text: &str)  -> Option<Vec<CallSite>>   { … }
+}
+```
+
+You supply facts; the crate keeps the policy. The reducers that turn those facts
+into defects — `duplicates_in` and `arity_mismatches_in` — are public if you want
+to run them yourself.
 
 For a whole tree at once there is `engine_b::merge_texts`, which takes base,
 ours and theirs as `BTreeMap<String, String>` path→text maps:
@@ -99,15 +151,28 @@ ours and theirs as `BTreeMap<String, String>` path→text maps:
 use lattice_merge::engine_b::merge_texts;
 
 let result = merge_texts(&base, &ours, &theirs);
-result.is_clean();    // no conflicts, no hidden breakage, no failed checks
-result.merged;        // path -> merged text
-result.conflicts;     // path -> marked-up text
+result.is_clean();      // clean, structurally verified, no hidden breakage
+result.merged;          // path -> merged text
+result.conflicts;       // path -> marked-up text
+result.structural;      // paths that got grammar-level analysis
+result.unverified();    // merged paths that did NOT — line-merged only
 ```
+
+`merge_texts` uses the bundled grammars only (`engine_b::LANGS`: rust,
+typescript, tsx, python, javascript); it takes no extractor. Files outside that
+set are line-merged and appear in `unverified()`, and `is_clean()` requires
+`unverified()` to be empty. A host wanting "auto-accept what was structurally
+verified, escalate the rest" reads `structural` / `unverified()` directly rather
+than re-deriving the language of every path. Note that `strategies` is *not* the
+mechanism for this — it reports which merge tactics fired, which correlates with
+structural treatment but does not imply it.
 
 Unlike the per-file calls, this one derives stable symbol identities from the
 base itself, so it can compose a rename on one side with a body edit on the
 other, and a cross-file move with an in-place edit — cases a single-file merge
-has no way to see. Still no repository and no on-disk state.
+has no way to see. Identities are content-derived (blake3 over path, kind, name
+and body hash), so repeated calls on identical input are byte-identical. Still no
+repository and no on-disk state.
 
 
 ### Identity

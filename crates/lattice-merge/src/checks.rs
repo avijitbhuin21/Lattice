@@ -46,31 +46,60 @@ fn unique_def_kinds(lang: &str) -> &'static [&'static str] {
     }
 }
 
-/// Names defined twice under the same parent node, as `kind:name`.
-pub fn duplicate_definitions(lang: &str, text: &str) -> BTreeSet<String> {
-    let mut counts: BTreeMap<(usize, String, String), u32> = BTreeMap::new();
-    let Some(tree) = parse(lang, text) else {
-        return BTreeSet::new();
-    };
+/// One declaration, as the duplicate check needs to see it. `scope` only has
+/// to be consistent within a single text: two definitions are duplicates when
+/// their scope, kind and name all match.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Definition {
+    pub scope: String,
+    pub kind: String,
+    pub name: String,
+}
+
+/// Declarations of `text` that a repeated name would make illegal, or `None`
+/// when no bundled grammar covers `lang`.
+pub fn tree_definitions(lang: &str, text: &str) -> Option<Vec<Definition>> {
+    let tree = parse(lang, text)?;
     let src = text.as_bytes();
+    let mut out = Vec::new();
     let mut stack = vec![tree.root_node()];
     while let Some(node) = stack.pop() {
         let kind = node.kind();
         if unique_def_kinds(lang).contains(&kind) && !overloadable(kind) {
             if let (Some(name), Some(parent)) = (node.child_by_field_name("name"), node.parent()) {
-                let name = String::from_utf8_lossy(&src[name.byte_range()]).into_owned();
-                *counts.entry((parent.id(), kind.to_string(), name)).or_insert(0) += 1;
+                out.push(Definition {
+                    scope: parent.id().to_string(),
+                    kind: kind.to_string(),
+                    name: String::from_utf8_lossy(&src[name.byte_range()]).into_owned(),
+                });
             }
         }
         for i in 0..node.child_count() as u32 {
             stack.push(node.child(i).unwrap());
         }
     }
+    Some(out)
+}
+
+/// Names defined more than once in one scope, as `kind:name`. The caller
+/// decides which kinds are subject to the rule by what it puts in `defs`.
+pub fn duplicates_in(defs: &[Definition]) -> BTreeSet<String> {
+    let mut counts: BTreeMap<(&str, &str, &str), u32> = BTreeMap::new();
+    for def in defs {
+        *counts
+            .entry((def.scope.as_str(), def.kind.as_str(), def.name.as_str()))
+            .or_insert(0) += 1;
+    }
     counts
         .into_iter()
         .filter(|(_, count)| *count > 1)
         .map(|((_, kind, name), _)| format!("{kind}:{name}"))
         .collect()
+}
+
+/// Names defined twice under the same parent node, as `kind:name`.
+pub fn duplicate_definitions(lang: &str, text: &str) -> BTreeSet<String> {
+    tree_definitions(lang, text).map(|defs| duplicates_in(&defs)).unwrap_or_default()
 }
 
 /// Duplicate definitions the merged state has and the base did not, per file.
@@ -94,16 +123,35 @@ pub fn new_duplicate_definitions(
 
 /// The argument counts a callable accepts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Arity {
-    min: usize,
-    max: Option<usize>,
+pub struct Arity {
+    pub min: usize,
+    pub max: Option<usize>,
 }
 
 impl Arity {
     /// True when a call with `count` positional arguments fits this signature.
-    fn accepts(&self, count: usize) -> bool {
+    pub fn accepts(&self, count: usize) -> bool {
         count >= self.min && self.max.is_none_or(|max| count <= max)
     }
+
+    /// A signature this check cannot read, which therefore accepts anything.
+    pub fn any() -> Self {
+        Arity { min: 0, max: None }
+    }
+}
+
+/// One callable declaration: its name and the argument counts it accepts.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Signature {
+    pub name: String,
+    pub arity: Arity,
+}
+
+/// One call site: the callee name and its positional argument count.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CallSite {
+    pub name: String,
+    pub args: usize,
 }
 
 /// Parameter-list node kind for a language's callable declarations.
@@ -165,36 +213,32 @@ fn is_method(node: tree_sitter::Node) -> bool {
     false
 }
 
-/// Accepted argument counts per callable name across the given texts.
-fn signatures(lang: &str, texts: &[&str]) -> BTreeMap<String, Vec<Arity>> {
-    let mut out: BTreeMap<String, Vec<Arity>> = BTreeMap::new();
-    for text in texts {
-        let Some(tree) = parse(lang, text) else { continue };
-        let src = text.as_bytes();
-        let mut stack = vec![tree.root_node()];
-        while let Some(node) = stack.pop() {
-            if callable_kinds(lang).contains(&node.kind()) && !is_method(node) {
-                let name = node.child_by_field_name("name");
-                let params = node
-                    .child_by_field_name("parameters")
-                    .filter(|p| p.kind() == params_kind(lang));
-                if let (Some(name), Some(params)) = (name, params) {
-                    let name = String::from_utf8_lossy(&src[name.byte_range()]).into_owned();
-                    match count_params(lang, params) {
-                        Some(arity) => out.entry(name).or_default().push(arity),
-                        // Unreadable signature: accept anything for that name.
-                        None => {
-                            out.entry(name).or_default().push(Arity { min: 0, max: None });
-                        }
-                    }
-                }
-            }
-            for i in 0..node.child_count() as u32 {
-                stack.push(node.child(i).unwrap());
+/// Callable declarations in `text`, or `None` when no bundled grammar covers
+/// `lang`.
+pub fn tree_signatures(lang: &str, text: &str) -> Option<Vec<Signature>> {
+    let tree = parse(lang, text)?;
+    let src = text.as_bytes();
+    let mut out = Vec::new();
+    let mut stack = vec![tree.root_node()];
+    while let Some(node) = stack.pop() {
+        if callable_kinds(lang).contains(&node.kind()) && !is_method(node) {
+            let name = node.child_by_field_name("name");
+            let params = node
+                .child_by_field_name("parameters")
+                .filter(|p| p.kind() == params_kind(lang));
+            if let (Some(name), Some(params)) = (name, params) {
+                out.push(Signature {
+                    name: String::from_utf8_lossy(&src[name.byte_range()]).into_owned(),
+                    // An unreadable parameter list must not manufacture a mismatch.
+                    arity: count_params(lang, params).unwrap_or_else(Arity::any),
+                });
             }
         }
+        for i in 0..node.child_count() as u32 {
+            stack.push(node.child(i).unwrap());
+        }
     }
-    out
+    Some(out)
 }
 
 /// Call-expression node kind for a language.
@@ -227,26 +271,43 @@ fn count_args(node: tree_sitter::Node) -> Option<usize> {
     Some(count)
 }
 
-/// Plain-name calls with their positional argument counts.
-fn call_sites(lang: &str, texts: &[&str]) -> Vec<(String, usize)> {
+/// Plain-name calls in `text` with their positional argument counts, or `None`
+/// when no bundled grammar covers `lang`.
+pub fn tree_call_sites(lang: &str, text: &str) -> Option<Vec<CallSite>> {
+    let tree = parse(lang, text)?;
+    let src = text.as_bytes();
     let mut out = Vec::new();
-    for text in texts {
-        let Some(tree) = parse(lang, text) else { continue };
-        let src = text.as_bytes();
-        let mut stack = vec![tree.root_node()];
-        while let Some(node) = stack.pop() {
-            if node.kind() == call_kind(lang) {
-                let callee = node.child_by_field_name("function");
-                if let Some(callee) = callee.filter(|c| c.kind() == "identifier") {
-                    let name = String::from_utf8_lossy(&src[callee.byte_range()]).into_owned();
-                    if let Some(count) = count_args(node) {
-                        out.push((name, count));
-                    }
+    let mut stack = vec![tree.root_node()];
+    while let Some(node) = stack.pop() {
+        if node.kind() == call_kind(lang) {
+            let callee = node.child_by_field_name("function");
+            if let Some(callee) = callee.filter(|c| c.kind() == "identifier") {
+                let name = String::from_utf8_lossy(&src[callee.byte_range()]).into_owned();
+                if let Some(args) = count_args(node) {
+                    out.push(CallSite { name, args });
                 }
             }
-            for i in 0..node.child_count() as u32 {
-                stack.push(node.child(i).unwrap());
-            }
+        }
+        for i in 0..node.child_count() as u32 {
+            stack.push(node.child(i).unwrap());
+        }
+    }
+    Some(out)
+}
+
+/// Call sites whose argument count no signature of the same name accepts, as
+/// `name/argc`. A name with no signature at all is not reported: it may be
+/// defined somewhere the caller did not supply.
+pub fn arity_mismatches_in(sigs: &[Signature], calls: &[CallSite]) -> BTreeSet<String> {
+    let mut by_name: BTreeMap<&str, Vec<Arity>> = BTreeMap::new();
+    for sig in sigs {
+        by_name.entry(sig.name.as_str()).or_default().push(sig.arity);
+    }
+    let mut out = BTreeSet::new();
+    for call in calls {
+        let Some(arities) = by_name.get(call.name.as_str()) else { continue };
+        if !arities.iter().any(|a| a.accepts(call.args)) {
+            out.insert(format!("{}/{}", call.name, call.args));
         }
     }
     out
@@ -255,15 +316,13 @@ fn call_sites(lang: &str, texts: &[&str]) -> Vec<(String, usize)> {
 /// Call sites in `texts` whose argument count no declaration in `texts`
 /// accepts, as `name/argc`. Cross-file: definitions and calls are pooled.
 pub fn arity_mismatches(lang: &str, texts: &[&str]) -> BTreeSet<String> {
-    let sigs = signatures(lang, texts);
-    let mut out = BTreeSet::new();
-    for (name, count) in call_sites(lang, texts) {
-        let Some(arities) = sigs.get(&name) else { continue };
-        if !arities.iter().any(|a| a.accepts(count)) {
-            out.insert(format!("{name}/{count}"));
-        }
+    let mut sigs = Vec::new();
+    let mut calls = Vec::new();
+    for text in texts {
+        sigs.extend(tree_signatures(lang, text).unwrap_or_default());
+        calls.extend(tree_call_sites(lang, text).unwrap_or_default());
     }
-    out
+    arity_mismatches_in(&sigs, &calls)
 }
 
 /// Arity mismatches the merged state has and the base did not.

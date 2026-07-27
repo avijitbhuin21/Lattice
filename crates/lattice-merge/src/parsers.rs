@@ -28,6 +28,12 @@ fn language(lang: &str) -> Option<tree_sitter::Language> {
     }
 }
 
+/// Whether a bundled grammar covers `lang`. Callers that must not silently
+/// skip a structural check should gate on this.
+pub fn supported(lang: &str) -> bool {
+    language(lang).is_some()
+}
+
 /// Parse source text with the named grammar.
 pub fn parse(lang: &str, text: &str) -> Option<tree_sitter::Tree> {
     PARSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
