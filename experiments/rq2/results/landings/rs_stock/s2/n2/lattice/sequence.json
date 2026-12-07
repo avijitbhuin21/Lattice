@@ -1,0 +1,71 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 2,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "bulk_discount",
+    "rename_add_item"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "bulk_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "bulk_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_add_item",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "rust:dangling:add_item"
+      ],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 13957,
+        "completion_tokens": 650,
+        "cost": 0.0014372624999999997
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "bulk_discount": true,
+          "rename_add_item": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "bulk_discount": true,
+      "rename_add_item": true
+    },
+    "markers": false
+  }
+}

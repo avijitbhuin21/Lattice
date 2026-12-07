@@ -1,0 +1,1 @@
+Add a method `listBookingsByCustomer(customer: string): Booking[]` to `BookingService` (src/booking.ts). It must return all bookings (confirmed and cancelled, across all events) whose `customer` field is exactly equal to the given string, sorted ascending by `createdAt`.

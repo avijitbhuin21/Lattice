@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 1,
+  "issue": "waive_fine",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 12,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 24846,
+    "completion_tokens": 1681,
+    "cost": 0.0017421100000000003
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "waive_fine": true
+    }
+  },
+  "unchanged": false
+}

@@ -1,0 +1,60 @@
+{
+  "group": "ext_py_library",
+  "lang": "python",
+  "seed": 0,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "list_overdue_loans",
+    "export_loans_csv"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "list_overdue_loans",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "list_overdue_loans": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "export_loans_csv",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "list_overdue_loans": true,
+          "export_loans_csv": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "list_overdue_loans": true,
+      "export_loans_csv": true
+    },
+    "markers": false
+  }
+}

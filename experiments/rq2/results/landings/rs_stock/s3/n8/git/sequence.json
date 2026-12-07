@@ -1,0 +1,279 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 3,
+  "n": 8,
+  "tool": "git",
+  "order": [
+    "rename_price_str",
+    "report",
+    "bulk_discount",
+    "discontinue",
+    "seed",
+    "rename_add_item",
+    "valuation",
+    "restock"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_price_str",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 14,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 17329,
+        "completion_tokens": 1064,
+        "cost": 0.0013131425
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "bulk_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true,
+          "bulk_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "discontinue",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 29104,
+        "completion_tokens": 6239,
+        "cost": 0.0036662299999999995
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true,
+          "bulk_discount": true,
+          "discontinue": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 4,
+      "issue": "seed",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs",
+        "src/lib.rs",
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 16262,
+        "completion_tokens": 993,
+        "cost": 0.001155205
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true,
+          "bulk_discount": true,
+          "discontinue": true,
+          "seed": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 5,
+      "issue": "rename_add_item",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "rename_price_str": false,
+          "report": false,
+          "bulk_discount": false,
+          "discontinue": false,
+          "seed": false,
+          "rename_add_item": false
+        }
+      },
+      "broken_issues": [
+        "rename_price_str",
+        "report",
+        "bulk_discount",
+        "discontinue",
+        "seed",
+        "rename_add_item"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 6,
+      "issue": "valuation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs",
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 11,
+        "tool_calls": 16,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 46981,
+        "completion_tokens": 3028,
+        "cost": 0.0026427100000000004
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true,
+          "bulk_discount": true,
+          "discontinue": true,
+          "seed": true,
+          "rename_add_item": true,
+          "valuation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 7,
+      "issue": "restock",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs",
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 11,
+        "tool_calls": 18,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 72132,
+        "completion_tokens": 9103,
+        "cost": 0.00722151
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true,
+          "bulk_discount": true,
+          "discontinue": true,
+          "seed": true,
+          "rename_add_item": true,
+          "valuation": true,
+          "restock": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_price_str": true,
+      "report": true,
+      "bulk_discount": true,
+      "discontinue": true,
+      "seed": true,
+      "rename_add_item": true,
+      "valuation": true,
+      "restock": true
+    },
+    "markers": false
+  }
+}

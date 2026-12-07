@@ -1,0 +1,4 @@
+{"t": 1796650827.1, "secs": 255.1, "phase": "author", "group": "ext_py_library", "model": "anthropic/claude-sonnet-5", "prompt_tokens": 563, "completion_tokens": 37320, "cached_tokens": 0, "cost": 0.374326}
+{"t": 1796650861.8, "secs": 289.7, "phase": "author", "group": "ext_rs_grades", "model": "anthropic/claude-sonnet-5", "prompt_tokens": 569, "completion_tokens": 41354, "cached_tokens": 0, "cost": 0.414678}
+{"t": 1796650862.0, "secs": 289.9, "phase": "author", "group": "ext_ts_events", "model": "anthropic/claude-sonnet-5", "prompt_tokens": 602, "completion_tokens": 40317, "cached_tokens": 0, "cost": 0.404374}
+{"t": 1796651642.7, "secs": 382.5, "phase": "author", "group": "ext_ts_events", "model": "anthropic/claude-sonnet-5", "prompt_tokens": 602, "completion_tokens": 53078, "cached_tokens": 0, "cost": 0.531984}

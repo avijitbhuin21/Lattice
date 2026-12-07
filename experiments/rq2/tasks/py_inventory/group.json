@@ -1,0 +1,2 @@
+{"lang": "python", "title": "Inventory and orders",
+ "issues": ["discount", "tax", "rename_take", "cancel", "low_stock", "set_price", "bulk_take", "summary"]}

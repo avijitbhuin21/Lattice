@@ -1,0 +1,118 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 4,
+  "n": 4,
+  "tool": "mergiraf",
+  "order": [
+    "restock",
+    "report",
+    "valuation",
+    "seed"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "restock",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "valuation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12754,
+        "completion_tokens": 757,
+        "cost": 0.0013774600000000003
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true,
+          "valuation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "seed",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true,
+          "valuation": true,
+          "seed": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "restock": true,
+      "report": true,
+      "valuation": true,
+      "seed": true
+    },
+    "markers": false
+  }
+}

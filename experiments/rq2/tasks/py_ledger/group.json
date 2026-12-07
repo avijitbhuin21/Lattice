@@ -1,0 +1,2 @@
+{"lang": "python", "title": "Ledger with a command interface",
+ "issues": ["rename_fmt", "statement", "rename_debit", "transfer", "close", "interest", "export_csv", "overdraft"]}

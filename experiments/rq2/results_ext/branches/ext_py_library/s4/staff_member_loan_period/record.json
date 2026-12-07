@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 4,
+  "issue": "staff_member_loan_period",
+  "agent": {
+    "turns": 14,
+    "tool_calls": 14,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 36105,
+    "completion_tokens": 1772,
+    "cost": 0.00359996
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "staff_member_loan_period": true
+    }
+  },
+  "unchanged": false
+}

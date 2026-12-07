@@ -1,0 +1,22 @@
+{
+  "group": "ext_rs_grades",
+  "seed": 3,
+  "issue": "unique_assignment_names",
+  "agent": {
+    "turns": 11,
+    "tool_calls": 14,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 41961,
+    "completion_tokens": 3194,
+    "cost": 0.0035663199999999996
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "unique_assignment_names": true
+    }
+  },
+  "unchanged": false
+}

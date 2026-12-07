@@ -1,0 +1,141 @@
+{
+  "group": "ts_todo",
+  "lang": "typescript",
+  "seed": 2,
+  "n": 4,
+  "tool": "lattice",
+  "order": [
+    "remove",
+    "priority",
+    "rename_due",
+    "overdue"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "remove",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "remove": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "priority",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 10067,
+        "completion_tokens": 986,
+        "cost": 0.00133408
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "remove": true,
+          "priority": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "rename_due",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12731,
+        "completion_tokens": 582,
+        "cost": 0.001031858
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "remove": true,
+          "priority": true,
+          "rename_due": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "overdue",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts",
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 11,
+        "tool_calls": 16,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 43900,
+        "completion_tokens": 2425,
+        "cost": 0.004150238499999999
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "remove": true,
+          "priority": true,
+          "rename_due": true,
+          "overdue": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "remove": true,
+      "priority": true,
+      "rename_due": true,
+      "overdue": true
+    },
+    "markers": false
+  }
+}

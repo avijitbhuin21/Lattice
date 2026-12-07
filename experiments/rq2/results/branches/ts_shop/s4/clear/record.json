@@ -1,0 +1,22 @@
+{
+  "group": "ts_shop",
+  "seed": 4,
+  "issue": "clear",
+  "agent": {
+    "turns": 6,
+    "tool_calls": 10,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 7604,
+    "completion_tokens": 570,
+    "cost": 0.0008599889999999999
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "clear": true
+    }
+  },
+  "unchanged": false
+}

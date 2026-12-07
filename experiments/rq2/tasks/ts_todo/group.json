@@ -1,0 +1,2 @@
+{"lang": "typescript", "title": "Task board with a command interface",
+ "issues": ["rename_due", "agenda", "rename_create", "import_lines", "priority", "remove", "overdue", "export_md"]}

@@ -1,0 +1,22 @@
+{
+  "group": "py_inventory",
+  "seed": 0,
+  "issue": "rename_take",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 11,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 10023,
+    "completion_tokens": 597,
+    "cost": 0.000769218
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_take": true
+    }
+  },
+  "unchanged": false
+}

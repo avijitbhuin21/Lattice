@@ -1,0 +1,22 @@
+{
+  "group": "rs_bank",
+  "seed": 4,
+  "issue": "export_csv",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 14,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 14670,
+    "completion_tokens": 1452,
+    "cost": 0.001631838
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "export_csv": true
+    }
+  },
+  "unchanged": false
+}

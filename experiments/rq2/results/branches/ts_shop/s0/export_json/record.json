@@ -1,0 +1,22 @@
+{
+  "group": "ts_shop",
+  "seed": 0,
+  "issue": "export_json",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 15072,
+    "completion_tokens": 1045,
+    "cost": 0.00165656
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "export_json": true
+    }
+  },
+  "unchanged": false
+}

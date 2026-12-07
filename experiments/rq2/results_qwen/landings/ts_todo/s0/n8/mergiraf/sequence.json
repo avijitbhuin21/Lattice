@@ -1,0 +1,257 @@
+{
+  "group": "ts_todo",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 8,
+  "tool": "mergiraf",
+  "order": [
+    "import_lines",
+    "priority",
+    "export_md",
+    "overdue",
+    "remove",
+    "rename_due",
+    "agenda",
+    "rename_create"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "import_lines",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "priority",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 7,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 17268,
+        "completion_tokens": 1364,
+        "cost": 0.00278896
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": true,
+          "priority": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "export_md",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts",
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 18969,
+        "completion_tokens": 2212,
+        "cost": 0.00361388
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": true,
+          "priority": true,
+          "export_md": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "overdue",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": true,
+          "priority": true,
+          "export_md": true,
+          "overdue": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 4,
+      "issue": "remove",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": true,
+          "priority": true,
+          "export_md": true,
+          "overdue": true,
+          "remove": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 5,
+      "issue": "rename_due",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "import_lines": false,
+          "priority": false,
+          "export_md": false,
+          "overdue": false,
+          "remove": false,
+          "rename_due": false
+        }
+      },
+      "broken_issues": [
+        "import_lines",
+        "priority",
+        "export_md",
+        "overdue",
+        "remove",
+        "rename_due"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 6,
+      "issue": "agenda",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts",
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 15,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 82079,
+        "completion_tokens": 5300,
+        "cost": 0.01149748
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": true,
+          "priority": true,
+          "export_md": true,
+          "overdue": true,
+          "remove": true,
+          "rename_due": true,
+          "agenda": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 7,
+      "issue": "rename_create",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "import_lines": false,
+          "priority": true,
+          "export_md": true,
+          "overdue": true,
+          "remove": true,
+          "rename_due": true,
+          "agenda": true,
+          "rename_create": true
+        }
+      },
+      "broken_issues": [
+        "import_lines"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "import_lines": false,
+      "priority": true,
+      "export_md": true,
+      "overdue": true,
+      "remove": true,
+      "rename_due": true,
+      "agenda": true,
+      "rename_create": true
+    },
+    "markers": false
+  }
+}

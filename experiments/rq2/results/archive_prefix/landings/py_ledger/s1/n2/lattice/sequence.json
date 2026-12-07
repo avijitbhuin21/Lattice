@@ -1,0 +1,71 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 1,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "rename_fmt",
+    "export_csv"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "export_csv",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "cli.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12179,
+        "completion_tokens": 1207,
+        "cost": 0.0017205425
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_fmt": true,
+          "export_csv": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_fmt": true,
+      "export_csv": true
+    },
+    "markers": false
+  }
+}

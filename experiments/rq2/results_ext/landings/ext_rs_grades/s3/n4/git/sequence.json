@@ -1,0 +1,135 @@
+{
+  "group": "ext_rs_grades",
+  "lang": "rust",
+  "seed": 3,
+  "n": 4,
+  "tool": "git",
+  "order": [
+    "missing_scores_as_zero",
+    "assignment_stats",
+    "csv_export",
+    "top_student"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "missing_scores_as_zero",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "missing_scores_as_zero": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "assignment_stats",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "missing_scores_as_zero": true,
+          "assignment_stats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "csv_export",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/gradebook.rs",
+        "tests/integration_test.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 9,
+        "tool_calls": 20,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 83752,
+        "completion_tokens": 16044,
+        "cost": 0.01272048
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "missing_scores_as_zero": true,
+          "assignment_stats": true,
+          "csv_export": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "top_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/integration_test.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 12,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 137515,
+        "completion_tokens": 76422,
+        "cost": 0.045667219999999994
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "missing_scores_as_zero": false,
+          "assignment_stats": false,
+          "csv_export": false,
+          "top_student": false
+        }
+      },
+      "broken_issues": [
+        "missing_scores_as_zero",
+        "assignment_stats",
+        "csv_export",
+        "top_student"
+      ],
+      "visible_broken": true,
+      "outcome": "refused_broken"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "missing_scores_as_zero": false,
+      "assignment_stats": false,
+      "csv_export": false,
+      "top_student": false
+    },
+    "markers": true
+  }
+}

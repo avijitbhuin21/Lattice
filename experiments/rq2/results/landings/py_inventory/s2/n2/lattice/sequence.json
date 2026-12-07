@@ -1,0 +1,60 @@
+{
+  "group": "py_inventory",
+  "lang": "python",
+  "seed": 2,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "discount",
+    "summary"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "summary",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true,
+          "summary": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "discount": true,
+      "summary": true
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "group": "ts_todo",
+  "seed": 2,
+  "issue": "import_lines",
+  "agent": {
+    "turns": 13,
+    "tool_calls": 17,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 30608,
+    "completion_tokens": 6536,
+    "cost": 0.0033266629999999997
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "import_lines": true
+    }
+  },
+  "unchanged": false
+}

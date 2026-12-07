@@ -1,0 +1,141 @@
+{
+  "group": "rs_bank",
+  "lang": "rust",
+  "seed": 2,
+  "n": 4,
+  "tool": "lattice",
+  "order": [
+    "statement",
+    "rename_fmt",
+    "export_csv",
+    "interest"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "statement",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 14,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 19654,
+        "completion_tokens": 1531,
+        "cost": 0.0026023920000000002
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true,
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "export_csv",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs",
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 12,
+        "tool_calls": 24,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 53462,
+        "completion_tokens": 3401,
+        "cost": 0.003449348
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true,
+          "rename_fmt": true,
+          "export_csv": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "interest",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 17775,
+        "completion_tokens": 1612,
+        "cost": 0.0020055389999999998
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true,
+          "rename_fmt": true,
+          "export_csv": true,
+          "interest": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "statement": true,
+      "rename_fmt": true,
+      "export_csv": true,
+      "interest": true
+    },
+    "markers": false
+  }
+}

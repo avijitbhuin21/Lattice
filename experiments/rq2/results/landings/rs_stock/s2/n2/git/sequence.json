@@ -1,0 +1,60 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 2,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "bulk_discount",
+    "rename_add_item"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "bulk_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "bulk_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_add_item",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "bulk_discount": true,
+          "rename_add_item": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "bulk_discount": true,
+      "rename_add_item": true
+    },
+    "markers": false
+  }
+}

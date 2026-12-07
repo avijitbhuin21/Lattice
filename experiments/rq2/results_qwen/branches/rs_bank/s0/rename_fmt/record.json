@@ -1,0 +1,22 @@
+{
+  "group": "rs_bank",
+  "seed": 0,
+  "issue": "rename_fmt",
+  "agent": {
+    "turns": 15,
+    "tool_calls": 15,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 37430,
+    "completion_tokens": 971,
+    "cost": 0.003886
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_fmt": true
+    }
+  },
+  "unchanged": false
+}

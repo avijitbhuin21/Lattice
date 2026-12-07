@@ -1,0 +1,1 @@
+In `BookingService.bookSeats(eventId, seatIds, customer)` (src/booking.ts), validate the `customer` argument: if `customer.trim().length === 0` (empty or whitespace-only), throw `new Error('Customer name is required')` before any seats are looked up, validated, or mutated. No seat status may change when this error is thrown.

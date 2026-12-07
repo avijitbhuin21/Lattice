@@ -1,0 +1,22 @@
+{
+  "group": "rs_stock",
+  "seed": 0,
+  "issue": "bulk_discount",
+  "agent": {
+    "turns": 10,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 21401,
+    "completion_tokens": 2194,
+    "cost": 0.0026226950000000004
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "bulk_discount": true
+    }
+  },
+  "unchanged": false
+}

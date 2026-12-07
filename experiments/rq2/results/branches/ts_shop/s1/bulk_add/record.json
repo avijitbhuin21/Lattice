@@ -1,0 +1,22 @@
+{
+  "group": "ts_shop",
+  "seed": 1,
+  "issue": "bulk_add",
+  "agent": {
+    "turns": 14,
+    "tool_calls": 18,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 33733,
+    "completion_tokens": 2987,
+    "cost": 0.0029899300000000005
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "bulk_add": true
+    }
+  },
+  "unchanged": false
+}

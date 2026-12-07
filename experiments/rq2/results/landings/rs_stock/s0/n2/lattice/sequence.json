@@ -1,0 +1,71 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 0,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "valuation",
+    "seed"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "valuation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "valuation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "seed",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12475,
+        "completion_tokens": 929,
+        "cost": 0.001275702
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "valuation": true,
+          "seed": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "valuation": true,
+      "seed": true
+    },
+    "markers": false
+  }
+}

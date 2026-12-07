@@ -1,0 +1,123 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 3,
+  "n": 4,
+  "tool": "git",
+  "order": [
+    "seat_limit",
+    "refund_fee",
+    "revenue_report",
+    "partial_cancellation"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "seat_limit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_limit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "refund_fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_limit": true,
+          "refund_fee": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "revenue_report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_limit": true,
+          "refund_fee": true,
+          "revenue_report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "partial_cancellation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/ticketing.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 16,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 140515,
+        "completion_tokens": 44963,
+        "cost": 0.02527319
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "seat_limit": false,
+          "refund_fee": false,
+          "revenue_report": false,
+          "partial_cancellation": false
+        }
+      },
+      "broken_issues": [
+        "seat_limit",
+        "refund_fee",
+        "revenue_report",
+        "partial_cancellation"
+      ],
+      "visible_broken": true,
+      "outcome": "refused_broken"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "seat_limit": false,
+      "refund_fee": false,
+      "revenue_report": false,
+      "partial_cancellation": false
+    },
+    "markers": true
+  }
+}

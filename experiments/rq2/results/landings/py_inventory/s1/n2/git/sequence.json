@@ -1,0 +1,60 @@
+{
+  "group": "py_inventory",
+  "lang": "python",
+  "seed": 1,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "low_stock",
+    "discount"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "low_stock",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "low_stock": true,
+      "discount": true
+    },
+    "markers": false
+  }
+}

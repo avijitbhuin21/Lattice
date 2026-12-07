@@ -1,0 +1,131 @@
+{
+  "group": "rs_bank",
+  "lang": "rust",
+  "seed": 0,
+  "n": 4,
+  "tool": "git",
+  "order": [
+    "statement",
+    "freeze",
+    "fee",
+    "transfer"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "statement",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "freeze",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true,
+          "freeze": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/bank.rs",
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 9,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 43982,
+        "completion_tokens": 10019,
+        "cost": 0.0055020519999999995
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true,
+          "freeze": true,
+          "fee": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "transfer",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs",
+        "src/lib.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 16701,
+        "completion_tokens": 1187,
+        "cost": 0.00197579
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true,
+          "freeze": true,
+          "fee": true,
+          "transfer": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "statement": true,
+      "freeze": true,
+      "fee": true,
+      "transfer": true
+    },
+    "markers": false
+  }
+}

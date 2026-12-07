@@ -1,0 +1,71 @@
+{
+  "group": "ts_todo",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "import_lines",
+    "priority"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "import_lines",
+      "branch_solved": false,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": false
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "priority",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 19054,
+        "completion_tokens": 1959,
+        "cost": 0.0030064
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": false,
+          "priority": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "import_lines": false,
+      "priority": true
+    },
+    "markers": false
+  }
+}

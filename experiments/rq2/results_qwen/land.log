@@ -1,0 +1,398 @@
+model=qwen/qwen3-coder-next spent_so_far=$0.2037 budget=$15.0
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 2, 'mergiraf']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 2, 'git']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 2, 'lattice']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 4, 'git']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 4, 'mergiraf']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 4, 'lattice']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 8, 'git']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 8, 'mergiraf']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_py_library'), 0, 8, 'lattice']:
+e/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_py_library/s0/list_overdue_loans/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 2, 'mergiraf']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 2, 'lattice']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 2, 'git']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 4, 'git']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 4, 'lattice']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 4, 'mergiraf']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 8, 'mergiraf']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 8, 'lattice']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+ERROR [PosixPath('/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/tasks/ext_rs_grades'), 0, 8, 'git']:
+rive/tools/python/python/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/run.py", line 139, in land_sequence
+    rec = json.loads((branch_dir(group, seed, iid) / "record.json").read_text())
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/AcasisSSDDrive/tools/python/python/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/results_qwen/branches/ext_rs_grades/s0/assignment_stats/record.json'
+
+landings/py_inventory/s0/n2/lattice: ['clean_ok', 'clean_ok']
+landings/py_inventory/s0/n2/git: ['clean_ok', 'clean_ok']
+landings/py_inventory/s0/n2/mergiraf: ['clean_ok', 'clean_ok']
+landings/py_inventory/s0/n4/mergiraf: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok']
+landings/py_inventory/s0/n4/git: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok']
+landings/py_inventory/s0/n4/lattice: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok']
+landings/py_inventory/s0/n8/mergiraf: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok', 'clean_ok', 'refused_ok', 'refused_ok', 'refused_ok']
+landings/py_ledger/s0/n2/git: ['clean_ok', 'clean_ok']
+landings/py_ledger/s0/n2/mergiraf: ['clean_ok', 'clean_ok']
+landings/py_ledger/s0/n2/lattice: ['clean_ok', 'clean_ok']
+landings/py_inventory/s0/n8/git: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok', 'refused_ok', 'refused_ok', 'refused_ok', 'refused_ok']
+landings/py_inventory/s0/n8/lattice: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok', 'refused_ok', 'refused_ok', 'refused_ok', 'refused_ok']
+landings/py_ledger/s0/n4/mergiraf: ['clean_ok', 'clean_ok', 'WRONG', 'refused_ok']
+landings/py_ledger/s0/n4/git: ['clean_ok', 'clean_ok', 'WRONG', 'refused_ok']
+landings/py_ledger/s0/n4/lattice: ['clean_ok', 'clean_ok', 'refused_ok', 'refused_ok']
+landings/py_ledger/s0/n8/mergiraf: ['clean_ok', 'clean_ok', 'WRONG', 'refused_ok', 'refused_ok', 'WRONG', 'refused_broken', 'clean_ok']
+landings/py_ledger/s0/n8/git: ['clean_ok', 'clean_ok', 'WRONG', 'refused_ok', 'refused_ok', 'WRONG', 'refused_broken', 'clean_ok']
+landings/rs_bank/s0/n2/mergiraf: ['clean_ok', 'clean_ok']
+landings/rs_bank/s0/n2/lattice: ['clean_ok', 'clean_ok']
+landings/py_ledger/s0/n8/lattice: ['clean_ok', 'clean_ok', 'refused_ok', 'refused_ok', 'refused_ok', 'refused_ok', 'refused_ok', 'refused_broken']
+landings/rs_bank/s0/n2/git: ['clean_ok', 'refused_ok']
+landings/rs_bank/s0/n4/lattice: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok']
+landings/rs_bank/s0/n4/mergiraf: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok']
+landings/rs_bank/s0/n4/git: ['clean_ok', 'refused_ok', 'refused_ok', 'refused_ok']
+landings/rs_bank/s0/n8/mergiraf: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok', 'refused_ok', 'WRONG', 'WRONG', 'refused_broken']
+landings/rs_stock/s0/n2/git: ['clean_ok', 'refused_ok']
+landings/rs_stock/s0/n2/mergiraf: ['clean_ok', 'refused_ok']
+landings/rs_bank/s0/n8/lattice: ['clean_ok', 'clean_ok', 'clean_ok', 'refused_ok', 'WRONG', 'refused_ok', 'refused_broken', 'refused_broken']
+landings/rs_bank/s0/n8/git: ['clean_ok', 'refused_ok', 'refused_ok', 'refused_ok', 'refused_broken', 'refused_broken', 'WRONG', 'refused_broken']
+landings/rs_stock/s0/n2/lattice: ['clean_ok', 'refused_broken']
+landings/rs_stock/s0/n4/mergiraf: ['clean_ok', 'refused_ok', 'refused_broken', 'WRONG']
+landings/rs_stock/s0/n4/git: ['clean_ok', 'refused_ok', 'refused_ok', 'clean_ok']
+landings/rs_stock/s0/n4/lattice: ['clean_ok', 'refused_ok', 'refused_broken', 'WRONG']
+landings/rs_stock/s0/n8/lattice: ['clean_ok', 'refused_broken', 'refused_ok', 'clean_ok', 'refused_broken', 'refused_ok', 'refused_broken', 'refused_ok']
+landings/ts_shop/s0/n2/git: ['clean_ok', 'refused_ok']
+landings/ts_shop/s0/n2/mergiraf: ['clean_ok', 'refused_ok']
+landings/ts_shop/s0/n2/lattice: ['clean_ok', 'refused_ok']
+landings/ts_shop/s0/n4/git: ['clean_ok', 'refused_ok', 'clean_ok', 'clean_ok']
+landings/ts_shop/s0/n4/mergiraf: ['clean_ok', 'refused_ok', 'clean_ok', 'clean_ok']
+landings/ts_shop/s0/n4/lattice: ['clean_ok', 'refused_ok', 'clean_ok', 'clean_ok']
+landings/rs_stock/s0/n8/git: ['clean_ok', 'refused_broken', 'refused_ok', 'clean_ok', 'refused_ok', 'refused_ok', 'refused_broken', 'refused_broken']
+landings/rs_stock/s0/n8/mergiraf: ['clean_ok', 'refused_ok', 'refused_broken', 'WRONG', 'refused_ok', 'clean_ok', 'WRONG', 'WRONG']
+landings/ts_shop/s0/n8/mergiraf: ['clean_ok', 'refused_ok', 'clean_ok', 'clean_ok', 'WRONG', 'WRONG', 'refused_ok', 'WRONG']
+landings/ts_todo/s0/n2/git: ['clean_ok', 'refused_ok']
+landings/ts_todo/s0/n2/mergiraf: ['clean_ok', 'refused_ok']
+landings/ts_todo/s0/n2/lattice: ['clean_ok', 'clean_ok']
+landings/ts_shop/s0/n8/git: ['clean_ok', 'refused_ok', 'clean_ok', 'clean_ok', 'refused_ok', 'WRONG', 'refused_ok', 'refused_ok']
+landings/ts_shop/s0/n8/lattice: ['clean_ok', 'refused_ok', 'clean_ok', 'clean_ok', 'refused_broken', 'refused_ok', 'refused_ok', 'refused_ok']
+landings/ts_todo/s0/n4/lattice: ['clean_ok', 'clean_ok', 'clean_ok', 'clean_ok']
+landings/ts_todo/s0/n4/mergiraf: ['clean_ok', 'refused_ok', 'refused_ok', 'clean_ok']
+landings/ts_todo/s0/n4/git: ['clean_ok', 'refused_ok', 'refused_ok', 'clean_ok']
+landings/ts_todo/s0/n8/mergiraf: ['clean_ok', 'refused_ok', 'refused_ok', 'clean_ok', 'clean_ok', 'WRONG', 'refused_ok', 'WRONG']
+landings/ts_todo/s0/n8/lattice: ['clean_ok', 'clean_ok', 'clean_ok', 'clean_ok', 'clean_ok', 'refused_ok', 'refused_ok', 'refused_ok']
+landings/ts_todo/s0/n8/git: ['clean_ok', 'refused_ok', 'refused_ok', 'clean_ok', 'refused_ok', 'refused_broken', 'refused_ok', 'refused_ok']
+spent total $0.8623

@@ -1,0 +1,22 @@
+{
+  "group": "ext_rs_grades",
+  "seed": 1,
+  "issue": "csv_export",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 32703,
+    "completion_tokens": 3163,
+    "cost": 0.00345948
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "csv_export": true
+    }
+  },
+  "unchanged": false
+}

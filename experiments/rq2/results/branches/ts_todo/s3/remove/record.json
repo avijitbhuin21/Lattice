@@ -1,0 +1,22 @@
+{
+  "group": "ts_todo",
+  "seed": 3,
+  "issue": "remove",
+  "agent": {
+    "turns": 6,
+    "tool_calls": 11,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 8673,
+    "completion_tokens": 1095,
+    "cost": 0.0009899085
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "remove": true
+    }
+  },
+  "unchanged": false
+}

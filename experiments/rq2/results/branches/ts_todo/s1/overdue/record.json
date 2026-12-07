@@ -1,0 +1,22 @@
+{
+  "group": "ts_todo",
+  "seed": 1,
+  "issue": "overdue",
+  "agent": {
+    "turns": 11,
+    "tool_calls": 21,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 35870,
+    "completion_tokens": 5383,
+    "cost": 0.004331106
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "overdue": true
+    }
+  },
+  "unchanged": false
+}

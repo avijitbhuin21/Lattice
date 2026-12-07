@@ -1,0 +1,22 @@
+{
+  "group": "ext_rs_grades",
+  "seed": 3,
+  "issue": "rename_student",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 9,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 19591,
+    "completion_tokens": 1243,
+    "cost": 0.002338975
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_student": true
+    }
+  },
+  "unchanged": false
+}

@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 4,
+  "issue": "total_fines_owed",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 10,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 19691,
+    "completion_tokens": 1439,
+    "cost": 0.0019306
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "total_fines_owed": true
+    }
+  },
+  "unchanged": false
+}

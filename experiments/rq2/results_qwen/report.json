@@ -1,0 +1,386 @@
+{
+  "branches": {
+    "branches": 48,
+    "solved": 46,
+    "solve_rate": 95.8,
+    "cost": 0.2037,
+    "mean_turns": 12.9
+  },
+  "by_n": {
+    "2": {
+      "git": {
+        "landings": 12,
+        "clean_ok": 8,
+        "WRONG": 0,
+        "refused": 4,
+        "refused_ok": 4,
+        "refused_broken": 0,
+        "wrong_rate": 0.0,
+        "refusal_rate": 33.333333333333336,
+        "broken_rate": 0.0,
+        "final_issue_survival": 91.66666666666667,
+        "resolver_turns_per_refusal": 10.25,
+        "resolver_cost": 0.02033216
+      },
+      "mergiraf": {
+        "landings": 12,
+        "clean_ok": 9,
+        "WRONG": 0,
+        "refused": 3,
+        "refused_ok": 3,
+        "refused_broken": 0,
+        "wrong_rate": 0.0,
+        "refusal_rate": 25.0,
+        "broken_rate": 0.0,
+        "final_issue_survival": 91.66666666666667,
+        "resolver_turns_per_refusal": 8.666666666666666,
+        "resolver_cost": 0.01111036
+      },
+      "lattice": {
+        "landings": 12,
+        "clean_ok": 10,
+        "WRONG": 0,
+        "refused": 2,
+        "refused_ok": 1,
+        "refused_broken": 1,
+        "wrong_rate": 0.0,
+        "refusal_rate": 16.666666666666668,
+        "broken_rate": 8.333333333333334,
+        "final_issue_survival": 83.33333333333333,
+        "resolver_turns_per_refusal": 10.0,
+        "resolver_cost": 0.01343628
+      }
+    },
+    "4": {
+      "git": {
+        "landings": 24,
+        "clean_ok": 13,
+        "WRONG": 1,
+        "refused": 10,
+        "refused_ok": 10,
+        "refused_broken": 0,
+        "wrong_rate": 4.166666666666667,
+        "refusal_rate": 41.666666666666664,
+        "broken_rate": 4.166666666666667,
+        "final_issue_survival": 100.0,
+        "resolver_turns_per_refusal": 12.1,
+        "resolver_cost": 0.063266
+      },
+      "mergiraf": {
+        "landings": 24,
+        "clean_ok": 14,
+        "WRONG": 2,
+        "refused": 8,
+        "refused_ok": 7,
+        "refused_broken": 1,
+        "wrong_rate": 8.333333333333334,
+        "refusal_rate": 33.333333333333336,
+        "broken_rate": 12.5,
+        "final_issue_survival": 79.16666666666667,
+        "resolver_turns_per_refusal": 8.75,
+        "resolver_cost": 0.032571119999999995
+      },
+      "lattice": {
+        "landings": 24,
+        "clean_ok": 16,
+        "WRONG": 1,
+        "refused": 7,
+        "refused_ok": 6,
+        "refused_broken": 1,
+        "wrong_rate": 4.166666666666667,
+        "refusal_rate": 29.166666666666668,
+        "broken_rate": 8.333333333333334,
+        "final_issue_survival": 83.33333333333333,
+        "resolver_turns_per_refusal": 11.142857142857142,
+        "resolver_cost": 0.032956160000000005
+      }
+    },
+    "8": {
+      "git": {
+        "landings": 48,
+        "clean_ok": 14,
+        "WRONG": 4,
+        "refused": 30,
+        "refused_ok": 22,
+        "refused_broken": 8,
+        "wrong_rate": 8.333333333333334,
+        "refusal_rate": 62.5,
+        "broken_rate": 25.0,
+        "final_issue_survival": 64.58333333333333,
+        "resolver_turns_per_refusal": 12.4,
+        "resolver_cost": 0.20861876000000004
+      },
+      "mergiraf": {
+        "landings": 48,
+        "clean_ok": 18,
+        "WRONG": 12,
+        "refused": 18,
+        "refused_ok": 15,
+        "refused_broken": 3,
+        "wrong_rate": 25.0,
+        "refusal_rate": 37.5,
+        "broken_rate": 31.25,
+        "final_issue_survival": 60.416666666666664,
+        "resolver_turns_per_refusal": 10.444444444444445,
+        "resolver_cost": 0.11108932
+      },
+      "lattice": {
+        "landings": 48,
+        "clean_ok": 18,
+        "WRONG": 1,
+        "refused": 29,
+        "refused_ok": 22,
+        "refused_broken": 7,
+        "wrong_rate": 2.0833333333333335,
+        "refusal_rate": 60.416666666666664,
+        "broken_rate": 16.666666666666668,
+        "final_issue_survival": 81.25,
+        "resolver_turns_per_refusal": 12.655172413793103,
+        "resolver_cost": 0.16524528000000005
+      }
+    }
+  },
+  "ci": {
+    "2": {
+      "wrong_rate": {
+        "git": [
+          0.0,
+          0.0
+        ],
+        "mergiraf": [
+          0.0,
+          0.0
+        ],
+        "lattice": [
+          0.0,
+          0.0
+        ],
+        "lattice-git": [
+          0.0,
+          0.0
+        ],
+        "lattice-mergiraf": [
+          0.0,
+          0.0
+        ],
+        "mergiraf-git": [
+          0.0,
+          0.0
+        ]
+      },
+      "broken_rate": {
+        "git": [
+          0.0,
+          0.0
+        ],
+        "mergiraf": [
+          0.0,
+          0.0
+        ],
+        "lattice": [
+          0.0,
+          25.0
+        ],
+        "lattice-git": [
+          0.0,
+          25.0
+        ],
+        "lattice-mergiraf": [
+          0.0,
+          25.0
+        ],
+        "mergiraf-git": [
+          0.0,
+          0.0
+        ]
+      },
+      "final_issue_survival": {
+        "git": [
+          75.0,
+          100.0
+        ],
+        "mergiraf": [
+          75.0,
+          100.0
+        ],
+        "lattice": [
+          50.0,
+          100.0
+        ],
+        "lattice-git": [
+          -25.0,
+          0.0
+        ],
+        "lattice-mergiraf": [
+          -25.0,
+          0.0
+        ],
+        "mergiraf-git": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "4": {
+      "wrong_rate": {
+        "git": [
+          0.0,
+          12.5
+        ],
+        "mergiraf": [
+          0.0,
+          16.7
+        ],
+        "lattice": [
+          0.0,
+          12.5
+        ],
+        "lattice-git": [
+          -12.5,
+          12.5
+        ],
+        "lattice-mergiraf": [
+          -12.5,
+          0.0
+        ],
+        "mergiraf-git": [
+          0.0,
+          12.5
+        ]
+      },
+      "broken_rate": {
+        "git": [
+          0.0,
+          12.5
+        ],
+        "mergiraf": [
+          0.0,
+          29.2
+        ],
+        "lattice": [
+          0.0,
+          25.0
+        ],
+        "lattice-git": [
+          -12.5,
+          25.0
+        ],
+        "lattice-mergiraf": [
+          -12.5,
+          0.0
+        ],
+        "mergiraf-git": [
+          0.0,
+          25.0
+        ]
+      },
+      "final_issue_survival": {
+        "git": [
+          100.0,
+          100.0
+        ],
+        "mergiraf": [
+          45.8,
+          100.0
+        ],
+        "lattice": [
+          50.0,
+          100.0
+        ],
+        "lattice-git": [
+          -50.0,
+          0.0
+        ],
+        "lattice-mergiraf": [
+          0.0,
+          12.5
+        ],
+        "mergiraf-git": [
+          -54.2,
+          0.0
+        ]
+      }
+    },
+    "8": {
+      "wrong_rate": {
+        "git": [
+          2.1,
+          16.7
+        ],
+        "mergiraf": [
+          14.6,
+          33.3
+        ],
+        "lattice": [
+          0.0,
+          6.2
+        ],
+        "lattice-git": [
+          -14.6,
+          0.0
+        ],
+        "lattice-mergiraf": [
+          -33.3,
+          -12.5
+        ],
+        "mergiraf-git": [
+          6.2,
+          27.1
+        ]
+      },
+      "broken_rate": {
+        "git": [
+          10.4,
+          39.6
+        ],
+        "mergiraf": [
+          18.8,
+          41.7
+        ],
+        "lattice": [
+          4.2,
+          29.2
+        ],
+        "lattice-git": [
+          -16.7,
+          -2.1
+        ],
+        "lattice-mergiraf": [
+          -22.9,
+          -6.2
+        ],
+        "mergiraf-git": [
+          -4.2,
+          14.6
+        ]
+      },
+      "final_issue_survival": {
+        "git": [
+          31.2,
+          97.9
+        ],
+        "mergiraf": [
+          29.2,
+          91.7
+        ],
+        "lattice": [
+          47.9,
+          100.0
+        ],
+        "lattice-git": [
+          0.0,
+          50.0
+        ],
+        "lattice-mergiraf": [
+          2.1,
+          54.2
+        ],
+        "mergiraf-git": [
+          -8.3,
+          0.0
+        ]
+      }
+    }
+  },
+  "spend_usd": 0.8623
+}

@@ -1,0 +1,121 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 0,
+  "n": 4,
+  "tool": "git",
+  "order": [
+    "overdraft",
+    "rename_fmt",
+    "statement",
+    "transfer"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "overdraft",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true,
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "statement",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true,
+          "rename_fmt": true,
+          "statement": false
+        }
+      },
+      "broken_issues": [
+        "statement"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 3,
+      "issue": "transfer",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "cli.py",
+        "tests/test_basic.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 15,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 60182,
+        "completion_tokens": 3022,
+        "cost": 0.00722024
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true,
+          "rename_fmt": true,
+          "statement": true,
+          "transfer": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "overdraft": true,
+      "rename_fmt": true,
+      "statement": true,
+      "transfer": true
+    },
+    "markers": false
+  }
+}

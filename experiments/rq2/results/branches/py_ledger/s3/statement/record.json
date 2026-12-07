@@ -1,0 +1,22 @@
+{
+  "group": "py_ledger",
+  "seed": 3,
+  "issue": "statement",
+  "agent": {
+    "turns": 5,
+    "tool_calls": 10,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 6901,
+    "completion_tokens": 683,
+    "cost": 0.00088569
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "statement": true
+    }
+  },
+  "unchanged": false
+}

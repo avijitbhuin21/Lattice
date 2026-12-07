@@ -1,0 +1,1 @@
+Add a maximum of 8 seats per booking. In `BookingService.bookSeats` (src/booking.ts), after checking that `seatIds.length === 0` is rejected, add a check that throws `new Error('Cannot book more than 8 seats in a single booking')` when `seatIds.length > 8`, before any seat availability checks or mutations occur.

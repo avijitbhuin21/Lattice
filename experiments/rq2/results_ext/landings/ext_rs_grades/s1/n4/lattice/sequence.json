@@ -1,0 +1,111 @@
+{
+  "group": "ext_rs_grades",
+  "lang": "rust",
+  "seed": 1,
+  "n": 4,
+  "tool": "lattice",
+  "order": [
+    "rename_student",
+    "assignment_stats",
+    "unique_assignment_names",
+    "csv_export"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_student": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "assignment_stats",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_student": true,
+          "assignment_stats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "unique_assignment_names",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "rename_student": true,
+          "assignment_stats": false,
+          "unique_assignment_names": true
+        }
+      },
+      "broken_issues": [
+        "assignment_stats"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 3,
+      "issue": "csv_export",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "rename_student": true,
+          "assignment_stats": false,
+          "unique_assignment_names": true,
+          "csv_export": false
+        }
+      },
+      "broken_issues": [
+        "csv_export"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "rename_student": true,
+      "assignment_stats": false,
+      "unique_assignment_names": true,
+      "csv_export": false
+    },
+    "markers": false
+  }
+}

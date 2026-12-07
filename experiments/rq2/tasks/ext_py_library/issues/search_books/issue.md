@@ -1,0 +1,1 @@
+Add a method `Library.search_books(self, query: str) -> list[Book]` in library.py. It should return all books whose `title` or `author` contains `query` as a case-insensitive substring, sorted ascending by `title`. If no books match, return an empty list.

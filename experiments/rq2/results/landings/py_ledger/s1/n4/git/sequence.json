@@ -1,0 +1,130 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 1,
+  "n": 4,
+  "tool": "git",
+  "order": [
+    "rename_fmt",
+    "export_csv",
+    "close",
+    "overdraft"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "export_csv",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "cli.py",
+        "tests/test_basic.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 17,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 16695,
+        "completion_tokens": 1402,
+        "cost": 0.0022318
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_fmt": true,
+          "export_csv": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "close",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_fmt": true,
+          "export_csv": true,
+          "close": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "overdraft",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_basic.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 10,
+        "tool_calls": 14,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 31016,
+        "completion_tokens": 2769,
+        "cost": 0.00365511
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_fmt": true,
+          "export_csv": true,
+          "close": true,
+          "overdraft": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_fmt": true,
+      "export_csv": true,
+      "close": true,
+      "overdraft": true
+    },
+    "markers": false
+  }
+}

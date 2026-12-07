@@ -1,0 +1,111 @@
+{
+  "group": "rs_bank",
+  "lang": "rust",
+  "seed": 0,
+  "n": 4,
+  "tool": "lattice",
+  "order": [
+    "statement",
+    "freeze",
+    "fee",
+    "transfer"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "statement",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "freeze",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "statement": true,
+          "freeze": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "statement": false,
+          "freeze": true,
+          "fee": true
+        }
+      },
+      "broken_issues": [
+        "statement"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 3,
+      "issue": "transfer",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "statement": false,
+          "freeze": true,
+          "fee": true,
+          "transfer": false
+        }
+      },
+      "broken_issues": [
+        "transfer"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "statement": false,
+      "freeze": true,
+      "fee": true,
+      "transfer": false
+    },
+    "markers": false
+  }
+}

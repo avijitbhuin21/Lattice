@@ -1,0 +1,22 @@
+{
+  "group": "ts_shop",
+  "seed": 0,
+  "issue": "rename_format",
+  "agent": {
+    "turns": 11,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 19219,
+    "completion_tokens": 726,
+    "cost": 0.00231108
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_format": true
+    }
+  },
+  "unchanged": false
+}

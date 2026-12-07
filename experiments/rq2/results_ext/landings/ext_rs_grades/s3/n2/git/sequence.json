@@ -1,0 +1,60 @@
+{
+  "group": "ext_rs_grades",
+  "lang": "rust",
+  "seed": 3,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "missing_scores_as_zero",
+    "assignment_stats"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "missing_scores_as_zero",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "missing_scores_as_zero": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "assignment_stats",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "missing_scores_as_zero": true,
+          "assignment_stats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "missing_scores_as_zero": true,
+      "assignment_stats": true
+    },
+    "markers": false
+  }
+}

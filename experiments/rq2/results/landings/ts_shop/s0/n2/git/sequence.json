@@ -1,0 +1,71 @@
+{
+  "group": "ts_shop",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "clear",
+    "export_json"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "clear",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "export_json",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 8,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 8155,
+        "completion_tokens": 266,
+        "cost": 0.0004989
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "export_json": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "clear": true,
+      "export_json": true
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 0,
+  "issue": "export_loans_csv",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 12,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 24404,
+    "completion_tokens": 1749,
+    "cost": 0.0028174050000000003
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "export_loans_csv": true
+    }
+  },
+  "unchanged": false
+}

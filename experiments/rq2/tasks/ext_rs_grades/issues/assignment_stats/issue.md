@@ -1,0 +1,1 @@
+Add a method `pub fn assignment_stats(&self, assignment_id: u32) -> Option<(f64, f64, f64)>` on `Gradebook`. It should return `Some((min, max, avg))` where `min`, `max`, and `avg` are computed over all recorded scores for that assignment across students. If the assignment id does not exist, return `None`. If the assignment exists but has no recorded scores, return `None`.

@@ -1,0 +1,15 @@
+{
+ "lang": "rust",
+ "title": "a course gradebook (students, assignments, scores, final grades)",
+ "author": "anthropic/claude-sonnet-5",
+ "issues": [
+  "remove_student",
+  "remove_assignment",
+  "rename_student",
+  "csv_export",
+  "top_student",
+  "assignment_stats",
+  "unique_assignment_names",
+  "missing_scores_as_zero"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 0,
+  "issue": "deactivate_reactivate_member",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 9,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 14013,
+    "completion_tokens": 769,
+    "cost": 0.0010692219999999999
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "deactivate_reactivate_member": true
+    }
+  },
+  "unchanged": false
+}

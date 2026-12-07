@@ -1,0 +1,60 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 4,
+  "n": 2,
+  "tool": "mergiraf",
+  "order": [
+    "rename_debit",
+    "close"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_debit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_debit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "close",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "rename_debit": true,
+          "close": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "rename_debit": true,
+      "close": true
+    },
+    "markers": false
+  }
+}

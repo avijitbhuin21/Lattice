@@ -1,0 +1,1 @@
+Add a method `Library.list_overdue_loans(self, today: int) -> list[Loan]` to library.py. It must return all loans that have not been returned (`returned_on is None`) and whose `due_on` is strictly less than `today`, sorted ascending by `due_on` then by `loan_id`. Do not change any other method's behavior.

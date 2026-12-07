@@ -1,0 +1,22 @@
+{
+  "group": "rs_bank",
+  "seed": 4,
+  "issue": "statement",
+  "agent": {
+    "turns": 10,
+    "tool_calls": 15,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 23667,
+    "completion_tokens": 2118,
+    "cost": 0.0026045699999999996
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "statement": true
+    }
+  },
+  "unchanged": false
+}

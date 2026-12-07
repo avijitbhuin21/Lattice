@@ -1,0 +1,22 @@
+{
+  "group": "py_ledger",
+  "seed": 4,
+  "issue": "rename_debit",
+  "agent": {
+    "turns": 6,
+    "tool_calls": 12,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 8899,
+    "completion_tokens": 558,
+    "cost": 0.000845255
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_debit": true
+    }
+  },
+  "unchanged": false
+}

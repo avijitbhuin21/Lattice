@@ -1,0 +1,22 @@
+{
+  "group": "ext_rs_grades",
+  "seed": 2,
+  "issue": "remove_student",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 9,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 16273,
+    "completion_tokens": 1647,
+    "cost": 0.00164452
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "remove_student": true
+    }
+  },
+  "unchanged": false
+}

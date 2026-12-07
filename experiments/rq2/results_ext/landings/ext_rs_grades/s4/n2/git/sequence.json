@@ -1,0 +1,73 @@
+{
+  "group": "ext_rs_grades",
+  "lang": "rust",
+  "seed": 4,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "top_student",
+    "unique_assignment_names"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "top_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "top_student": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "unique_assignment_names",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/integration_test.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 9,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 57485,
+        "completion_tokens": 8892,
+        "cost": 0.008011447500000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "top_student": false,
+          "unique_assignment_names": true
+        }
+      },
+      "broken_issues": [
+        "top_student"
+      ],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "top_student": false,
+      "unique_assignment_names": true
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 4,
+  "tool": "lattice",
+  "order": [
+    "partial_cancellation",
+    "customer_bookings",
+    "seat_limit",
+    "revenue_report"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "partial_cancellation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "partial_cancellation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "customer_bookings",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "partial_cancellation": true,
+          "customer_bookings": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "seat_limit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "partial_cancellation": true,
+          "customer_bookings": true,
+          "seat_limit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "revenue_report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "partial_cancellation": true,
+          "customer_bookings": true,
+          "seat_limit": true,
+          "revenue_report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "partial_cancellation": true,
+      "customer_bookings": true,
+      "seat_limit": true,
+      "revenue_report": true
+    },
+    "markers": false
+  }
+}

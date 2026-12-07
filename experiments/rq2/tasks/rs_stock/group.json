@@ -1,0 +1,2 @@
+{"lang": "rust", "title": "Store stock with a command interface",
+ "issues": ["rename_price_str", "report", "rename_add_item", "seed", "restock", "discontinue", "valuation", "bulk_discount"]}

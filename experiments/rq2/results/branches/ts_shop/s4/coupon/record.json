@@ -1,0 +1,22 @@
+{
+  "group": "ts_shop",
+  "seed": 4,
+  "issue": "coupon",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 14413,
+    "completion_tokens": 1989,
+    "cost": 0.001893421
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "coupon": true
+    }
+  },
+  "unchanged": false
+}

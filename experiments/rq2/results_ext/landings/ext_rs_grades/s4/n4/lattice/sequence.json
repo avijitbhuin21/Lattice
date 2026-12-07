@@ -1,0 +1,111 @@
+{
+  "group": "ext_rs_grades",
+  "lang": "rust",
+  "seed": 4,
+  "n": 4,
+  "tool": "lattice",
+  "order": [
+    "top_student",
+    "unique_assignment_names",
+    "remove_student",
+    "rename_student"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "top_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "top_student": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "unique_assignment_names",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "top_student": false,
+          "unique_assignment_names": true
+        }
+      },
+      "broken_issues": [
+        "top_student"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 2,
+      "issue": "remove_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "top_student": false,
+          "unique_assignment_names": true,
+          "remove_student": false
+        }
+      },
+      "broken_issues": [
+        "remove_student"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 3,
+      "issue": "rename_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "top_student": false,
+          "unique_assignment_names": true,
+          "remove_student": false,
+          "rename_student": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "top_student": false,
+      "unique_assignment_names": true,
+      "remove_student": false,
+      "rename_student": true
+    },
+    "markers": false
+  }
+}

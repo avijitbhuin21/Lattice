@@ -1,0 +1,22 @@
+{
+  "group": "ts_todo",
+  "seed": 0,
+  "issue": "export_md",
+  "agent": {
+    "turns": 11,
+    "tool_calls": 16,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 23011,
+    "completion_tokens": 1310,
+    "cost": 0.0025684099999999997
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "export_md": true
+    }
+  },
+  "unchanged": false
+}

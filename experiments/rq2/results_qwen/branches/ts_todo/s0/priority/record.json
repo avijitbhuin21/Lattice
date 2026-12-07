@@ -1,0 +1,22 @@
+{
+  "group": "ts_todo",
+  "seed": 0,
+  "issue": "priority",
+  "agent": {
+    "turns": 12,
+    "tool_calls": 12,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 26304,
+    "completion_tokens": 1665,
+    "cost": 0.0034804799999999998
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "priority": true
+    }
+  },
+  "unchanged": false
+}

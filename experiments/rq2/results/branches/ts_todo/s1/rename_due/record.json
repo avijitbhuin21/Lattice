@@ -1,0 +1,22 @@
+{
+  "group": "ts_todo",
+  "seed": 1,
+  "issue": "rename_due",
+  "agent": {
+    "turns": 5,
+    "tool_calls": 11,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 6140,
+    "completion_tokens": 423,
+    "cost": 0.000493285
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_due": true
+    }
+  },
+  "unchanged": false
+}

@@ -1,0 +1,62 @@
+{
+  "group": "ext_rs_grades",
+  "lang": "rust",
+  "seed": 0,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "assignment_stats",
+    "unique_assignment_names"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "assignment_stats",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "assignment_stats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "unique_assignment_names",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "assignment_stats": false,
+          "unique_assignment_names": true
+        }
+      },
+      "broken_issues": [
+        "assignment_stats"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "assignment_stats": false,
+      "unique_assignment_names": true
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,121 @@
+newed.due_on == loan.due_on
+    assert loan.renewed is True
+
+
+def test_renew_loan_twice_raises(lib):
+    loan = lib.checkout("m1", "isbn1", today=1)
+    lib.renew_loan(loan.loan_id, today=2)
+    with pytest.raises(LibraryError, match="Loan has already been renewed"):
+        lib.renew_loan(loan.loan_id, today=3)
+
+
+def test_renew_loan_does_not_count_as_return(lib):
+    loan = lib.checkout("m1", "isbn1", today=1)
+    lib.renew_loan(loan.loan_id, today=2)
+    assert loan.returned_on is None
+    fine = lib.return_book(loan.loan_id, today=loan.due_on)
+    assert fine == 0.0
+
+
+# ---- member types ---------------------------------------------------
+
+def test_add_member_defaults_to_standard(lib):
+    assert lib.members["m1"].member_type == "standard"
+
+
+def test_add_member_staff_type(lib):
+    member = lib.add_member("s1", "Dr. Who", member_type="staff")
+    assert member.member_type == "staff"
+
+
+def test_add_member_invalid_type_raises(lib):
+    with pytest.raises(LibraryError):
+        lib.add_member("x1", "Bad Type", member_type="vip")
+    assert "x1" not in lib.members
+
+
+def test_staff_checkout_uses_staff_loan_period(lib):
+    lib.add_member("s1", "Dr. Who", member_type="staff")
+    loan = lib.checkout("s1", "isbn1", today=10)
+    assert loan.due_on == 10 + STAFF_LOAN_PERIOD_DAYS
+
+
+def test_standard_checkout_uses_standard_loan_period(lib):
+    loan = lib.checkout("m1", "isbn1", today=10)
+    assert loan.due_on == 10 + LOAN_PERIOD_DAYS
+    assert STAFF_LOAN_PERIOD_DAYS != LOAN_PERIOD_DAYS
+
+
+# ---- total_fines_owed -----------------------------------------------
+
+
+def test_total_fines_owed_unknown_member(lib):
+    with pytest.raises(MemberNotFoundError):
+        lib.total_fines_owed("nope")
+
+
+def test_total_fines_owed_no_loans(lib):
+    assert lib.total_fines_owed("m1") == 0.0
+
+
+def test_total_fines_owed_sums_returned_loans(lib):
+    loan1 = lib.checkout("m1", "isbn1", today=1)
+    loan2 = lib.checkout("m1", "isbn2", today=1)
+    lib.return_book(loan1.loan_id, today=loan1.due_on + 4)  # 1.00 fine
+    lib.return_book(loan2.loan_id, today=loan2.due_on)  # on time, 0.00
+    assert lib.total_fines_owed("m1") == pytest.approx(1.0)
+
+
+def test_total_fines_owed_ignores_unreturned_loans(lib):
+    loan1 = lib.checkout("m1", "isbn1", today=1)
+    lib.return_book(loan1.loan_id, today=loan1.due_on + 8)  # 2.00 fine
+    lib.checkout("m1", "isbn2", today=1)  # still outstanding
+    assert lib.total_fines_owed("m1") == pytest.approx(2.0)
+
+
+def test_total_fines_owed_only_counts_that_member(lib):
+    loan1 = lib.checkout("m1", "isbn1", today=1)
+    loan2 = lib.checkout("m2", "isbn2", today=1)
+    lib.return_book(loan1.loan_id, today=loan1.due_on + 4)  # 1.00
+    lib.return_book(loan2.loan_id, today=loan2.due_on + 8)  # 2.00
+    assert lib.total_fines_owed("m1") == pytest.approx(1.0)
+    assert lib.total_fines_owed("m2") == pytest.approx(2.0)
+
+
+def test_total_fines_owed_rounds_to_two_decimals(lib):
+    loan = lib.checkout("m1", "isbn1", today=1)
+    lib.return_book(loan.loan_id, today=loan.due_on + 1)  # 0.25 fine
+    assert lib.total_fines_owed("m1") == 0.25
+
+
+# ---- member activation ----------------------------------------------
+
+def test_deactivate_member(lib):
+    lib.deactivate_member("m1")
+    assert lib.members["m1"].active is False
+
+
+def test_reactivate_member(lib):
+    lib.deactivate_member("m1")
+    lib.reactivate_member("m1")
+    assert lib.members["m1"].active is True
+
+
+def test_deactivate_unknown_member_raises(lib):
+    with pytest.raises(MemberNotFoundError):
+        lib.deactivate_member("nope")
+
+
+def test_reactivate_unknown_member_raises(lib):
+    with pytest.raises(MemberNotFoundError):
+        lib.reactivate_member("nope")
+
+
+def test_deactivated_member_cannot_checkout_then_reactivated_can(lib):
+    lib.deactivate_member("m1")
+    with pytest.raises(MemberInactiveError):
+        lib.checkout("m1", "isbn1", today=1)
+    lib.reactivate_member("m1")
+    loan = lib.checkout("m1", "isbn1", today=1)
+    assert loan.member_id == "m1"
+=======

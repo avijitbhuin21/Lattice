@@ -1,0 +1,2 @@
+{"lang": "rust", "title": "Bank with a command interface",
+ "issues": ["rename_fmt", "statement", "rename_credit", "transfer", "freeze", "interest", "export_csv", "fee"]}

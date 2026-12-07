@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 4,
+  "issue": "renew_loan",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 19930,
+    "completion_tokens": 1363,
+    "cost": 0.0022229600000000004
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "renew_loan": true
+    }
+  },
+  "unchanged": false
+}

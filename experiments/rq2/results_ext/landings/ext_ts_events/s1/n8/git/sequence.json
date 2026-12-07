@@ -1,0 +1,269 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 1,
+  "n": 8,
+  "tool": "git",
+  "order": [
+    "refund_fee",
+    "customer_bookings",
+    "search_events",
+    "seat_hold",
+    "seat_limit",
+    "occupancy_report",
+    "revenue_report",
+    "partial_cancellation"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "refund_fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "refund_fee": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "customer_bookings",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/ticketing.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 34728,
+        "completion_tokens": 2688,
+        "cost": 0.0031643705
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "refund_fee": true,
+          "customer_bookings": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "search_events",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "refund_fee": true,
+          "customer_bookings": true,
+          "search_events": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "seat_hold",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/ticketing.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 15,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 170548,
+        "completion_tokens": 52213,
+        "cost": 0.0265379
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "refund_fee": true,
+          "customer_bookings": true,
+          "search_events": true,
+          "seat_hold": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": true,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 4,
+      "issue": "seat_limit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/ticketing.ts",
+        "tests/ticketing.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 15,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 135636,
+        "completion_tokens": 67224,
+        "cost": 0.041352900000000005
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "refund_fee": true,
+          "customer_bookings": true,
+          "search_events": true,
+          "seat_hold": true,
+          "seat_limit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 5,
+      "issue": "occupancy_report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/ticketing.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 17,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 147621,
+        "completion_tokens": 28393,
+        "cost": 0.015737505
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "refund_fee": false,
+          "customer_bookings": false,
+          "search_events": false,
+          "seat_hold": false,
+          "seat_limit": false,
+          "occupancy_report": false
+        }
+      },
+      "broken_issues": [
+        "refund_fee",
+        "customer_bookings",
+        "search_events",
+        "seat_hold",
+        "seat_limit",
+        "occupancy_report"
+      ],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 6,
+      "issue": "revenue_report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "refund_fee": false,
+          "customer_bookings": false,
+          "search_events": false,
+          "seat_hold": false,
+          "seat_limit": false,
+          "occupancy_report": false,
+          "revenue_report": false
+        }
+      },
+      "broken_issues": [
+        "revenue_report"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 7,
+      "issue": "partial_cancellation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "refund_fee": false,
+          "customer_bookings": false,
+          "search_events": false,
+          "seat_hold": false,
+          "seat_limit": false,
+          "occupancy_report": false,
+          "revenue_report": false,
+          "partial_cancellation": false
+        }
+      },
+      "broken_issues": [
+        "partial_cancellation"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "refund_fee": false,
+      "customer_bookings": false,
+      "search_events": false,
+      "seat_hold": false,
+      "seat_limit": false,
+      "occupancy_report": false,
+      "revenue_report": false,
+      "partial_cancellation": false
+    },
+    "markers": true
+  }
+}

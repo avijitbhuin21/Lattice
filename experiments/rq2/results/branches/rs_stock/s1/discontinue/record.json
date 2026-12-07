@@ -1,0 +1,22 @@
+{
+  "group": "rs_stock",
+  "seed": 1,
+  "issue": "discontinue",
+  "agent": {
+    "turns": 13,
+    "tool_calls": 17,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 30663,
+    "completion_tokens": 1794,
+    "cost": 0.0031956140000000003
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "discontinue": true
+    }
+  },
+  "unchanged": false
+}

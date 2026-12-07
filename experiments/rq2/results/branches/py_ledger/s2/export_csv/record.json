@@ -1,0 +1,22 @@
+{
+  "group": "py_ledger",
+  "seed": 2,
+  "issue": "export_csv",
+  "agent": {
+    "turns": 10,
+    "tool_calls": 14,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 17741,
+    "completion_tokens": 1263,
+    "cost": 0.001068795
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "export_csv": true
+    }
+  },
+  "unchanged": false
+}

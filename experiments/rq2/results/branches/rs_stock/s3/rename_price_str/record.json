@@ -1,0 +1,22 @@
+{
+  "group": "rs_stock",
+  "seed": 3,
+  "issue": "rename_price_str",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 17,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 14955,
+    "completion_tokens": 851,
+    "cost": 0.0016423999999999998
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_price_str": true
+    }
+  },
+  "unchanged": false
+}

@@ -1,0 +1,129 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 0,
+  "n": 4,
+  "tool": "lattice",
+  "order": [
+    "overdraft",
+    "rename_fmt",
+    "statement",
+    "transfer"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "overdraft",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true,
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "statement",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "python:dangling:fmt"
+      ],
+      "resolver": {
+        "turns": 10,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 21349,
+        "completion_tokens": 687,
+        "cost": 0.00244908
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true,
+          "rename_fmt": true,
+          "statement": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "transfer",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "cli.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 10,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 25260,
+        "completion_tokens": 982,
+        "cost": 0.0030392
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true,
+          "rename_fmt": true,
+          "statement": true,
+          "transfer": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "overdraft": true,
+      "rename_fmt": true,
+      "statement": true,
+      "transfer": true
+    },
+    "markers": false
+  }
+}

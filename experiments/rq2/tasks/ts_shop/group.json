@@ -1,0 +1,2 @@
+{"lang": "typescript", "title": "Shopping cart with a command interface",
+ "issues": ["rename_format", "receipt", "rename_add", "bulk_add", "coupon", "clear", "export_json", "max_qty"]}

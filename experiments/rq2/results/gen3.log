@@ -1,0 +1,42 @@
+model=z-ai/glm-5.3-flash spent_so_far=$3.6467 budget=$25.0
+skip rs_bank/s0/rename_fmt
+skip rs_bank/s0/interest
+skip rs_bank/s0/transfer
+skip rs_bank/s0/freeze
+skip rs_bank/s0/export_csv
+skip rs_bank/s0/statement
+skip rs_bank/s0/rename_credit
+skip rs_bank/s1/interest
+skip rs_bank/s1/freeze
+skip rs_bank/s1/transfer
+skip rs_bank/s1/rename_fmt
+skip rs_bank/s1/rename_credit
+skip rs_bank/s1/export_csv
+skip rs_bank/s2/rename_fmt
+skip rs_bank/s2/export_csv
+skip rs_bank/s2/statement
+skip rs_bank/s1/statement
+skip rs_bank/s2/rename_credit
+skip rs_bank/s2/transfer
+skip rs_bank/s2/freeze
+skip rs_bank/s2/interest
+skip rs_bank/s3/rename_fmt
+skip rs_bank/s3/rename_credit
+skip rs_bank/s3/export_csv
+skip rs_bank/s3/statement
+skip rs_bank/s3/freeze
+skip rs_bank/s3/transfer
+skip rs_bank/s3/interest
+skip rs_bank/s4/transfer
+skip rs_bank/s4/rename_fmt
+rs_bank/s3/fee: solved=True visible=True turns=14 $0.0048
+skip rs_bank/s4/statement
+skip rs_bank/s4/rename_credit
+skip rs_bank/s4/export_csv
+skip rs_bank/s4/interest
+skip rs_bank/s4/freeze
+rs_bank/s1/fee: solved=True visible=True turns=17 $0.0074
+rs_bank/s2/fee: solved=True visible=True turns=12 $0.0070
+rs_bank/s0/fee: solved=True visible=True turns=18 $0.0092
+rs_bank/s4/fee: solved=True visible=True turns=19 $0.0180
+spent total $3.6930

@@ -1,0 +1,1 @@
+Add a method `pub fn rename_student(&mut self, student_id: u32, new_name: &str) -> Result<(), GradebookError>` on `Gradebook`. It should update the stored name of the student with the given id to `new_name`. If no student with that id exists, return `Err(GradebookError::StudentNotFound(student_id))` and make no changes.

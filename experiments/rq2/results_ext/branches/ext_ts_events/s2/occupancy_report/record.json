@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 2,
+  "issue": "occupancy_report",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 10,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 24279,
+    "completion_tokens": 1602,
+    "cost": 0.002303525
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "occupancy_report": true
+    }
+  },
+  "unchanged": false
+}

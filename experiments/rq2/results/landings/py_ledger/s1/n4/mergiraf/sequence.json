@@ -1,0 +1,123 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 1,
+  "n": 4,
+  "tool": "mergiraf",
+  "order": [
+    "rename_fmt",
+    "export_csv",
+    "close",
+    "overdraft"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "export_csv",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "rename_fmt": false,
+          "export_csv": false
+        }
+      },
+      "broken_issues": [
+        "rename_fmt",
+        "export_csv"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 2,
+      "issue": "close",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "rename_fmt": false,
+          "export_csv": false,
+          "close": false
+        }
+      },
+      "broken_issues": [
+        "close"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 3,
+      "issue": "overdraft",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_basic.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 18318,
+        "completion_tokens": 4409,
+        "cost": 0.003967709
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_fmt": true,
+          "export_csv": true,
+          "close": true,
+          "overdraft": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_fmt": true,
+      "export_csv": true,
+      "close": true,
+      "overdraft": true
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 3,
+  "issue": "partial_cancellation",
+  "agent": {
+    "turns": 11,
+    "tool_calls": 14,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 55469,
+    "completion_tokens": 8683,
+    "cost": 0.006192775000000001
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "partial_cancellation": true
+    }
+  },
+  "unchanged": false
+}

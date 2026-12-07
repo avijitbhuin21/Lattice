@@ -1,0 +1,60 @@
+{
+  "group": "ext_rs_grades",
+  "lang": "rust",
+  "seed": 2,
+  "n": 2,
+  "tool": "mergiraf",
+  "order": [
+    "csv_export",
+    "assignment_stats"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "csv_export",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "csv_export": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "assignment_stats",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "csv_export": true,
+          "assignment_stats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "csv_export": true,
+      "assignment_stats": true
+    },
+    "markers": false
+  }
+}

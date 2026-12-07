@@ -1,0 +1,265 @@
+{
+  "group": "ext_rs_grades",
+  "lang": "rust",
+  "seed": 2,
+  "n": 8,
+  "tool": "git",
+  "order": [
+    "csv_export",
+    "assignment_stats",
+    "missing_scores_as_zero",
+    "rename_student",
+    "remove_assignment",
+    "top_student",
+    "remove_student",
+    "unique_assignment_names"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "csv_export",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "csv_export": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "assignment_stats",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/gradebook.rs",
+        "tests/integration_test.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 19,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 113456,
+        "completion_tokens": 18915,
+        "cost": 0.012812592
+      },
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "csv_export": true,
+          "assignment_stats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": true,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 2,
+      "issue": "missing_scores_as_zero",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/integration_test.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 14,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 87109,
+        "completion_tokens": 73612,
+        "cost": 0.0362058625
+      },
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "csv_export": true,
+          "assignment_stats": true,
+          "missing_scores_as_zero": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "rename_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "csv_export": true,
+          "assignment_stats": true,
+          "missing_scores_as_zero": true,
+          "rename_student": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 4,
+      "issue": "remove_assignment",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "csv_export": true,
+          "assignment_stats": true,
+          "missing_scores_as_zero": true,
+          "rename_student": true,
+          "remove_assignment": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 5,
+      "issue": "top_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "csv_export": true,
+          "assignment_stats": true,
+          "missing_scores_as_zero": true,
+          "rename_student": true,
+          "remove_assignment": true,
+          "top_student": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 6,
+      "issue": "remove_student",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/gradebook.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 19,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 152618,
+        "completion_tokens": 24312,
+        "cost": 0.01562738
+      },
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "csv_export": true,
+          "assignment_stats": true,
+          "missing_scores_as_zero": true,
+          "rename_student": true,
+          "remove_assignment": true,
+          "top_student": true,
+          "remove_student": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 7,
+      "issue": "unique_assignment_names",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/integration_test.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 18,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 162463,
+        "completion_tokens": 1761,
+        "cost": 0.009141631999999998
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "csv_export": false,
+          "assignment_stats": false,
+          "missing_scores_as_zero": false,
+          "rename_student": true,
+          "remove_assignment": false,
+          "top_student": false,
+          "remove_student": false,
+          "unique_assignment_names": true
+        }
+      },
+      "broken_issues": [
+        "csv_export",
+        "assignment_stats",
+        "missing_scores_as_zero",
+        "remove_assignment",
+        "top_student",
+        "remove_student"
+      ],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "csv_export": false,
+      "assignment_stats": false,
+      "missing_scores_as_zero": false,
+      "rename_student": true,
+      "remove_assignment": false,
+      "top_student": false,
+      "remove_student": false,
+      "unique_assignment_names": true
+    },
+    "markers": true
+  }
+}

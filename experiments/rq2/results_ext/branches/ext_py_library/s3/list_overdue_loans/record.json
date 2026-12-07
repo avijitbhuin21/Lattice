@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 3,
+  "issue": "list_overdue_loans",
+  "agent": {
+    "turns": 6,
+    "tool_calls": 8,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 12103,
+    "completion_tokens": 1292,
+    "cost": 0.0013978799999999998
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "list_overdue_loans": true
+    }
+  },
+  "unchanged": false
+}

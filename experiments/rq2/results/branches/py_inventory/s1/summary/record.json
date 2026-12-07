@@ -1,0 +1,22 @@
+{
+  "group": "py_inventory",
+  "seed": 1,
+  "issue": "summary",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 10,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 10471,
+    "completion_tokens": 807,
+    "cost": 0.00129286
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "summary": true
+    }
+  },
+  "unchanged": false
+}

@@ -1,0 +1,113 @@
+{
+  "group": "ts_todo",
+  "lang": "typescript",
+  "seed": 1,
+  "n": 4,
+  "tool": "mergiraf",
+  "order": [
+    "import_lines",
+    "agenda",
+    "rename_create",
+    "rename_due"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "import_lines",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "agenda",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": true,
+          "agenda": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "rename_create",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "import_lines": false,
+          "agenda": true,
+          "rename_create": true
+        }
+      },
+      "broken_issues": [
+        "import_lines"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 3,
+      "issue": "rename_due",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "import_lines": false,
+          "agenda": false,
+          "rename_create": false,
+          "rename_due": false
+        }
+      },
+      "broken_issues": [
+        "agenda",
+        "rename_create",
+        "rename_due"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "import_lines": false,
+      "agenda": false,
+      "rename_create": false,
+      "rename_due": false
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 1,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "report",
+    "rename_add_item"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_add_item",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "rust:dangling:add_item"
+      ],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 10425,
+        "completion_tokens": 662,
+        "cost": 0.001359965
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "report": true,
+          "rename_add_item": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "report": true,
+      "rename_add_item": true
+    },
+    "markers": false
+  }
+}

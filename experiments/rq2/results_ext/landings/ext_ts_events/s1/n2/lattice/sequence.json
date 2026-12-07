@@ -1,0 +1,82 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 1,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "refund_fee",
+    "customer_bookings"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "refund_fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "typescript:dangling:cancelled"
+      ],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 17,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 132096,
+        "completion_tokens": 50109,
+        "cost": 0.031238046999999998
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "refund_fee": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 1,
+      "issue": "customer_bookings",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/ticketing.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 27752,
+        "completion_tokens": 1842,
+        "cost": 0.0038250429999999998
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "refund_fee": true,
+          "customer_bookings": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "refund_fee": true,
+      "customer_bookings": true
+    },
+    "markers": false
+  }
+}

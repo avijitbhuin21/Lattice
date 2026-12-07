@@ -1,0 +1,118 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 1,
+  "n": 4,
+  "tool": "mergiraf",
+  "order": [
+    "report",
+    "rename_add_item",
+    "seed",
+    "bulk_discount"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_add_item",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "report": true,
+          "rename_add_item": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 2,
+      "issue": "seed",
+      "branch_solved": false,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 16,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 20318,
+        "completion_tokens": 2385,
+        "cost": 0.002298465
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "report": true,
+          "rename_add_item": true,
+          "seed": false
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "bulk_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "report": true,
+          "rename_add_item": true,
+          "seed": false,
+          "bulk_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "report": true,
+      "rename_add_item": true,
+      "seed": false,
+      "bulk_discount": true
+    },
+    "markers": false
+  }
+}

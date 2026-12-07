@@ -1,0 +1,91 @@
+def test_export_loans_csv(lib, tmp_path):
+    loan1 = lib.checkout("m1", "isbn1", today=1)
+    loan2 = lib.checkout("m2", "isbn2", today=2)
+    # Return loan2 late so it has a fine; leave loan1 open.
+    lib.return_book(loan2.loan_id, today=loan2.due_on + 4)
+
+    path = tmp_path / "loans.csv"
+    lib.export_loans_csv(str(path))
+
+    lines = path.read_text(encoding="utf-8").strip().splitlines()
+    assert lines[0] == "loan_id,isbn,member_id,borrowed_on,due_on,returned_on,fine"
+    assert len(lines) == 3
+    # Rows sorted ascending by loan_id.
+    assert lines[1].split(",")[0] == str(loan1.loan_id)
+    assert lines[2].split(",")[0] == str(loan2.loan_id)
+
+    open_row = lines[1].split(",")
+    assert open_row[1] == "isbn1"
+    assert open_row[2] == "m1"
+    assert open_row[3] == "1"
+    assert open_row[4] == str(1 + LOAN_PERIOD_DAYS)
+    assert open_row[5] == ""
+    assert open_row[6] == ""
+
+    returned_row = lines[2].split(",")
+    assert returned_row[1] == "isbn2"
+    assert returned_row[2] == "m2"
+    assert returned_row[3] == "2"
+    assert returned_row[4] == str(loan2.due_on)
+    assert returned_row[5] == str(loan2.due_on + 4)
+    assert float(returned_row[6]) == pytest.approx(1.0)
+
+
+def test_export_loans_csv_row_order_matches_loan_ids(lib, tmp_path):
+    lib.add_book("isbn3", "Book3", "Author", copies=1)
+    a = lib.checkout("m1", "isbn2", today=1)
+    b = lib.checkout("m2", "isbn1", today=1)
+    c = lib.checkout("m1", "isbn3", today=1)
+    path = tmp_path / "loans.csv"
+    lib.export_loans_csv(str(path))
+    ids = [int(line.split(",")[0]) for line in path.read_text(encoding="utf-8").strip().splitlines()[1:]]
+    assert ids == sorted([a.loan_id, b.loan_id, c.loan_id])
+>>>>>>> incoming
+=======
+def test_list_overdue_loans_empty_when_no_loans(lib):
+    assert lib.list_overdue_loans(today=100) == []
+
+
+def test_list_overdue_loans_excludes_not_yet_due(lib):
+    loan = lib.checkout("m1", "isbn1", today=1)
+    due = loan.due_on  # due_on = 1 + LOAN_PERIOD_DAYS
+    # due_on == today is not overdue (strictly less than today required)
+    assert lib.list_overdue_loans(today=due) == []
+    assert lib.list_overdue_loans(today=due + 1) == [loan]
+
+
+def test_list_overdue_loans_excludes_returned(lib):
+    loan = lib.checkout("m1", "isbn1", today=1)
+    lib.return_book(loan.loan_id, today=loan.due_on + 10)
+    assert lib.list_overdue_loans(today=loan.due_on + 20) == []
+
+
+def test_list_overdue_loans_sorted_by_due_on_then_loan_id(lib):
+    lib.add_book("isbn3", "Book3", "Author", copies=1)
+    lib.add_book("isbn4", "Book4", "Author", copies=1)
+    # Oldest loan first (smallest due_on), then the later ones.
+    first = lib.checkout("m1", "isbn1", today=1)
+    second = lib.checkout("m2", "isbn2", today=2)
+    third = lib.checkout("m1", "isbn3", today=2)
+    fourth = lib.checkout("m2", "isbn4", today=2)
+
+    overdue = lib.list_overdue_loans(today=fourth.due_on + 1)
+    assert overdue == [first, second, third, fourth]
+    assert [l.due_on for l in overdue] == sorted(l.due_on for l in overdue)
+    for due in {l.due_on for l in overdue}:
+        ids = [l.loan_id for l in overdue if l.due_on == due]
+        assert ids == sorted(ids)
+
+
+def test_list_overdue_loans_tie_broken_by_loan_id(lib):
+    lib.add_book("isbn3", "Book3", "Author", copies=1)
+    lib.add_book("isbn4", "Book4", "Author", copies=1)
+    # All borrowed on the same day, so due_on ties; loan_id order decides.
+    a = lib.checkout("m1", "isbn1", today=5)
+    b = lib.checkout("m2", "isbn2", today=5)
+    c = lib.checkout("m1", "isbn3", today=5)
+    d = lib.checkout("m2", "isbn4", today=5)
+
+    overdue = lib.list_overdue_loans(today=a.due_on + 1)
+    assert [l.loan_id for l in overdue] == [a.loan_id, b.loan_id, c.loan_id, d.loan_id]
+>>>>>>> incoming

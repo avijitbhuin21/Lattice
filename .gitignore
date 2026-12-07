@@ -42,3 +42,7 @@ Thumbs.db
 /experiments/rq2/results/branches/*/*/*/tree/
 /experiments/rq2/results/landings/*/*/*/*/main_*/
 /experiments/rq2/results/landings/*/*/*/*/premerge_*/
+/experiments/rq2/results*/branches/*/*/*/tree/
+/experiments/rq2/results*/landings/*/*/*/*/main_*/
+/experiments/rq2/results*/landings/*/*/*/*/premerge_*/
+/experiments/rq2/results*/archive_prefix/**/main_*/

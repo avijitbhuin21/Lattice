@@ -1,0 +1,73 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 0,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "valuation",
+    "seed"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "valuation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "valuation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "seed",
+      "branch_solved": false,
+      "branch_visible": false,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs",
+        "src/store.rs",
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 15,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 63754,
+        "completion_tokens": 3488,
+        "cost": 0.00836728
+      },
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "valuation": true,
+          "seed": false
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "valuation": true,
+      "seed": false
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 4,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "rename_debit",
+    "close"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_debit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_debit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "close",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "python:dangling:deposit",
+        "python:dangling:withdraw"
+      ],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12541,
+        "completion_tokens": 3980,
+        "cost": 0.001740888
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_debit": true,
+          "close": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_debit": true,
+      "close": true
+    },
+    "markers": false
+  }
+}

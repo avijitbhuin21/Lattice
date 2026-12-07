@@ -1,0 +1,77 @@
+")
+        if loan.returned_on is not None:
+            raise LibraryError(f"Loan {loan_id} was already returned")
+        if today > loan.due_on:
+            raise LibraryError("Loan is overdue and cannot be renewed")
+        if loan.renewed:
+            raise LibraryError("Loan has already been renewed")
+        loan.due_on += LOAN_PERIOD_DAYS
+        loan.renewed = True
+        return loan
+
+    def calculate_fine(self, loan_id: int) -> float:
+        loan = self.loans.get(loan_id)
+        if loan is None:
+            raise LoanNotFoundError(f"Unknown loan {loan_id}")
+        if loan.returned_on is None:
+            raise LibraryError(f"Loan {loan_id} has not been returned yet")
+        days_late = loan.returned_on - loan.due_on
+        if days_late <= 0:
+            return 0.0
+        return round(days_late * FINE_PER_DAY, 2)
+
+<<<<<<< main
+    def total_fines_owed(self, member_id: str) -> float:
+        if member_id not in self.members:
+            raise MemberNotFoundError(f"Unknown member {member_id}")
+        total = 0.0
+        for loan in self.loans.values():
+            if loan.member_id != member_id or loan.returned_on is None:
+                continue
+            total += self.calculate_fine(loan.loan_id)
+        return round(total, 2)
+
+    # ---- export --------------------------------------------------------
+    def export_loans_csv(self, path: str) -> None:
+        """Write all loans to a CSV file at ``path``.
+
+        Rows are sorted ascending by loan_id. For loans that have not been
+        returned yet, the ``returned_on`` and ``fine`` columns are empty.
+        """
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(
+                ["loan_id", "isbn", "member_id", "borrowed_on", "due_on", "returned_on", "fine"]
+            )
+            for loan in sorted(self.loans.values(), key=lambda l: l.loan_id):
+                if loan.returned_on is None:
+                    returned_on = ""
+                    fine = ""
+                else:
+                    returned_on = loan.returned_on
+                    fine = self.calculate_fine(loan.loan_id)
+                writer.writerow(
+                    [
+                        loan.loan_id,
+                        loan.isbn,
+                        loan.member_id,
+                        loan.borrowed_on,
+                        loan.due_on,
+                        returned_on,
+                        fine,
+                    ]
+                )
+=======
+    def list_overdue_loans(self, today: int) -> list[Loan]:
+        """Return all unreturned loans whose due date has strictly passed.
+
+        Loans are sorted ascending by ``due_on``, then by ``loan_id``.
+        """
+        overdue = [
+            loan
+            for loan in self.loans.values()
+            if loan.returned_on is None and loan.due_on < today
+        ]
+        overdue.sort(key=lambda loan: (loan.due_on, loan.loan_id))
+        return overdue
+>>>>>>> incoming

@@ -1,0 +1,22 @@
+{
+  "group": "rs_stock",
+  "seed": 4,
+  "issue": "restock",
+  "agent": {
+    "turns": 12,
+    "tool_calls": 16,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 27825,
+    "completion_tokens": 2679,
+    "cost": 0.0028663060000000008
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "restock": true
+    }
+  },
+  "unchanged": false
+}

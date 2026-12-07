@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 1,
+  "issue": "customer_bookings",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 8,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 18384,
+    "completion_tokens": 1974,
+    "cost": 0.001515594
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "customer_bookings": true
+    }
+  },
+  "unchanged": false
+}

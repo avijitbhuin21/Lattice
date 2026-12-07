@@ -1,0 +1,22 @@
+{
+  "group": "py_ledger",
+  "seed": 1,
+  "issue": "rename_fmt",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 15,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 11603,
+    "completion_tokens": 848,
+    "cost": 0.0008186000000000001
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_fmt": true
+    }
+  },
+  "unchanged": false
+}

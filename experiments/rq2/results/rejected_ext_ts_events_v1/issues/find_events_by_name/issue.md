@@ -1,0 +1,1 @@
+Add a method `findEventsByName(query: string): EventRecord[]` to `EventStore` (src/events.ts) that performs a case-insensitive substring search over event names, returning matching events in the order they were originally created via `createEvent`. An empty string `query` must match every event.

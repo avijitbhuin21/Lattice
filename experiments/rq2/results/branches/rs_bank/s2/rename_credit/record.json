@@ -1,0 +1,22 @@
+{
+  "group": "rs_bank",
+  "seed": 2,
+  "issue": "rename_credit",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 12,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 19986,
+    "completion_tokens": 1232,
+    "cost": 0.00203396
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "rename_credit": true
+    }
+  },
+  "unchanged": false
+}

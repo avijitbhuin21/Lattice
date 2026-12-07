@@ -1,0 +1,22 @@
+{
+  "group": "py_ledger",
+  "seed": 4,
+  "issue": "overdraft",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 10,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 11361,
+    "completion_tokens": 1298,
+    "cost": 0.0008473549999999999
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "overdraft": true
+    }
+  },
+  "unchanged": false
+}

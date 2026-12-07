@@ -1,0 +1,15 @@
+{
+ "lang": "typescript",
+ "title": "an event ticketing system (events, seats, bookings, refunds)",
+ "author": "anthropic/claude-sonnet-5",
+ "issues": [
+  "partial_cancellation",
+  "seat_hold",
+  "occupancy_report",
+  "refund_fee",
+  "search_events",
+  "seat_limit",
+  "customer_bookings",
+  "revenue_report"
+ ]
+}

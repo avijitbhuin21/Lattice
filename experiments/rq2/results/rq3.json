@@ -1,0 +1,33 @@
+{
+  "n_refusals": 604,
+  "n_wrong": 140,
+  "refusal_resolved_ok": 96.5,
+  "mean_issues_lost_per_wrong": 1.72,
+  "k_turns": {
+    "k": 1.83,
+    "C_refusal": 8.356,
+    "C_wrong": 15.3143,
+    "ci95": [
+      1.37,
+      2.42
+    ]
+  },
+  "k_tokens": {
+    "k": 0.86,
+    "C_refusal": 42939.2632,
+    "C_wrong": 37108.5857,
+    "ci95": [
+      0.64,
+      1.17
+    ]
+  },
+  "k_cost": {
+    "k": 0.69,
+    "C_refusal": 0.0053,
+    "C_wrong": 0.0037,
+    "ci95": [
+      0.53,
+      0.94
+    ]
+  }
+}
