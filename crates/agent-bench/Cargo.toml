@@ -16,6 +16,10 @@ path = "src/bin/lat-bench.rs"
 name = "corpus-merge"
 path = "src/bin/corpus-merge.rs"
 
+[[bin]]
+name = "tree-merge"
+path = "src/bin/tree-merge.rs"
+
 [dependencies]
 lattice-core = { path = "../lattice-core" }
 lattice-merge = { path = "../lattice-merge" }

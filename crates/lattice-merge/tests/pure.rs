@@ -96,6 +96,66 @@ fn merge_file_needs_no_repository() {
 }
 
 #[test]
+fn python_method_edits_on_both_sides_keep_every_method() {
+    let base = "class A:\n    def f(self):\n        return 1\n\n    def g(self):\n        x = 1\n        return x\n\n    def h(self):\n        return 3\n";
+    let left = base.replace("        x = 1\n", "        y = 0\n        x = 1\n");
+    let right = base.replace("x = 1", "x = 2");
+    let outcome = merge_file(Some("python"), base, &left, &right).unwrap();
+    for name in ["def f", "def g", "def h"] {
+        assert!(outcome.text.contains(name), "{name} lost: {}", outcome.text);
+    }
+    let disjoint_left = base.replace("return 1", "return 10");
+    let disjoint_right = base.replace("return 3", "return 30");
+    let outcome = merge_file(Some("python"), base, &disjoint_left, &disjoint_right).unwrap();
+    assert_eq!(outcome.status, MergeStatus::Clean, "{:?}", outcome.strategies);
+    assert!(outcome.text.contains("return 10") && outcome.text.contains("return 30")
+        && outcome.text.contains("def g"), "{}", outcome.text);
+}
+
+#[test]
+fn insertions_inside_a_function_body_never_union() {
+    let cases = [
+        ("python",
+         "class O:\n    def __init__(self):\n        self.lines = []\n\n    def total(self):\n        return 1\n",
+         "class O:\n    def __init__(self):\n        self.lines = []\n        self.d = 0\n\n    def apply(self, p):\n        self.d = p\n\n    def total(self):\n        return 1\n",
+         "class O:\n    def __init__(self):\n        self.lines = []\n        self.status = \"open\"\n\n    def total(self):\n        return 1\n"),
+        ("python",
+         "def f():\n    a = 1\n    return a\n",
+         "def f():\n    a = 1\n    b = 2\n    return a\n",
+         "def f():\n    a = 1\n    c = 3\n    return a\n"),
+        ("rust",
+         "fn f() -> i32 {\n    let a = 1;\n    a\n}\n",
+         "fn f() -> i32 {\n    let a = 1;\n    let b = 2;\n    a\n}\n",
+         "fn f() -> i32 {\n    let a = 1;\n    let c = 3;\n    a\n}\n"),
+        ("typescript",
+         "function f() {\n  const a = 1;\n  return a;\n}\n",
+         "function f() {\n  const a = 1;\n  const b = 2;\n  return a;\n}\n",
+         "function f() {\n  const a = 1;\n  const c = 3;\n  return a;\n}\n"),
+    ];
+    for (lang, base, left, right) in cases {
+        let outcome = merge_file(Some(lang), base, left, right).unwrap();
+        assert_ne!(outcome.status, MergeStatus::Clean,
+                   "{lang}: order-sensitive insertions merged clean: {}", outcome.text);
+    }
+}
+
+#[test]
+fn top_level_and_member_insertions_still_union() {
+    let base = "fn a() {}\n\nfn z() {}\n";
+    let left = "fn a() {}\n\nfn b() {}\n\nfn z() {}\n";
+    let right = "fn a() {}\n\nfn c() {}\n\nfn z() {}\n";
+    let outcome = merge_file(Some("rust"), base, left, right).unwrap();
+    assert_eq!(outcome.status, MergeStatus::Clean, "{:?}", outcome.strategies);
+    assert!(outcome.text.contains("fn b") && outcome.text.contains("fn c"));
+    let base = "class A {\n  a() {}\n}\n";
+    let left = "class A {\n  a() {}\n  b() {}\n}\n";
+    let right = "class A {\n  a() {}\n  c() {}\n}\n";
+    let outcome = merge_file(Some("typescript"), base, left, right).unwrap();
+    assert_eq!(outcome.status, MergeStatus::Clean, "{:?}", outcome.strategies);
+    assert!(outcome.text.contains("b()") && outcome.text.contains("c()"));
+}
+
+#[test]
 fn both_sides_adding_the_same_declaration_is_not_duplicated() {
     let base = "fn alpha() { one(); }\n";
     let added = "\nfn shared() -> u32 { 7 }\n";

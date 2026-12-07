@@ -52,16 +52,24 @@ fn base_prefix_lines(doc: &[Segment], upto: usize) -> Vec<String> {
     out
 }
 
+/// True when `offset` sits directly between children of a commutative container.
+///
+/// Only the innermost node whose children the offset falls between counts. Walking every
+/// ancestor instead would always reach the file root (`module`, `source_file`, `program`), which
+/// is itself commutative, and so treat two insertions inside a function body as order-free and
+/// concatenate them.
 fn enclosing_commutative(base_tree: &tree_sitter::Tree, offset: usize, lang: &str) -> bool {
-    let root = base_tree.root_node();
-    let mut node = root.descendant_for_byte_range(offset, offset);
-    while let Some(n) = node {
-        if commutative_parents(lang).contains(&n.kind()) {
-            return true;
+    let mut node = base_tree.root_node();
+    loop {
+        let mut cursor = node.walk();
+        let inner = node
+            .children(&mut cursor)
+            .find(|c| c.start_byte() < offset && offset < c.end_byte());
+        match inner {
+            Some(child) => node = child,
+            None => return commutative_parents(lang).contains(&node.kind()),
         }
-        node = n.parent();
     }
-    false
 }
 
 fn resolve_hunk(
@@ -288,7 +296,13 @@ fn chunks_at(
 ) -> Option<Vec<Chunk>> {
     let mut node = tree.root_node().descendant_for_byte_range(start, start);
     while let Some(n) = node {
-        if inner_range(n).0 == start && n.child_count() > 0 {
+        // A Python `block` has no delimiters, so it starts at the same byte as its first
+        // child; without the kind check the walk stops at that child and drops every
+        // later declaration from the merge.
+        if inner_range(n).0 == start
+            && n.child_count() > 0
+            && body_container_kinds(lang).contains(&n.kind())
+        {
             return Some(chunk_container(lang, text.as_bytes(), n));
         }
         node = n.parent();

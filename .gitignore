@@ -30,3 +30,15 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+
+# Local paper-planning notes
+/PAPER-PLAN.md
+
+# Secrets (OpenRouter key for the agent experiment)
+.env
+.env.*
+
+# RQ2 agent experiment: per-landing trees are regenerable (~70 MB); keep ledger/logs/report
+/experiments/rq2/results/branches/*/*/*/tree/
+/experiments/rq2/results/landings/*/*/*/*/main_*/
+/experiments/rq2/results/landings/*/*/*/*/premerge_*/

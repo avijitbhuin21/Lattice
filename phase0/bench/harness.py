@@ -299,6 +299,84 @@ def summarize(name: str, verdicts: dict[str, tuple[str, str | None]], total: int
                                     if clean else None)}
 
 
+def case_indicators(verdicts: dict[str, tuple[str, str | None]], order: list[str],
+                    by_id: dict[str, dict]) -> dict[str, list[int]]:
+    """Per-case 0/1 indicators (solved, clean, wrong, wrong_content) in a fixed case order."""
+    ind: dict[str, list[int]] = {"solved": [], "clean": [], "wrong": [], "wrong_content": []}
+    for cid in order:
+        cat, text = verdicts[cid]
+        ind["solved"].append(int(cat in SOLVED))
+        ind["clean"].append(int(cat in ("Exact", "Format", "Differ")))
+        ind["wrong"].append(int(cat == "Differ"))
+        ind["wrong_content"].append(int(
+            cat == "Differ" and text is not None
+            and differ_kind(text, by_id[cid]["actual"]) == "content"))
+    return ind
+
+
+def _rates(ind: dict[str, list[int]], idx: list[int]) -> dict[str, float | None]:
+    """Rates in percent for one resample of case indices."""
+    n = len(idx)
+    s = sum(ind["solved"][i] for i in idx)
+    c = sum(ind["clean"][i] for i in idx)
+    return {"solve_rate": 100.0 * s / n,
+            "silently_wrong_rate": 100.0 * sum(ind["wrong"][i] for i in idx) / n,
+            "wrong_content_rate": 100.0 * sum(ind["wrong_content"][i] for i in idx) / n,
+            "precision": 100.0 * s / c if c else None}
+
+
+def _pct(xs: list[float], q: float) -> float:
+    """Percentile of a sorted list (nearest-rank)."""
+    return xs[min(len(xs) - 1, max(0, int(round(q * (len(xs) - 1)))))]
+
+
+def bootstrap(engines_ind: dict[str, dict[str, list[int]]], groups: list[str],
+              pairs: list[tuple[str, str]], reps: int, seed: int, cluster: bool) -> dict:
+    """Percentile 95% CIs per engine and paired differences, resampling cases or repos."""
+    import random
+    rng = random.Random(seed)
+    n = len(groups)
+    by_group: dict[str, list[int]] = {}
+    for i, g in enumerate(groups):
+        by_group.setdefault(g, []).append(i)
+    keys = list(by_group)
+    metrics = ("solve_rate", "silently_wrong_rate", "wrong_content_rate", "precision")
+    draws = {e: {m: [] for m in metrics} for e in engines_ind}
+    diffs = {f"{a} - {b}": {m: [] for m in metrics} for a, b in pairs}
+    for _ in range(reps):
+        if cluster:
+            idx = [i for g in rng.choices(keys, k=len(keys)) for i in by_group[g]]
+        else:
+            idx = rng.choices(range(n), k=n)
+        r = {e: _rates(ind, idx) for e, ind in engines_ind.items()}
+        for e in engines_ind:
+            for m in metrics:
+                if r[e][m] is not None:
+                    draws[e][m].append(r[e][m])
+        for a, b in pairs:
+            for m in metrics:
+                if r[a][m] is not None and r[b][m] is not None:
+                    diffs[f"{a} - {b}"][m].append(r[a][m] - r[b][m])
+
+    def ci(xs: list[float]) -> dict | None:
+        if not xs:
+            return None
+        xs.sort()
+        return {"lo": round(_pct(xs, 0.025), 1), "hi": round(_pct(xs, 0.975), 1)}
+
+    out: dict = {"reps": reps, "seed": seed, "unit": "repo" if cluster else "case",
+                 "engines": {e: {m: ci(v) for m, v in d.items()} for e, d in draws.items()},
+                 "paired": {}}
+    for k, d in diffs.items():
+        out["paired"][k] = {}
+        for m, v in d.items():
+            c = ci(v)
+            if c is not None:
+                c["excludes_zero"] = c["lo"] > 0 or c["hi"] < 0
+            out["paired"][k][m] = c
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("corpus")
@@ -311,6 +389,9 @@ def main() -> int:
     ap.add_argument("--allow-partial", action="store_true",
                     help="score an incomplete --rust-verdicts file anyway (numbers not comparable)")
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--bootstrap", type=int, default=10000,
+                    help="bootstrap resamples for 95%% CIs (0 disables)")
+    ap.add_argument("--seed", type=int, default=20241027)
     args = ap.parse_args()
 
     t0 = time.perf_counter()
@@ -413,6 +494,18 @@ def main() -> int:
     refchecks["human_commit"] = {"flagged": human_flagged, "denominator": total,
                                  "rate": round(100.0 * human_flagged / total, 1)}
     report["refcheck"] = refchecks
+
+    if args.bootstrap:
+        order = [c["case"] for c in cases]
+        groups = [c["repo"] for c in cases]
+        ind = {name: case_indicators(vs, order, by_id) for name, vs in engines.items()}
+        pairs = [(a, b) for a, b in (("lattice_rs", "mergiraf"), ("lattice_py", "mergiraf"),
+                                     ("mergiraf", "all_ours"), ("lattice_rs", "all_ours"))
+                 if a in ind and b in ind]
+        report["bootstrap_case"] = bootstrap(ind, groups, pairs, args.bootstrap, args.seed,
+                                             cluster=False)
+        report["bootstrap_repo"] = bootstrap(ind, groups, pairs, args.bootstrap, args.seed,
+                                             cluster=True)
     report["elapsed_s"] = round(time.perf_counter() - t0, 1)
 
     print(f"\n{'engine':<12} {'solved':>7} {'rate':>7} {'clean':>7} {'wrong':>7} "
@@ -429,6 +522,23 @@ def main() -> int:
     print("refcheck (control — humans flag too):")
     for name, r in report["refcheck"].items():
         print(f"  {name:<14} {r['flagged']:>4}/{r['denominator']:<4} {r['rate']}%")
+
+    for key in ("bootstrap_case", "bootstrap_repo"):
+        b = report.get(key)
+        if not b:
+            continue
+        print(f"\n95% CI, {b['reps']} resamples by {b['unit']} "
+              f"(solve / silently-wrong / wrong-content / precision):")
+        fmt = lambda c: "n/a" if c is None else f"[{c['lo']}, {c['hi']}]"
+        for name, m in b["engines"].items():
+            print(f"  {name:<12} {fmt(m['solve_rate']):>14} {fmt(m['silently_wrong_rate']):>14} "
+                  f"{fmt(m['wrong_content_rate']):>14} {fmt(m['precision']):>14}")
+        print("  paired differences (* = CI excludes 0):")
+        for name, m in b["paired"].items():
+            cells = [fmt(m[k]) + ("*" if m[k] and m[k]["excludes_zero"] else " ")
+                     for k in ("solve_rate", "silently_wrong_rate", "wrong_content_rate",
+                               "precision")]
+            print(f"  {name:<24} " + " ".join(f"{c:>15}" for c in cells))
 
     if args.json:
         Path(args.json).write_text(json.dumps(report, indent=2), encoding="utf-8")

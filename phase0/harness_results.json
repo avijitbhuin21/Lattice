@@ -104,40 +104,40 @@
       "engine": "mergiraf",
       "n": 224,
       "categories": {
-        "Conflict": 114,
-        "Differ": 52,
-        "Exact": 48,
+        "Conflict": 107,
+        "Differ": 56,
+        "Exact": 51,
         "Format": 10
       },
-      "clean_outputs": 110,
-      "solved": 58,
-      "solve_rate": 25.9,
-      "silently_wrong": 52,
-      "silently_wrong_rate": 23.2,
-      "wrong_reorder": 12,
-      "wrong_content": 40,
-      "precision": 52.7,
-      "precision_mod_order": 63.6
+      "clean_outputs": 117,
+      "solved": 61,
+      "solve_rate": 27.2,
+      "silently_wrong": 56,
+      "silently_wrong_rate": 25.0,
+      "wrong_reorder": 13,
+      "wrong_content": 43,
+      "precision": 52.1,
+      "precision_mod_order": 63.2
     },
     "lattice_rs": {
       "engine": "lattice_rs",
       "n": 224,
       "categories": {
-        "Exact": 21,
-        "Differ": 17,
-        "Conflict": 179,
-        "Format": 5,
+        "Conflict": 190,
+        "Differ": 13,
+        "Exact": 13,
+        "Format": 6,
         "Parse": 2
       },
-      "clean_outputs": 43,
-      "solved": 26,
-      "solve_rate": 11.6,
-      "silently_wrong": 17,
-      "silently_wrong_rate": 7.6,
-      "wrong_reorder": 8,
-      "wrong_content": 9,
-      "precision": 60.5,
-      "precision_mod_order": 79.1
+      "clean_outputs": 32,
+      "solved": 19,
+      "solve_rate": 8.5,
+      "silently_wrong": 13,
+      "silently_wrong_rate": 5.8,
+      "wrong_reorder": 5,
+      "wrong_content": 8,
+      "precision": 59.4,
+      "precision_mod_order": 75.0
     }
   },
   "baseline_drift": {
@@ -146,7 +146,7 @@
     "detail": []
   },
   "hard_core": {
-    "n": 158,
+    "n": 155,
     "reachable": 57,
     "uniform_choice": 55,
     "uniform_breakdown": {
@@ -158,7 +158,7 @@
     "imports_only": 15,
     "novel_identifiers": 14,
     "novel_unsupported": 0,
-    "neither": 87,
+    "neither": 84,
     "search_exhausted": 0
   },
   "refcheck": {
@@ -188,14 +188,14 @@
       "rate": 25.0
     },
     "mergiraf": {
-      "flagged": 16,
-      "denominator": 110,
+      "flagged": 17,
+      "denominator": 117,
       "rate": 14.5
     },
     "lattice_rs": {
-      "flagged": 6,
-      "denominator": 43,
-      "rate": 14.0
+      "flagged": 5,
+      "denominator": 32,
+      "rate": 15.6
     },
     "human_commit": {
       "flagged": 36,
@@ -203,5 +203,451 @@
       "rate": 16.1
     }
   },
-  "elapsed_s": 222.5
+  "bootstrap_case": {
+    "reps": 10000,
+    "seed": 20241027,
+    "unit": "case",
+    "engines": {
+      "lattice_py": {
+        "solve_rate": {
+          "lo": 6.7,
+          "hi": 15.2
+        },
+        "silently_wrong_rate": {
+          "lo": 4.9,
+          "hi": 11.6
+        },
+        "wrong_content_rate": {
+          "lo": 2.2,
+          "hi": 8.0
+        },
+        "precision": {
+          "lo": 41.9,
+          "hi": 72.1
+        }
+      },
+      "git": {
+        "solve_rate": {
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "silently_wrong_rate": {
+          "lo": 0.0,
+          "hi": 2.2
+        },
+        "wrong_content_rate": {
+          "lo": 0.0,
+          "hi": 2.2
+        },
+        "precision": {
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      },
+      "all_ours": {
+        "solve_rate": {
+          "lo": 17.0,
+          "hi": 27.7
+        },
+        "silently_wrong_rate": {
+          "lo": 72.3,
+          "hi": 83.0
+        },
+        "wrong_content_rate": {
+          "lo": 72.3,
+          "hi": 83.0
+        },
+        "precision": {
+          "lo": 17.0,
+          "hi": 27.7
+        }
+      },
+      "all_theirs": {
+        "solve_rate": {
+          "lo": 4.9,
+          "hi": 12.5
+        },
+        "silently_wrong_rate": {
+          "lo": 87.5,
+          "hi": 95.1
+        },
+        "wrong_content_rate": {
+          "lo": 87.5,
+          "hi": 95.1
+        },
+        "precision": {
+          "lo": 4.9,
+          "hi": 12.5
+        }
+      },
+      "all_union": {
+        "solve_rate": {
+          "lo": 4.9,
+          "hi": 12.1
+        },
+        "silently_wrong_rate": {
+          "lo": 87.9,
+          "hi": 95.1
+        },
+        "wrong_content_rate": {
+          "lo": 83.9,
+          "hi": 92.4
+        },
+        "precision": {
+          "lo": 4.9,
+          "hi": 12.1
+        }
+      },
+      "mergiraf": {
+        "solve_rate": {
+          "lo": 21.4,
+          "hi": 33.0
+        },
+        "silently_wrong_rate": {
+          "lo": 19.6,
+          "hi": 30.8
+        },
+        "wrong_content_rate": {
+          "lo": 14.3,
+          "hi": 24.6
+        },
+        "precision": {
+          "lo": 43.1,
+          "hi": 61.2
+        }
+      },
+      "lattice_rs": {
+        "solve_rate": {
+          "lo": 4.9,
+          "hi": 12.5
+        },
+        "silently_wrong_rate": {
+          "lo": 3.1,
+          "hi": 8.9
+        },
+        "wrong_content_rate": {
+          "lo": 1.3,
+          "hi": 6.2
+        },
+        "precision": {
+          "lo": 41.9,
+          "hi": 76.3
+        }
+      }
+    },
+    "paired": {
+      "lattice_rs - mergiraf": {
+        "solve_rate": {
+          "lo": -24.6,
+          "hi": -13.4,
+          "excludes_zero": true
+        },
+        "silently_wrong_rate": {
+          "lo": -25.4,
+          "hi": -13.4,
+          "excludes_zero": true
+        },
+        "wrong_content_rate": {
+          "lo": -21.0,
+          "hi": -10.7,
+          "excludes_zero": true
+        },
+        "precision": {
+          "lo": -10.0,
+          "hi": 24.2,
+          "excludes_zero": false
+        }
+      },
+      "lattice_py - mergiraf": {
+        "solve_rate": {
+          "lo": -22.3,
+          "hi": -10.7,
+          "excludes_zero": true
+        },
+        "silently_wrong_rate": {
+          "lo": -23.2,
+          "hi": -10.7,
+          "excludes_zero": true
+        },
+        "wrong_content_rate": {
+          "lo": -19.6,
+          "hi": -8.9,
+          "excludes_zero": true
+        },
+        "precision": {
+          "lo": -10.9,
+          "hi": 21.0,
+          "excludes_zero": false
+        }
+      },
+      "mergiraf - all_ours": {
+        "solve_rate": {
+          "lo": -3.1,
+          "hi": 12.9,
+          "excludes_zero": false
+        },
+        "silently_wrong_rate": {
+          "lo": -60.3,
+          "hi": -45.1,
+          "excludes_zero": true
+        },
+        "wrong_content_rate": {
+          "lo": -65.6,
+          "hi": -50.9,
+          "excludes_zero": true
+        },
+        "precision": {
+          "lo": 19.4,
+          "hi": 40.4,
+          "excludes_zero": true
+        }
+      },
+      "lattice_rs - all_ours": {
+        "solve_rate": {
+          "lo": -19.6,
+          "hi": -8.0,
+          "excludes_zero": true
+        },
+        "silently_wrong_rate": {
+          "lo": -77.7,
+          "hi": -65.6,
+          "excludes_zero": true
+        },
+        "wrong_content_rate": {
+          "lo": -79.9,
+          "hi": -68.3,
+          "excludes_zero": true
+        },
+        "precision": {
+          "lo": 19.8,
+          "hi": 53.8,
+          "excludes_zero": true
+        }
+      }
+    }
+  },
+  "bootstrap_repo": {
+    "reps": 10000,
+    "seed": 20241027,
+    "unit": "repo",
+    "engines": {
+      "lattice_py": {
+        "solve_rate": {
+          "lo": 6.5,
+          "hi": 14.3
+        },
+        "silently_wrong_rate": {
+          "lo": 3.8,
+          "hi": 13.9
+        },
+        "wrong_content_rate": {
+          "lo": 1.6,
+          "hi": 10.6
+        },
+        "precision": {
+          "lo": 35.3,
+          "hi": 75.0
+        }
+      },
+      "git": {
+        "solve_rate": {
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "silently_wrong_rate": {
+          "lo": 0.0,
+          "hi": 2.4
+        },
+        "wrong_content_rate": {
+          "lo": 0.0,
+          "hi": 2.4
+        },
+        "precision": {
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      },
+      "all_ours": {
+        "solve_rate": {
+          "lo": 13.5,
+          "hi": 31.8
+        },
+        "silently_wrong_rate": {
+          "lo": 68.2,
+          "hi": 86.5
+        },
+        "wrong_content_rate": {
+          "lo": 68.2,
+          "hi": 86.5
+        },
+        "precision": {
+          "lo": 13.5,
+          "hi": 31.8
+        }
+      },
+      "all_theirs": {
+        "solve_rate": {
+          "lo": 6.8,
+          "hi": 11.0
+        },
+        "silently_wrong_rate": {
+          "lo": 89.0,
+          "hi": 93.2
+        },
+        "wrong_content_rate": {
+          "lo": 89.0,
+          "hi": 93.2
+        },
+        "precision": {
+          "lo": 6.8,
+          "hi": 11.0
+        }
+      },
+      "all_union": {
+        "solve_rate": {
+          "lo": 5.2,
+          "hi": 12.4
+        },
+        "silently_wrong_rate": {
+          "lo": 87.6,
+          "hi": 94.8
+        },
+        "wrong_content_rate": {
+          "lo": 82.0,
+          "hi": 92.5
+        },
+        "precision": {
+          "lo": 5.2,
+          "hi": 12.4
+        }
+      },
+      "mergiraf": {
+        "solve_rate": {
+          "lo": 22.6,
+          "hi": 33.0
+        },
+        "silently_wrong_rate": {
+          "lo": 17.1,
+          "hi": 33.2
+        },
+        "wrong_content_rate": {
+          "lo": 12.1,
+          "hi": 26.4
+        },
+        "precision": {
+          "lo": 45.8,
+          "hi": 61.0
+        }
+      },
+      "lattice_rs": {
+        "solve_rate": {
+          "lo": 5.3,
+          "hi": 11.3
+        },
+        "silently_wrong_rate": {
+          "lo": 1.6,
+          "hi": 12.9
+        },
+        "wrong_content_rate": {
+          "lo": 1.2,
+          "hi": 7.1
+        },
+        "precision": {
+          "lo": 33.3,
+          "hi": 82.9
+        }
+      }
+    },
+    "paired": {
+      "lattice_rs - mergiraf": {
+        "solve_rate": {
+          "lo": -24.7,
+          "hi": -14.5,
+          "excludes_zero": true
+        },
+        "silently_wrong_rate": {
+          "lo": -26.6,
+          "hi": -12.1,
+          "excludes_zero": true
+        },
+        "wrong_content_rate": {
+          "lo": -21.6,
+          "hi": -9.9,
+          "excludes_zero": true
+        },
+        "precision": {
+          "lo": -18.3,
+          "hi": 30.2,
+          "excludes_zero": false
+        }
+      },
+      "lattice_py - mergiraf": {
+        "solve_rate": {
+          "lo": -20.5,
+          "hi": -12.5,
+          "excludes_zero": true
+        },
+        "silently_wrong_rate": {
+          "lo": -24.6,
+          "hi": -9.8,
+          "excludes_zero": true
+        },
+        "wrong_content_rate": {
+          "lo": -20.8,
+          "hi": -7.8,
+          "excludes_zero": true
+        },
+        "precision": {
+          "lo": -14.3,
+          "hi": 22.0,
+          "excludes_zero": false
+        }
+      },
+      "mergiraf - all_ours": {
+        "solve_rate": {
+          "lo": -7.6,
+          "hi": 17.6,
+          "excludes_zero": false
+        },
+        "silently_wrong_rate": {
+          "lo": -64.5,
+          "hi": -41.1,
+          "excludes_zero": true
+        },
+        "wrong_content_rate": {
+          "lo": -71.0,
+          "hi": -45.8,
+          "excludes_zero": true
+        },
+        "precision": {
+          "lo": 17.4,
+          "hi": 43.6,
+          "excludes_zero": true
+        }
+      },
+      "lattice_rs - all_ours": {
+        "solve_rate": {
+          "lo": -23.4,
+          "hi": -5.5,
+          "excludes_zero": true
+        },
+        "silently_wrong_rate": {
+          "lo": -81.3,
+          "hi": -60.0,
+          "excludes_zero": true
+        },
+        "wrong_content_rate": {
+          "lo": -83.6,
+          "hi": -62.5,
+          "excludes_zero": true
+        },
+        "precision": {
+          "lo": 11.3,
+          "hi": 62.2,
+          "excludes_zero": true
+        }
+      }
+    }
+  },
+  "elapsed_s": 47.7
 }
