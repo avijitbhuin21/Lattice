@@ -10,7 +10,8 @@ import urllib.request
 from pathlib import Path
 
 APP_TITLE = "1staid4sme-Agent"
-APP_URL = "https://github.com/avijitbhuin21/Lattice"
+# OpenRouter attributes calls to an app by HTTP-Referer; this origin is app 5656195.
+APP_URL = "https://1staid4sme.com/"
 ROOT = Path(__file__).resolve().parents[2]
 
 
