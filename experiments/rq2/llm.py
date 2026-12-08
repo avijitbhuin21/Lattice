@@ -64,7 +64,7 @@ class Client:
             body["seed"] = seed
         data = json.dumps(body).encode()
         headers = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json",
-                   "HTTP-Referer": APP_URL, "X-Title": APP_TITLE}
+                   "HTTP-Referer": APP_URL, "X-OpenRouter-Title": APP_TITLE, "X-Title": APP_TITLE}
         last_err = None
         for attempt in range(6):
             req = urllib.request.Request(f"{self.base}/chat/completions", data=data,
