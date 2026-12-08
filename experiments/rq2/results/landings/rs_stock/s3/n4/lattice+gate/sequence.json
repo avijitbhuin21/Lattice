@@ -1,0 +1,129 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 3,
+  "n": 4,
+  "tool": "lattice+gate",
+  "order": [
+    "rename_price_str",
+    "report",
+    "bulk_discount",
+    "discontinue"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_price_str",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 14,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 17173,
+        "completion_tokens": 1277,
+        "cost": 0.0015627150000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "bulk_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true,
+          "bulk_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "discontinue",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 9,
+        "tool_calls": 15,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 33525,
+        "completion_tokens": 4833,
+        "cost": 0.0031294250000000003
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true,
+          "bulk_discount": true,
+          "discontinue": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_price_str": true,
+      "report": true,
+      "bulk_discount": true,
+      "discontinue": true
+    },
+    "markers": false
+  }
+}

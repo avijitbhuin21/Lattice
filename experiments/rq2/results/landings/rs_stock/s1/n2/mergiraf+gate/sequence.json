@@ -1,0 +1,70 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 1,
+  "n": 2,
+  "tool": "mergiraf+gate",
+  "order": [
+    "report",
+    "rename_add_item"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_add_item",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 15884,
+        "completion_tokens": 814,
+        "cost": 0.00132298
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "report": true,
+          "rename_add_item": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "report": true,
+      "rename_add_item": true
+    },
+    "markers": false
+  }
+}

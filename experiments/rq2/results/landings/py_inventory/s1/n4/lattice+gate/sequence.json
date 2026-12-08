@@ -1,0 +1,129 @@
+{
+  "group": "py_inventory",
+  "lang": "python",
+  "seed": 1,
+  "n": 4,
+  "tool": "lattice+gate",
+  "order": [
+    "low_stock",
+    "discount",
+    "rename_take",
+    "set_price"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "low_stock",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "rename_take",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "python:dangling:remove_stock"
+      ],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 11959,
+        "completion_tokens": 665,
+        "cost": 0.001065479
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true,
+          "rename_take": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "set_price",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "inventory.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 22284,
+        "completion_tokens": 3572,
+        "cost": 0.002329779
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true,
+          "rename_take": true,
+          "set_price": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "low_stock": true,
+      "discount": true,
+      "rename_take": true,
+      "set_price": true
+    },
+    "markers": false
+  }
+}

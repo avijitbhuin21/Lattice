@@ -1,0 +1,129 @@
+{
+  "group": "ext_py_library",
+  "lang": "python",
+  "seed": 0,
+  "n": 4,
+  "tool": "mergiraf+gate",
+  "order": [
+    "renew_loans",
+    "storage_load_validation",
+    "book_holds",
+    "overdue_loans_query"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "renew_loans",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "renew_loans": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "storage_load_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "renew_loans": true,
+          "storage_load_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "book_holds",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 14,
+        "tool_calls": 18,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 148963,
+        "completion_tokens": 25175,
+        "cost": 0.015774097999999997
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "renew_loans": true,
+          "storage_load_validation": true,
+          "book_holds": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "overdue_loans_query",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 19,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 154666,
+        "completion_tokens": 35943,
+        "cost": 0.01878891
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "renew_loans": true,
+          "storage_load_validation": true,
+          "book_holds": true,
+          "overdue_loans_query": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "renew_loans": true,
+      "storage_load_validation": true,
+      "book_holds": true,
+      "overdue_loans_query": true
+    },
+    "markers": false
+  }
+}

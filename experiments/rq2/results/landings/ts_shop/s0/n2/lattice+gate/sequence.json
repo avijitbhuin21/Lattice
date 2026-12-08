@@ -1,0 +1,71 @@
+{
+  "group": "ts_shop",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 2,
+  "tool": "lattice+gate",
+  "order": [
+    "clear",
+    "export_json"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "clear",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "export_json",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 8766,
+        "completion_tokens": 409,
+        "cost": 0.000690045
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "export_json": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "clear": true,
+      "export_json": true
+    },
+    "markers": false
+  }
+}

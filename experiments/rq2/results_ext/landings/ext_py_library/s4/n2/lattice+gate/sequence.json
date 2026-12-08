@@ -1,0 +1,60 @@
+{
+  "group": "ext_py_library",
+  "lang": "python",
+  "seed": 4,
+  "n": 2,
+  "tool": "lattice+gate",
+  "order": [
+    "overdue_loans_query",
+    "book_holds"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "overdue_loans_query",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "book_holds",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true,
+          "book_holds": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "overdue_loans_query": true,
+      "book_holds": true
+    },
+    "markers": false
+  }
+}

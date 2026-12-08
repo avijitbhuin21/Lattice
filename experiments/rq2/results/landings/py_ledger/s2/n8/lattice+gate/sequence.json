@@ -1,0 +1,236 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 2,
+  "n": 8,
+  "tool": "lattice+gate",
+  "order": [
+    "transfer",
+    "statement",
+    "interest",
+    "close",
+    "export_csv",
+    "rename_fmt",
+    "overdraft",
+    "rename_debit"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "transfer",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "statement",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true,
+          "statement": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "interest",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true,
+          "statement": true,
+          "interest": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "close",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true,
+          "statement": true,
+          "interest": true,
+          "close": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 4,
+      "issue": "export_csv",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true,
+          "statement": true,
+          "interest": true,
+          "close": true,
+          "export_csv": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 5,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "cli.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 11,
+        "tool_calls": 18,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 33361,
+        "completion_tokens": 755,
+        "cost": 0.0016816919999999998
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true,
+          "statement": true,
+          "interest": true,
+          "close": true,
+          "export_csv": true,
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 6,
+      "issue": "overdraft",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true,
+          "statement": true,
+          "interest": true,
+          "close": true,
+          "export_csv": true,
+          "rename_fmt": true,
+          "overdraft": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 7,
+      "issue": "rename_debit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "python:dangling:deposit",
+        "python:dangling:withdraw"
+      ],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 31,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 66935,
+        "completion_tokens": 3412,
+        "cost": 0.003811050000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true,
+          "statement": true,
+          "interest": true,
+          "close": true,
+          "export_csv": true,
+          "rename_fmt": true,
+          "overdraft": true,
+          "rename_debit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "transfer": true,
+      "statement": true,
+      "interest": true,
+      "close": true,
+      "export_csv": true,
+      "rename_fmt": true,
+      "overdraft": true,
+      "rename_debit": true
+    },
+    "markers": false
+  }
+}

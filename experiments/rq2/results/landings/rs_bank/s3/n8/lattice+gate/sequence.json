@@ -1,0 +1,293 @@
+{
+  "group": "rs_bank",
+  "lang": "rust",
+  "seed": 3,
+  "n": 8,
+  "tool": "lattice+gate",
+  "order": [
+    "interest",
+    "rename_fmt",
+    "rename_credit",
+    "export_csv",
+    "statement",
+    "freeze",
+    "transfer",
+    "fee"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "interest",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 10934,
+        "completion_tokens": 436,
+        "cost": 0.000946955
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "rename_credit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "rust:dangling:deposit"
+      ],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 14,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 21090,
+        "completion_tokens": 2045,
+        "cost": 0.0021344240000000002
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true,
+          "rename_credit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "export_csv",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs",
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 15962,
+        "completion_tokens": 2422,
+        "cost": 0.002345055
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true,
+          "rename_credit": true,
+          "export_csv": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 4,
+      "issue": "statement",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 17552,
+        "completion_tokens": 1077,
+        "cost": 0.0015307
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true,
+          "rename_credit": true,
+          "export_csv": true,
+          "statement": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 5,
+      "issue": "freeze",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/bank.rs",
+        "src/cli.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 18,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 30648,
+        "completion_tokens": 6248,
+        "cost": 0.0041912699999999995
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true,
+          "rename_credit": true,
+          "export_csv": true,
+          "statement": true,
+          "freeze": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 6,
+      "issue": "transfer",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs",
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 16,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 36198,
+        "completion_tokens": 8846,
+        "cost": 0.006585735000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true,
+          "rename_credit": true,
+          "export_csv": true,
+          "statement": true,
+          "freeze": true,
+          "transfer": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 7,
+      "issue": "fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 23,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 125666,
+        "completion_tokens": 47793,
+        "cost": 0.024735702999999998
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true,
+          "rename_credit": true,
+          "export_csv": true,
+          "statement": true,
+          "freeze": true,
+          "transfer": true,
+          "fee": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "interest": true,
+      "rename_fmt": true,
+      "rename_credit": true,
+      "export_csv": true,
+      "statement": true,
+      "freeze": true,
+      "transfer": true,
+      "fee": true
+    },
+    "markers": false
+  }
+}

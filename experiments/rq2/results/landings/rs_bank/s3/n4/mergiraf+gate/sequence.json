@@ -1,0 +1,128 @@
+{
+  "group": "rs_bank",
+  "lang": "rust",
+  "seed": 3,
+  "n": 4,
+  "tool": "mergiraf+gate",
+  "order": [
+    "interest",
+    "rename_fmt",
+    "rename_credit",
+    "export_csv"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "interest",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "rename_credit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 13085,
+        "completion_tokens": 493,
+        "cost": 0.0005443500000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true,
+          "rename_credit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "export_csv",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 15,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 26323,
+        "completion_tokens": 3780,
+        "cost": 0.00273162
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "interest": true,
+          "rename_fmt": true,
+          "rename_credit": true,
+          "export_csv": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "interest": true,
+      "rename_fmt": true,
+      "rename_credit": true,
+      "export_csv": true
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 3,
+  "n": 2,
+  "tool": "lattice+gate",
+  "order": [
+    "rename_price_str",
+    "report"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_price_str",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 9,
+        "tool_calls": 16,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 24275,
+        "completion_tokens": 1834,
+        "cost": 0.0018232875
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_price_str": true,
+          "report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_price_str": true,
+      "report": true
+    },
+    "markers": false
+  }
+}

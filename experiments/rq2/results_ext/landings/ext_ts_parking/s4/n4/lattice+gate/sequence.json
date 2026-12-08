@@ -1,0 +1,118 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 4,
+  "n": 4,
+  "tool": "lattice+gate",
+  "order": [
+    "receipt_paid_at_timestamp",
+    "motorcycle_spot_size",
+    "occupancy_by_size",
+    "peak_hour_surcharge"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "receipt_paid_at_timestamp",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "receipt_paid_at_timestamp": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "motorcycle_spot_size",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "receipt_paid_at_timestamp": true,
+          "motorcycle_spot_size": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "occupancy_by_size",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/garage.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 13,
+        "tool_calls": 17,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 109975,
+        "completion_tokens": 8591,
+        "cost": 0.008289848
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "receipt_paid_at_timestamp": true,
+          "motorcycle_spot_size": true,
+          "occupancy_by_size": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "peak_hour_surcharge",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "receipt_paid_at_timestamp": true,
+          "motorcycle_spot_size": true,
+          "occupancy_by_size": true,
+          "peak_hour_surcharge": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "receipt_paid_at_timestamp": true,
+      "motorcycle_spot_size": true,
+      "occupancy_by_size": true,
+      "peak_hour_surcharge": true
+    },
+    "markers": false
+  }
+}

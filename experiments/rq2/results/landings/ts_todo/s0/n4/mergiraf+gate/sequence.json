@@ -1,0 +1,130 @@
+{
+  "group": "ts_todo",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 4,
+  "tool": "mergiraf+gate",
+  "order": [
+    "import_lines",
+    "priority",
+    "export_md",
+    "overdue"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "import_lines",
+      "branch_solved": false,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": false
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "priority",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": false,
+          "priority": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "export_md",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts",
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 15,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 30882,
+        "completion_tokens": 8842,
+        "cost": 0.0054779880000000005
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": false,
+          "priority": true,
+          "export_md": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "overdue",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 9,
+        "tool_calls": 14,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 37394,
+        "completion_tokens": 3842,
+        "cost": 0.003914152000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "import_lines": false,
+          "priority": true,
+          "export_md": true,
+          "overdue": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "import_lines": false,
+      "priority": true,
+      "export_md": true,
+      "overdue": true
+    },
+    "markers": false
+  }
+}

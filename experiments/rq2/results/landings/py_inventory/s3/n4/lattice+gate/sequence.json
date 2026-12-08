@@ -1,0 +1,129 @@
+{
+  "group": "py_inventory",
+  "lang": "python",
+  "seed": 3,
+  "n": 4,
+  "tool": "lattice+gate",
+  "order": [
+    "discount",
+    "set_price",
+    "cancel",
+    "rename_take"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "set_price",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true,
+          "set_price": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "cancel",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "orders.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 20,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 84691,
+        "completion_tokens": 9901,
+        "cost": 0.009079601
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true,
+          "set_price": true,
+          "cancel": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "rename_take",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "orders.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 14544,
+        "completion_tokens": 1514,
+        "cost": 0.001451228
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true,
+          "set_price": true,
+          "cancel": true,
+          "rename_take": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "discount": true,
+      "set_price": true,
+      "cancel": true,
+      "rename_take": true
+    },
+    "markers": false
+  }
+}

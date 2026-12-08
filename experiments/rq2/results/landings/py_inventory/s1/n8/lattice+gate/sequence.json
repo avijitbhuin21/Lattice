@@ -1,0 +1,268 @@
+{
+  "group": "py_inventory",
+  "lang": "python",
+  "seed": 1,
+  "n": 8,
+  "tool": "lattice+gate",
+  "order": [
+    "low_stock",
+    "discount",
+    "rename_take",
+    "set_price",
+    "summary",
+    "tax",
+    "bulk_take",
+    "cancel"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "low_stock",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "rename_take",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "python:dangling:remove_stock"
+      ],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 8726,
+        "completion_tokens": 884,
+        "cost": 0.0008441690000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true,
+          "rename_take": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "set_price",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "inventory.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 24206,
+        "completion_tokens": 2170,
+        "cost": 0.0021168669999999997
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true,
+          "rename_take": true,
+          "set_price": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 4,
+      "issue": "summary",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true,
+          "rename_take": true,
+          "set_price": true,
+          "summary": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 5,
+      "issue": "tax",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "orders.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12350,
+        "completion_tokens": 1232,
+        "cost": 0.00115064
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true,
+          "rename_take": true,
+          "set_price": true,
+          "summary": true,
+          "tax": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 6,
+      "issue": "bulk_take",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "orders.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 21,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 103599,
+        "completion_tokens": 6522,
+        "cost": 0.010437064000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true,
+          "rename_take": true,
+          "set_price": true,
+          "summary": true,
+          "tax": true,
+          "bulk_take": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 7,
+      "issue": "cancel",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "orders.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 9,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 34365,
+        "completion_tokens": 3446,
+        "cost": 0.00357676
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "low_stock": true,
+          "discount": true,
+          "rename_take": true,
+          "set_price": true,
+          "summary": true,
+          "tax": true,
+          "bulk_take": true,
+          "cancel": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "low_stock": true,
+      "discount": true,
+      "rename_take": true,
+      "set_price": true,
+      "summary": true,
+      "tax": true,
+      "bulk_take": true,
+      "cancel": true
+    },
+    "markers": false
+  }
+}

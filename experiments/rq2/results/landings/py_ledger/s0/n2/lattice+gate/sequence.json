@@ -1,0 +1,60 @@
+{
+  "group": "py_ledger",
+  "lang": "python",
+  "seed": 0,
+  "n": 2,
+  "tool": "lattice+gate",
+  "order": [
+    "overdraft",
+    "rename_fmt"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "overdraft",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdraft": true,
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "overdraft": true,
+      "rename_fmt": true
+    },
+    "markers": false
+  }
+}

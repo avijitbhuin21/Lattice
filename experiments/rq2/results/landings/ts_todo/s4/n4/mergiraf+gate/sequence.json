@@ -1,0 +1,138 @@
+{
+  "group": "ts_todo",
+  "lang": "typescript",
+  "seed": 4,
+  "n": 4,
+  "tool": "mergiraf+gate",
+  "order": [
+    "rename_create",
+    "overdue",
+    "export_md",
+    "rename_due"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_create",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_create": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "overdue",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 10669,
+        "completion_tokens": 2057,
+        "cost": 0.0011517860000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_create": true,
+          "overdue": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "export_md",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 19,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 75553,
+        "completion_tokens": 13350,
+        "cost": 0.010533523
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_create": true,
+          "overdue": true,
+          "export_md": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "rename_due",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12756,
+        "completion_tokens": 815,
+        "cost": 0.00101578
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_create": true,
+          "overdue": true,
+          "export_md": true,
+          "rename_due": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_create": true,
+      "overdue": true,
+      "export_md": true,
+      "rename_due": true
+    },
+    "markers": false
+  }
+}

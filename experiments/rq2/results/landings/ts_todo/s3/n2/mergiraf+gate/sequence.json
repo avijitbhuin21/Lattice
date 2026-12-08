@@ -1,0 +1,72 @@
+{
+  "group": "ts_todo",
+  "lang": "typescript",
+  "seed": 3,
+  "n": 2,
+  "tool": "mergiraf+gate",
+  "order": [
+    "remove",
+    "overdue"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "remove",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "remove": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "overdue",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.ts",
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 22457,
+        "completion_tokens": 3279,
+        "cost": 0.002400709
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "remove": true,
+          "overdue": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "remove": true,
+      "overdue": true
+    },
+    "markers": false
+  }
+}

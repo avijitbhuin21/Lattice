@@ -1,0 +1,140 @@
+{
+  "group": "ts_shop",
+  "lang": "typescript",
+  "seed": 3,
+  "n": 4,
+  "tool": "lattice+gate",
+  "order": [
+    "rename_add",
+    "max_qty",
+    "coupon",
+    "receipt"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_add",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_add": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "max_qty",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "typescript:dangling:addItem"
+      ],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 9257,
+        "completion_tokens": 703,
+        "cost": 0.0008562680000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_add": true,
+          "max_qty": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "coupon",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "typescript:dangling:addItem"
+      ],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 15571,
+        "completion_tokens": 803,
+        "cost": 0.0015949849999999997
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_add": true,
+          "max_qty": true,
+          "coupon": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "receipt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "typescript:dangling:addItem"
+      ],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 9678,
+        "completion_tokens": 590,
+        "cost": 0.000590868
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_add": true,
+          "max_qty": true,
+          "coupon": true,
+          "receipt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_add": true,
+      "max_qty": true,
+      "coupon": true,
+      "receipt": true
+    },
+    "markers": false
+  }
+}

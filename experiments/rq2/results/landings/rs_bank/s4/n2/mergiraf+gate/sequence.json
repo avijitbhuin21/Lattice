@@ -1,0 +1,60 @@
+{
+  "group": "rs_bank",
+  "lang": "rust",
+  "seed": 4,
+  "n": 2,
+  "tool": "mergiraf+gate",
+  "order": [
+    "transfer",
+    "rename_fmt"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "transfer",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_fmt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "transfer": true,
+          "rename_fmt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "transfer": true,
+      "rename_fmt": true
+    },
+    "markers": false
+  }
+}

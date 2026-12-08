@@ -28,6 +28,8 @@ def main() -> int:
     refusals, wrongs = [], []
     for p in RESULTS.glob("landings/*/s*/n*/*/sequence.json"):
         s = json.loads(p.read_text())
+        if s["tool"] not in ("git", "mergiraf", "lattice"):
+            continue
         for row in s["landings"]:
             if "resolver" in row:
                 refusals.append({"tool": s["tool"], "turns": row["resolver"]["turns"],

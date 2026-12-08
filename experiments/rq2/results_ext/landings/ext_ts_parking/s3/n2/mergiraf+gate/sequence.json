@@ -1,0 +1,71 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 3,
+  "n": 2,
+  "tool": "mergiraf+gate",
+  "order": [
+    "peak_hour_surcharge",
+    "per_day_daily_max"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "peak_hour_surcharge",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "per_day_daily_max",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/rates.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 25574,
+        "completion_tokens": 8373,
+        "cost": 0.00269517
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "peak_hour_surcharge": true,
+      "per_day_daily_max": true
+    },
+    "markers": false
+  }
+}

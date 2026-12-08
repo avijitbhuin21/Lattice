@@ -1,0 +1,130 @@
+{
+  "group": "py_inventory",
+  "lang": "python",
+  "seed": 2,
+  "n": 4,
+  "tool": "mergiraf+gate",
+  "order": [
+    "discount",
+    "summary",
+    "cancel",
+    "set_price"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "summary",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true,
+          "summary": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "cancel",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "orders.py",
+        "tests/test_basic.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 21702,
+        "completion_tokens": 2673,
+        "cost": 0.0024630480000000002
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true,
+          "summary": true,
+          "cancel": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "set_price",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_basic.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 27633,
+        "completion_tokens": 1930,
+        "cost": 0.002517605
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "discount": true,
+          "summary": true,
+          "cancel": true,
+          "set_price": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "discount": true,
+      "summary": true,
+      "cancel": true,
+      "set_price": true
+    },
+    "markers": false
+  }
+}

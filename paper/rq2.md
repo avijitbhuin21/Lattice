@@ -1,13 +1,13 @@
 # RQ2: merge tools under concurrent coding agents
 
 Every LLM call (agents, resolvers, task authoring) uses `z-ai/glm-5.3-flash` via OpenRouter
-(project rule). Total spend on the evidence below: $9.33. Earlier runs with other models are in
+(project rule). Total spend on the evidence below: $12.58. Earlier runs with other models are in
 `experiments/rq2/results/excluded_nonglm/` and are **not** evidence.
 
 | result set | tasks | seeds | branches (solved) | spend |
 |---|---|---|---|---:|
-| `results/` (main) | 6 groups written by us, designed to interfere | 5 | 240 (99.2%) | $5.47 |
-| `results_ext/` (external) | 4 groups written by GLM 5.3 Flash from a neutral brief | 5 | 160 (100%) | $3.68 + $0.18 authoring |
+| `results/` (main) | 6 groups written by us, designed to interfere | 5 | 240 (99.2%) | $7.34 |
+| `results_ext/` (external) | 4 groups written by GLM 5.3 Flash from a neutral brief | 5 | 160 (100%) | $5.05 + $0.18 authoring |
 
 Reproduce with `report.py <dir>`, `gate.py <dir>`, `rq3.py <dir>` in `experiments/rq2/`. All
 Lattice rows are from commit `152c4ce`, which fixed two bugs this experiment found; the pre-fix
@@ -114,46 +114,75 @@ WRONG types across all N:
 - **Lattice wins on resolution work and outcome.** It refuses least (25.0% vs 36.9% vs 51.9%)
   and has the highest final survival (96.2%).
 
-## Merge-time test gate (no extra LLM calls)
+## Merge-time test gate (real replay)
 
-A gate refuses any merge that a tool produced cleanly if a test already in the tree (base tests
-plus the tests each agent wrote for its own issue) passed on both inputs but fails on the merged
-tree, or if the tree still contains conflict markers. Hidden acceptance tests are never used by
-the gate. Analysis: `gate.py`. It is first-order: refusals the gate would add are counted, but
-later landings are not replayed.
+`lattice+gate` and `mergiraf+gate` are run as their own tools (`run.py`, `--tools ...+gate`).
+When the underlying tool merges cleanly, the gate runs the tests already in the tree: the base
+tests plus the tests each agent wrote for its own issue. It refuses if they passed on both
+inputs but fail on the merged tree, or if conflict markers remain. Hidden acceptance tests are
+never used. A gate refusal goes to the resolver agent like any other refusal, with the failing
+test output in its prompt. Every later landing then builds on the resolved tree. Same branches,
+same order, GLM 5.3 Flash; gate runs cost $3.25.
 
-| set, N=8 | tool | WRONG | gate catches | WRONG rate: no gate → gate [CI] | refusal rate: no gate → gate |
-|---|---|---:|---:|---|---|
-| main | git | 30 | 26 (87%) | 12.5% → **1.7%** [0.0, 3.8] | 62.9% → 73.8% |
-| main | Mergiraf | 59 | 43 (73%) | 24.6% → **6.7%** [3.8, 10.0] | 45.0% → 62.9% |
-| main | Lattice | 0 | n/a | 0.0% → **0.0%** | 69.6% → 69.6% |
-| external | git | 5 | 3 (60%) | 3.1% → **1.2%** [0.0, 3.1] | 51.9% → 53.8% |
-| external | Mergiraf | 5 | 5 (100%) | 3.1% → **0.0%** | 36.9% → 40.0% |
-| external | Lattice | 6 | 6 (100%) | 3.8% → **0.0%** | 25.0% → **28.8%** |
+| set, N=8 | tool | WRONG rate [95% CI] | refusal rate | refusals the resolver broke | final survival [CI] |
+|---|---|---|---:|---:|---|
+| main | Mergiraf | 24.6% [18.8, 30.0] | 45.0% | 4 | 67.9% [51.7, 83.3] |
+| main | Mergiraf + gate | **0.4%** [0.0, 1.2] | 70.4% | 10 | 85.0% [72.1, 95.4] |
+| main | Lattice | 0.0% | 69.6% | 6 | 95.8% [88.8, 100] |
+| main | Lattice + gate | **0.0%** | 69.6% | 4 | **96.2%** [89.2, 100] |
+| external | Mergiraf | 3.1% [1.2, 5.6] | 36.9% | 9 | 87.5% [72.5, 98.1] |
+| external | Mergiraf + gate | **0.6%** [0.0, 1.9] | 41.9% | 26 | 71.9% [52.5, 88.1] |
+| external | Lattice | 3.8% [1.2, 6.2] | 25.0% | 1 | 96.2% [93.8, 98.8] |
+| external | Lattice + gate | **0.0%** | **26.9%** | 7 | **96.9%** [94.4, 98.8] |
 
-1. **The two defences are complementary.** Lattice's structural checks remove every
-   reference-level break. The test gate catches the behavioural breaks Lattice misses: all 6 on
-   the external set, at the cost of 3.8 points more refusals. **Lattice + gate is the only
-   configuration with 0 WRONG on both sets.** It also has the lowest refusal rate on the external
-   set (28.8%) of any zero-WRONG option.
-2. **The gate alone is not enough for aggressive tools.** On the main set, Mergiraf + gate still
-   lets 6.7% through, because many of its breaks are not covered by the agents' own tests. It also
-   pays an extra 17.9 points of refusals.
-3. **The gate is cheap to add:** it runs tests that are already there, and refuses only when a
-   test regressed relative to both parents. No gate refusal hit a correct merge, so its precision
-   here is 100%.
+Paired at N=8:
+
+| comparison | set | WRONG rate | final survival |
+|---|---|---|---|
+| Lattice+gate − Lattice | external | [−6.2, −1.2] | [−1.2, 2.5] |
+| Mergiraf+gate − Mergiraf | main | [−30.0, −18.3] | not significant |
+| Mergiraf+gate − Mergiraf | external | not significant | [−31.2, −0.6] |
+| Lattice+gate − Mergiraf+gate | main | [−1.2, 0.0] | not significant |
+| Lattice+gate − Mergiraf+gate | external | [−1.9, 0.0] | [**10.0, 45.0**] |
+
+1. **With a test gate, both structural tools stop almost all silent breakage.** Lattice+gate has
+   0 WRONG on both sets (0 of 420 and 0 of 280 landings across all N); Mergiraf+gate has 1 at N=8
+   on each set. The two are not distinguishable on WRONG.
+2. **Lattice + gate keeps the most finished work.**
+   - Survival differs on the external set: 96.9% vs 71.9%; the CI excludes 0.
+   - The reason is refusal quality. Mergiraf+gate's resolvers broke 26 refusals on the external
+     set; Lattice+gate's broke 7.
+   - A gate refusal tells the resolver only that a test failed (resolvers broke 10 of 14 gate
+     refusals on the external set). Lattice's own refusals name the conflicting symbol or the
+     conflicting hunk.
+3. **On the main set the gate added nothing to Lattice:** it fired 0 times, because Lattice's
+   checks had already refused every interfering merge. On the external set it fired 6 times and
+   removed all 6 of Lattice's behavioural misses.
+4. **Lattice + gate refuses least among the safe options** on the external set (26.9% vs 41.9%),
+   so agents do the least resolution work.
+
+**The first-order estimate was wrong for Mergiraf.** The earlier per-landing estimate (`gate.py`)
+predicted Mergiraf+gate at 6.7% WRONG on the main set; the replay gives 0.4%. The estimate scored
+each landing on the original, possibly broken history. In the replay, a gated refusal is resolved
+before the next landing, so breaks that cascade from an earlier break never occur. For Lattice the
+estimate matched the replay (0.0% both sets; external refusals predicted 28.8%, actual 26.9%).
+Report the replay; the estimate is a cautionary note.
 
 ## Findings
 
-1. **Under reference-level interference** (renames, signatures, removed names), Lattice
-   eliminates silent breakage: 0 WRONG in 420 landings. Mergiraf breaks about 1 in 4 landings at
-   N=8 and git 1 in 8, and Mergiraf gets worse as concurrency rises (15.0% → 19.2% → 24.6%).
-2. **Under natural interference** (external tasks), silent breakage is rare for every tool. What
-   remains is behavioural and no merge tool sees it, Lattice included.
-3. **A merge-time test gate closes the behavioural gap.** Lattice + gate reaches 0 WRONG on both
-   task sets. On the external set it refuses least among the zero-WRONG options.
-4. **Refusing well matters more than refusing often.** git refuses most, its resolvers break many
-   refusals, and it ends with the lowest survival (81.9% external, N=8).
+1. **Under reference-level interference** (renames, signatures, removed names), Lattice alone
+   eliminates silent breakage: 0 WRONG in 420 landings, versus Mergiraf at 24.6% and git at 12.5%
+   (N=8). Mergiraf gets worse with concurrency (15.0% → 19.2% → 24.6%).
+2. **Under natural interference** (external tasks), silent breakage is rare for every tool
+   (about 3–4% at N=8). What remains is behavioural, and no merge tool sees it.
+3. **A merge-time test gate removes nearly all remaining silent breakage for both structural
+   tools.** So the claim is *not* "Lattice is the only safe option": with a gate, Mergiraf is
+   almost as safe.
+4. **What Lattice adds on top of a gate is better refusals.** They are fewer on natural tasks
+   (26.9% vs 41.9%) and easier for agents to resolve (7 vs 26 broken). That yields significantly
+   more surviving work on the external set (96.9% vs 71.9%).
+5. **Refusing well matters more than refusing often.** git refuses most and its resolvers break
+   many refusals; gate refusals are the hardest to resolve because they carry only a failing test.
 
 ## Threats and caveats
 
@@ -169,6 +198,6 @@ later landings are not replayed.
   archived.
 - **rs_bank `fee`** was rewritten after the first run (its spec contradicted two issues) and
   re-run with all tools.
-- **The gate analysis is first-order:** gate refusals would change later merge inputs.
+- **Gate coverage depends on agents writing tests.** Agents were told to add tests for their change; a gate is only as good as those tests.
 - **Mergiraf fallback.** When Mergiraf times out or errors, the adapter falls back to
   `git merge-file` for that file.

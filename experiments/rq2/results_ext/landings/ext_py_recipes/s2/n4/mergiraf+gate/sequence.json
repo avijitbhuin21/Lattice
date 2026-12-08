@@ -1,0 +1,119 @@
+{
+  "group": "ext_py_recipes",
+  "lang": "python",
+  "seed": 2,
+  "n": 4,
+  "tool": "mergiraf+gate",
+  "order": [
+    "cost_estimation",
+    "unit_normalization",
+    "pantry_consume",
+    "ingredient_parser"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "cost_estimation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "cost_estimation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "unit_normalization",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "cost_estimation": true,
+          "unit_normalization": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "pantry_consume",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "cost_estimation": true,
+          "unit_normalization": true,
+          "pantry_consume": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "ingredient_parser",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "models.py",
+        "tests/test_models.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 11,
+        "tool_calls": 20,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 77414,
+        "completion_tokens": 10095,
+        "cost": 0.00773738
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "cost_estimation": true,
+          "unit_normalization": true,
+          "pantry_consume": true,
+          "ingredient_parser": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "cost_estimation": true,
+      "unit_normalization": true,
+      "pantry_consume": true,
+      "ingredient_parser": true
+    },
+    "markers": false
+  }
+}

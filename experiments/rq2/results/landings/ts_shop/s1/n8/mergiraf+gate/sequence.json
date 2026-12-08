@@ -1,0 +1,285 @@
+{
+  "group": "ts_shop",
+  "lang": "typescript",
+  "seed": 1,
+  "n": 8,
+  "tool": "mergiraf+gate",
+  "order": [
+    "clear",
+    "rename_add",
+    "max_qty",
+    "export_json",
+    "bulk_add",
+    "coupon",
+    "rename_format",
+    "receipt"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "clear",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "rename_add",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 7,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 11323,
+        "completion_tokens": 406,
+        "cost": 0.0008716100000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "rename_add": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "max_qty",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 13577,
+        "completion_tokens": 1371,
+        "cost": 0.00125891
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "rename_add": true,
+          "max_qty": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "export_json",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 13119,
+        "completion_tokens": 1771,
+        "cost": 0.00214622
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "rename_add": true,
+          "max_qty": true,
+          "export_json": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 4,
+      "issue": "bulk_add",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 14266,
+        "completion_tokens": 656,
+        "cost": 0.0016782375
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "rename_add": true,
+          "max_qty": true,
+          "export_json": true,
+          "bulk_add": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 5,
+      "issue": "coupon",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 21979,
+        "completion_tokens": 1732,
+        "cost": 0.00304038
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "rename_add": true,
+          "max_qty": true,
+          "export_json": true,
+          "bulk_add": true,
+          "coupon": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 6,
+      "issue": "rename_format",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 19559,
+        "completion_tokens": 839,
+        "cost": 0.002029485
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "rename_add": true,
+          "max_qty": true,
+          "export_json": true,
+          "bulk_add": true,
+          "coupon": true,
+          "rename_format": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 7,
+      "issue": "receipt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/basic.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 20,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 112727,
+        "completion_tokens": 21231,
+        "cost": 0.012351250000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "clear": true,
+          "rename_add": true,
+          "max_qty": true,
+          "export_json": true,
+          "bulk_add": true,
+          "coupon": true,
+          "rename_format": true,
+          "receipt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "clear": true,
+      "rename_add": true,
+      "max_qty": true,
+      "export_json": true,
+      "bulk_add": true,
+      "coupon": true,
+      "rename_format": true,
+      "receipt": true
+    },
+    "markers": false
+  }
+}

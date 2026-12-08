@@ -1,0 +1,71 @@
+{
+  "group": "ext_py_library",
+  "lang": "python",
+  "seed": 1,
+  "n": 2,
+  "tool": "lattice+gate",
+  "order": [
+    "renew_loans",
+    "validate_member_email"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "renew_loans",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "renew_loans": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "validate_member_email",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 6,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12075,
+        "completion_tokens": 598,
+        "cost": 0.000874438
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "renew_loans": true,
+          "validate_member_email": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "renew_loans": true,
+      "validate_member_email": true
+    },
+    "markers": false
+  }
+}

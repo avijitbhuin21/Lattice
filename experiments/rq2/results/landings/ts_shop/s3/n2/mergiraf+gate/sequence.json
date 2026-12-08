@@ -1,0 +1,70 @@
+{
+  "group": "ts_shop",
+  "lang": "typescript",
+  "seed": 3,
+  "n": 2,
+  "tool": "mergiraf+gate",
+  "order": [
+    "rename_add",
+    "max_qty"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "rename_add",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_add": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "max_qty",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 8,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 9073,
+        "completion_tokens": 912,
+        "cost": 0.001003838
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "rename_add": true,
+          "max_qty": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "rename_add": true,
+      "max_qty": true
+    },
+    "markers": false
+  }
+}

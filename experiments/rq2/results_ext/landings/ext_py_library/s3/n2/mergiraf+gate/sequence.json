@@ -1,0 +1,71 @@
+{
+  "group": "ext_py_library",
+  "lang": "python",
+  "seed": 3,
+  "n": 2,
+  "tool": "mergiraf+gate",
+  "order": [
+    "book_holds",
+    "overdue_loans_query"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "book_holds",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "book_holds": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "overdue_loans_query",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 14,
+        "tool_calls": 18,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 137682,
+        "completion_tokens": 11749,
+        "cost": 0.012085006000000002
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "book_holds": true,
+          "overdue_loans_query": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "book_holds": true,
+      "overdue_loans_query": true
+    },
+    "markers": false
+  }
+}

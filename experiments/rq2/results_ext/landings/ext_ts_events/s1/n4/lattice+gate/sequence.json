@@ -1,0 +1,118 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 1,
+  "n": 4,
+  "tool": "lattice+gate",
+  "order": [
+    "email_validation",
+    "refund_releases_seats",
+    "duplicate_seat_rejection",
+    "available_seat_filters"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "email_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "email_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "refund_releases_seats",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "email_validation": true,
+          "refund_releases_seats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "duplicate_seat_rejection",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "email_validation": true,
+          "refund_releases_seats": true,
+          "duplicate_seat_rejection": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "available_seat_filters",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "rejected",
+      "conflicts": [],
+      "defects": [
+        "typescript:arity:availableSeats/1"
+      ],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 14,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 26774,
+        "completion_tokens": 6857,
+        "cost": 0.0037000699999999997
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "email_validation": true,
+          "refund_releases_seats": true,
+          "duplicate_seat_rejection": true,
+          "available_seat_filters": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "email_validation": true,
+      "refund_releases_seats": true,
+      "duplicate_seat_rejection": true,
+      "available_seat_filters": true
+    },
+    "markers": false
+  }
+}

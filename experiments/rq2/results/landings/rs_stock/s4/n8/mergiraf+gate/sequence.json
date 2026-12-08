@@ -1,0 +1,265 @@
+{
+  "group": "rs_stock",
+  "lang": "rust",
+  "seed": 4,
+  "n": 8,
+  "tool": "mergiraf+gate",
+  "order": [
+    "restock",
+    "report",
+    "valuation",
+    "seed",
+    "rename_price_str",
+    "discontinue",
+    "rename_add_item",
+    "bulk_discount"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "restock",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "valuation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12881,
+        "completion_tokens": 908,
+        "cost": 0.0017222399999999999
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true,
+          "valuation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "seed",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true,
+          "valuation": true,
+          "seed": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 4,
+      "issue": "rename_price_str",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 14,
+        "tool_calls": 17,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 37704,
+        "completion_tokens": 1333,
+        "cost": 0.0018810519999999998
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true,
+          "valuation": true,
+          "seed": true,
+          "rename_price_str": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 5,
+      "issue": "discontinue",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/cli.rs"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 8,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 13424,
+        "completion_tokens": 935,
+        "cost": 0.001330814
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true,
+          "valuation": true,
+          "seed": true,
+          "rename_price_str": true,
+          "discontinue": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 6,
+      "issue": "rename_add_item",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 10,
+        "tool_calls": 18,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 42492,
+        "completion_tokens": 2465,
+        "cost": 0.003033627
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true,
+          "valuation": true,
+          "seed": true,
+          "rename_price_str": true,
+          "discontinue": true,
+          "rename_add_item": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 7,
+      "issue": "bulk_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 24537,
+        "completion_tokens": 1081,
+        "cost": 0.0018626899999999997
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "restock": true,
+          "report": true,
+          "valuation": true,
+          "seed": true,
+          "rename_price_str": true,
+          "discontinue": true,
+          "rename_add_item": true,
+          "bulk_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "restock": true,
+      "report": true,
+      "valuation": true,
+      "seed": true,
+      "rename_price_str": true,
+      "discontinue": true,
+      "rename_add_item": true,
+      "bulk_discount": true
+    },
+    "markers": false
+  }
+}

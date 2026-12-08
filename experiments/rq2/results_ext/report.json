@@ -49,6 +49,34 @@
         "final_issue_survival": 100.0,
         "resolver_turns_per_refusal": 5.666666666666667,
         "resolver_cost": 0.007268912000000001
+      },
+      "mergiraf+gate": {
+        "landings": 40,
+        "clean_ok": 34,
+        "WRONG": 0,
+        "refused": 6,
+        "refused_ok": 6,
+        "refused_broken": 0,
+        "wrong_rate": 0.0,
+        "refusal_rate": 15.0,
+        "broken_rate": 0.0,
+        "final_issue_survival": 100.0,
+        "resolver_turns_per_refusal": 8.833333333333334,
+        "resolver_cost": 0.032519567
+      },
+      "lattice+gate": {
+        "landings": 40,
+        "clean_ok": 37,
+        "WRONG": 0,
+        "refused": 3,
+        "refused_ok": 3,
+        "refused_broken": 0,
+        "wrong_rate": 0.0,
+        "refusal_rate": 7.5,
+        "broken_rate": 0.0,
+        "final_issue_survival": 100.0,
+        "resolver_turns_per_refusal": 5.333333333333333,
+        "resolver_cost": 0.006015652
       }
     },
     "4": {
@@ -93,6 +121,34 @@
         "final_issue_survival": 98.75,
         "resolver_turns_per_refusal": 8.090909090909092,
         "resolver_cost": 0.043489734999999995
+      },
+      "mergiraf+gate": {
+        "landings": 80,
+        "clean_ok": 60,
+        "WRONG": 0,
+        "refused": 20,
+        "refused_ok": 17,
+        "refused_broken": 3,
+        "wrong_rate": 0.0,
+        "refusal_rate": 25.0,
+        "broken_rate": 3.75,
+        "final_issue_survival": 98.75,
+        "resolver_turns_per_refusal": 10.9,
+        "resolver_cost": 0.23030244899999996
+      },
+      "lattice+gate": {
+        "landings": 80,
+        "clean_ok": 68,
+        "WRONG": 0,
+        "refused": 12,
+        "refused_ok": 11,
+        "refused_broken": 1,
+        "wrong_rate": 0.0,
+        "refusal_rate": 15.0,
+        "broken_rate": 1.25,
+        "final_issue_survival": 98.75,
+        "resolver_turns_per_refusal": 7.75,
+        "resolver_cost": 0.05050603
       }
     },
     "8": {
@@ -137,6 +193,34 @@
         "final_issue_survival": 96.25,
         "resolver_turns_per_refusal": 9.825,
         "resolver_cost": 0.3113111195
+      },
+      "mergiraf+gate": {
+        "landings": 160,
+        "clean_ok": 92,
+        "WRONG": 1,
+        "refused": 67,
+        "refused_ok": 41,
+        "refused_broken": 26,
+        "wrong_rate": 0.625,
+        "refusal_rate": 41.875,
+        "broken_rate": 16.875,
+        "final_issue_survival": 71.875,
+        "resolver_turns_per_refusal": 11.35820895522388,
+        "resolver_cost": 0.7586660420000001
+      },
+      "lattice+gate": {
+        "landings": 160,
+        "clean_ok": 117,
+        "WRONG": 0,
+        "refused": 43,
+        "refused_ok": 36,
+        "refused_broken": 7,
+        "wrong_rate": 0.0,
+        "refusal_rate": 26.875,
+        "broken_rate": 4.375,
+        "final_issue_survival": 96.875,
+        "resolver_turns_per_refusal": 10.093023255813954,
+        "resolver_cost": 0.2983535616
       }
     }
   },
@@ -155,6 +239,14 @@
           0.0,
           0.0
         ],
+        "mergiraf+gate": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate": [
+          0.0,
+          0.0
+        ],
         "lattice-git": [
           0.0,
           0.0
@@ -164,6 +256,18 @@
           0.0
         ],
         "mergiraf-git": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate-lattice": [
+          0.0,
+          0.0
+        ],
+        "mergiraf+gate-mergiraf": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate-mergiraf+gate": [
           0.0,
           0.0
         ]
@@ -181,6 +285,14 @@
           0.0,
           0.0
         ],
+        "mergiraf+gate": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate": [
+          0.0,
+          0.0
+        ],
         "lattice-git": [
           0.0,
           0.0
@@ -192,6 +304,18 @@
         "mergiraf-git": [
           0.0,
           7.5
+        ],
+        "lattice+gate-lattice": [
+          0.0,
+          0.0
+        ],
+        "mergiraf+gate-mergiraf": [
+          -7.5,
+          0.0
+        ],
+        "lattice+gate-mergiraf+gate": [
+          0.0,
+          0.0
         ]
       },
       "final_issue_survival": {
@@ -207,6 +331,14 @@
           100.0,
           100.0
         ],
+        "mergiraf+gate": [
+          100.0,
+          100.0
+        ],
+        "lattice+gate": [
+          100.0,
+          100.0
+        ],
         "lattice-git": [
           0.0,
           0.0
@@ -216,6 +348,18 @@
           0.0
         ],
         "mergiraf-git": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate-lattice": [
+          0.0,
+          0.0
+        ],
+        "mergiraf+gate-mergiraf": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate-mergiraf+gate": [
           0.0,
           0.0
         ]
@@ -235,6 +379,14 @@
           0.0,
           3.8
         ],
+        "mergiraf+gate": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate": [
+          0.0,
+          0.0
+        ],
         "lattice-git": [
           -3.8,
           0.0
@@ -245,6 +397,18 @@
         ],
         "mergiraf-git": [
           -3.8,
+          0.0
+        ],
+        "lattice+gate-lattice": [
+          -3.8,
+          0.0
+        ],
+        "mergiraf+gate-mergiraf": [
+          -3.8,
+          0.0
+        ],
+        "lattice+gate-mergiraf+gate": [
+          0.0,
           0.0
         ]
       },
@@ -261,6 +425,14 @@
           0.0,
           3.8
         ],
+        "mergiraf+gate": [
+          0.0,
+          7.5
+        ],
+        "lattice+gate": [
+          0.0,
+          3.8
+        ],
         "lattice-git": [
           -18.8,
           0.0
@@ -272,6 +444,18 @@
         "mergiraf-git": [
           -12.5,
           1.2
+        ],
+        "lattice+gate-lattice": [
+          0.0,
+          0.0
+        ],
+        "mergiraf+gate-mergiraf": [
+          -5.0,
+          2.5
+        ],
+        "lattice+gate-mergiraf+gate": [
+          -6.2,
+          0.0
         ]
       },
       "final_issue_survival": {
@@ -287,6 +471,14 @@
           96.2,
           100.0
         ],
+        "mergiraf+gate": [
+          96.2,
+          100.0
+        ],
+        "lattice+gate": [
+          96.2,
+          100.0
+        ],
         "lattice-git": [
           0.0,
           0.0
@@ -296,6 +488,18 @@
           0.0
         ],
         "mergiraf-git": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate-lattice": [
+          0.0,
+          0.0
+        ],
+        "mergiraf+gate-mergiraf": [
+          0.0,
+          0.0
+        ],
+        "lattice+gate-mergiraf+gate": [
           0.0,
           0.0
         ]
@@ -315,6 +519,14 @@
           1.2,
           6.2
         ],
+        "mergiraf+gate": [
+          0.0,
+          1.9
+        ],
+        "lattice+gate": [
+          0.0,
+          0.0
+        ],
         "lattice-git": [
           -3.1,
           4.4
@@ -326,6 +538,18 @@
         "mergiraf-git": [
           -3.8,
           3.1
+        ],
+        "lattice+gate-lattice": [
+          -6.2,
+          -1.2
+        ],
+        "mergiraf+gate-mergiraf": [
+          -5.6,
+          0.0
+        ],
+        "lattice+gate-mergiraf+gate": [
+          -1.9,
+          0.0
         ]
       },
       "broken_rate": {
@@ -341,6 +565,14 @@
           1.9,
           6.9
         ],
+        "mergiraf+gate": [
+          7.5,
+          27.5
+        ],
+        "lattice+gate": [
+          1.2,
+          8.1
+        ],
         "lattice-git": [
           -18.1,
           -1.2
@@ -352,6 +584,18 @@
         "mergiraf-git": [
           -13.8,
           2.5
+        ],
+        "lattice+gate-lattice": [
+          -2.5,
+          2.5
+        ],
+        "mergiraf+gate-mergiraf": [
+          1.9,
+          16.2
+        ],
+        "lattice+gate-mergiraf+gate": [
+          -24.4,
+          -2.5
         ]
       },
       "final_issue_survival": {
@@ -367,6 +611,14 @@
           93.8,
           98.8
         ],
+        "mergiraf+gate": [
+          52.5,
+          88.1
+        ],
+        "lattice+gate": [
+          94.4,
+          98.8
+        ],
         "lattice-git": [
           0.0,
           31.2
@@ -378,9 +630,21 @@
         "mergiraf-git": [
           -15.0,
           26.2
+        ],
+        "lattice+gate-lattice": [
+          -1.2,
+          2.5
+        ],
+        "mergiraf+gate-mergiraf": [
+          -31.2,
+          -0.6
+        ],
+        "lattice+gate-mergiraf+gate": [
+          10.0,
+          45.0
         ]
       }
     }
   },
-  "spend_usd": 3.678
+  "spend_usd": 5.0544
 }

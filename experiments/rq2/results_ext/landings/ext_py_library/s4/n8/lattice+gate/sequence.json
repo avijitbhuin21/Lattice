@@ -1,0 +1,213 @@
+{
+  "group": "ext_py_library",
+  "lang": "python",
+  "seed": 4,
+  "n": 8,
+  "tool": "lattice+gate",
+  "order": [
+    "overdue_loans_query",
+    "book_holds",
+    "checkout_receipt",
+    "validate_member_email",
+    "catalog_search",
+    "configurable_fine_rate",
+    "storage_load_validation",
+    "renew_loans"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "overdue_loans_query",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "book_holds",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true,
+          "book_holds": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "checkout_receipt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true,
+          "book_holds": true,
+          "checkout_receipt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "validate_member_email",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true,
+          "book_holds": true,
+          "checkout_receipt": true,
+          "validate_member_email": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 4,
+      "issue": "catalog_search",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true,
+          "book_holds": true,
+          "checkout_receipt": true,
+          "validate_member_email": true,
+          "catalog_search": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 5,
+      "issue": "configurable_fine_rate",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true,
+          "book_holds": true,
+          "checkout_receipt": true,
+          "validate_member_email": true,
+          "catalog_search": true,
+          "configurable_fine_rate": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 6,
+      "issue": "storage_load_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true,
+          "book_holds": true,
+          "checkout_receipt": true,
+          "validate_member_email": true,
+          "catalog_search": true,
+          "configurable_fine_rate": true,
+          "storage_load_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 7,
+      "issue": "renew_loans",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overdue_loans_query": true,
+          "book_holds": true,
+          "checkout_receipt": true,
+          "validate_member_email": true,
+          "catalog_search": true,
+          "configurable_fine_rate": true,
+          "storage_load_validation": true,
+          "renew_loans": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "overdue_loans_query": true,
+      "book_holds": true,
+      "checkout_receipt": true,
+      "validate_member_email": true,
+      "catalog_search": true,
+      "configurable_fine_rate": true,
+      "storage_load_validation": true,
+      "renew_loans": true
+    },
+    "markers": false
+  }
+}

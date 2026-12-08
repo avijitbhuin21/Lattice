@@ -25,7 +25,7 @@ from pathlib import Path
 from agent import run_agent
 from llm import BudgetExceeded, Client
 from merge import TOOLS, merge_tree
-from oracle import ROOT, copy_tree, evaluate, run_visible
+from oracle import ROOT, _has_markers as has_markers, copy_tree, evaluate, run_visible
 from validate import hidden_file
 
 HERE = Path(__file__).resolve().parent
@@ -113,6 +113,10 @@ def resolve_task(group: Path, landed: list[str], iid: str, m: dict) -> str:
                      "problems in the combined code (dangling = a reference to a name the merge "
                      "removed; duplicate = defined twice; arity = call with an argument count no "
                      "definition accepts):\n" + "\n".join(f"- {d}" for d in m["defects"]))
+    if m.get("gate_output"):
+        parts.append("The merge was textually clean, but the repository's test suite fails on "
+                     "the combined code even though it passed on main and on the incoming branch "
+                     "separately. Test output (tail):\n" + m["gate_output"])
     if landed:
         parts.append("Main already contains finished work for these issues:\n"
                      + "\n".join(f"- {issue_text(group, j).splitlines()[0]}" for j in landed))
@@ -144,7 +148,15 @@ def land_sequence(client: Client, group: Path, seed: int, n: int, tool: str) -> 
             rows.append({**row, "outcome": "noop"})
             continue
         out = seq_dir / f"main_{k + 1}"
-        m = merge_tree(tool, base, main, br, out)
+        base_tool, gated = tool.removesuffix("+gate"), tool.endswith("+gate")
+        m = merge_tree(base_tool, base, main, br, out)
+        if gated and m["verdict"] == "clean":
+            # The gate sees only tests already in the tree; hidden tests live elsewhere.
+            ok, test_out = run_visible(out, lang, cargo_target())
+            if has_markers(out) or (main_eval["visible"] and br_vis and not ok):
+                m = {"verdict": "gated", "conflicts": [], "defects": [],
+                     "gate_output": test_out[-3000:]}
+                row["gate_refused"] = True
         row["verdict"], row["conflicts"], row["defects"] = m["verdict"], m["conflicts"], m["defects"]
         if m["verdict"] != "clean":
             pre = seq_dir / f"premerge_{k + 1}"

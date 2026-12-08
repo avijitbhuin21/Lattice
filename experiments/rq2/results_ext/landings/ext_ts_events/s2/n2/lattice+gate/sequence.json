@@ -1,0 +1,60 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 2,
+  "n": 2,
+  "tool": "lattice+gate",
+  "order": [
+    "group_booking_discount",
+    "duplicate_seat_rejection"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "group_booking_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "group_booking_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "duplicate_seat_rejection",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "group_booking_discount": true,
+          "duplicate_seat_rejection": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "group_booking_discount": true,
+      "duplicate_seat_rejection": true
+    },
+    "markers": false
+  }
+}

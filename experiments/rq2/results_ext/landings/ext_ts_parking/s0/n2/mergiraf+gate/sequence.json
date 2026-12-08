@@ -1,0 +1,60 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 2,
+  "tool": "mergiraf+gate",
+  "order": [
+    "overpayment_change",
+    "per_day_daily_max"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "overpayment_change",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overpayment_change": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "per_day_daily_max",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overpayment_change": true,
+          "per_day_daily_max": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "overpayment_change": true,
+      "per_day_daily_max": true
+    },
+    "markers": false
+  }
+}

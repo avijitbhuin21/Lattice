@@ -13,6 +13,10 @@ from pathlib import Path
 
 RESULTS = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent / "results"
 TOOLS = ("git", "mergiraf", "lattice")
+ALL_TOOLS = ("git", "mergiraf", "lattice", "mergiraf+gate", "lattice+gate")
+PAIRS = (("lattice", "git"), ("lattice", "mergiraf"), ("mergiraf", "git"),
+         ("lattice+gate", "lattice"), ("mergiraf+gate", "mergiraf"),
+         ("lattice+gate", "mergiraf+gate"))
 
 
 def load() -> list[dict]:
@@ -70,7 +74,9 @@ def bootstrap(seqs: list[dict], key: str, reps: int = 10000, seed: int = 7) -> d
         vals = {t: metrics([s for s in pick if s["tool"] == t])[key] for t in TOOLS}
         for t in TOOLS:
             draws[t].append(vals[t])
-        for a, b in (("lattice", "git"), ("lattice", "mergiraf"), ("mergiraf", "git")):
+        for a, b in PAIRS:
+            if a not in vals or b not in vals:
+                continue
             draws[f"{a}-{b}"].append(vals[a] - vals[b])
     out = {}
     for k, xs in draws.items():
@@ -85,6 +91,8 @@ def main() -> int:
     if not seqs:
         print("no landing results yet")
         return 1
+    global TOOLS
+    TOOLS = tuple(t for t in ALL_TOOLS if any(s["tool"] == t for s in seqs))
     report = {"branches": branch_stats(), "by_n": {}, "ci": {}}
     ledger = RESULTS / "ledger.jsonl"
     if ledger.exists():
@@ -94,12 +102,12 @@ def main() -> int:
     for n in sorted({s["n"] for s in seqs}):
         report["by_n"][n] = {}
         print(f"\nN={n}")
-        print(f"  {'tool':<9} {'land':>5} {'ok':>4} {'WRONG':>6} {'refuse':>7} {'ref-brk':>8} "
+        print(f"  {'tool':<13} {'land':>5} {'ok':>4} {'WRONG':>6} {'refuse':>7} {'ref-brk':>8} "
               f"{'wrong%':>7} {'refuse%':>8} {'survive%':>9} {'res.turns':>9}")
         for t in TOOLS:
             m = metrics([s for s in seqs if s["n"] == n and s["tool"] == t])
             report["by_n"][n][t] = m
-            print(f"  {t:<9} {m['landings']:>5} {m['clean_ok']:>4} {m['WRONG']:>6} "
+            print(f"  {t:<13} {m['landings']:>5} {m['clean_ok']:>4} {m['WRONG']:>6} "
                   f"{m['refused']:>7} {m['refused_broken']:>8} {m['wrong_rate']:>6.1f}% "
                   f"{m['refusal_rate']:>7.1f}% {m['final_issue_survival']:>8.1f}% "
                   f"{m['resolver_turns_per_refusal']:>9.1f}")

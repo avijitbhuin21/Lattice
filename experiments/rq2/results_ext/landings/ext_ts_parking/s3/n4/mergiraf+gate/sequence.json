@@ -1,0 +1,118 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 3,
+  "n": 4,
+  "tool": "mergiraf+gate",
+  "order": [
+    "peak_hour_surcharge",
+    "per_day_daily_max",
+    "overpayment_change",
+    "occupancy_by_size"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "peak_hour_surcharge",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "per_day_daily_max",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/rates.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 7,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 14441,
+        "completion_tokens": 2186,
+        "cost": 0.00102134
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "overpayment_change",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "occupancy_by_size",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": true,
+          "occupancy_by_size": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "peak_hour_surcharge": true,
+      "per_day_daily_max": true,
+      "overpayment_change": true,
+      "occupancy_by_size": true
+    },
+    "markers": false
+  }
+}

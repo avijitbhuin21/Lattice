@@ -1,0 +1,60 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 4,
+  "n": 2,
+  "tool": "mergiraf+gate",
+  "order": [
+    "available_seat_filters",
+    "group_booking_discount"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "available_seat_filters",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "available_seat_filters": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "group_booking_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "available_seat_filters": true,
+          "group_booking_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "available_seat_filters": true,
+      "group_booking_discount": true
+    },
+    "markers": false
+  }
+}

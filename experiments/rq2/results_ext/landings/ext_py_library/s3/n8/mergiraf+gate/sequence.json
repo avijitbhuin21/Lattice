@@ -1,0 +1,298 @@
+{
+  "group": "ext_py_library",
+  "lang": "python",
+  "seed": 3,
+  "n": 8,
+  "tool": "mergiraf+gate",
+  "order": [
+    "book_holds",
+    "overdue_loans_query",
+    "validate_member_email",
+    "catalog_search",
+    "checkout_receipt",
+    "configurable_fine_rate",
+    "storage_load_validation",
+    "renew_loans"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "book_holds",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "book_holds": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "overdue_loans_query",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 14,
+        "tool_calls": 20,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 144015,
+        "completion_tokens": 21722,
+        "cost": 0.019048329
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "book_holds": true,
+          "overdue_loans_query": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "validate_member_email",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 20,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 164105,
+        "completion_tokens": 12289,
+        "cost": 0.015762789
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "book_holds": true,
+          "overdue_loans_query": true,
+          "validate_member_email": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "catalog_search",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 20,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 133404,
+        "completion_tokens": 11899,
+        "cost": 0.012716097
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "book_holds": true,
+          "overdue_loans_query": true,
+          "validate_member_email": true,
+          "catalog_search": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": true,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 4,
+      "issue": "checkout_receipt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 16,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 139678,
+        "completion_tokens": 55483,
+        "cost": 0.027922966
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "book_holds": true,
+          "overdue_loans_query": true,
+          "validate_member_email": true,
+          "catalog_search": true,
+          "checkout_receipt": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 5,
+      "issue": "configurable_fine_rate",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 29,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 170454,
+        "completion_tokens": 31312,
+        "cost": 0.021669994999999994
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "book_holds": true,
+          "overdue_loans_query": true,
+          "validate_member_email": true,
+          "catalog_search": true,
+          "checkout_receipt": true,
+          "configurable_fine_rate": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 6,
+      "issue": "storage_load_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "gate_refused": true,
+      "verdict": "gated",
+      "conflicts": [],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 24,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 198474,
+        "completion_tokens": 32237,
+        "cost": 0.020344624000000002
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "book_holds": true,
+          "overdue_loans_query": true,
+          "validate_member_email": true,
+          "catalog_search": true,
+          "checkout_receipt": true,
+          "configurable_fine_rate": true,
+          "storage_load_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 7,
+      "issue": "renew_loans",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "library.py",
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 23,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 147651,
+        "completion_tokens": 12723,
+        "cost": 0.009000475
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "book_holds": false,
+          "overdue_loans_query": false,
+          "validate_member_email": false,
+          "catalog_search": false,
+          "checkout_receipt": false,
+          "configurable_fine_rate": false,
+          "storage_load_validation": false,
+          "renew_loans": false
+        }
+      },
+      "broken_issues": [
+        "book_holds",
+        "overdue_loans_query",
+        "validate_member_email",
+        "catalog_search",
+        "checkout_receipt",
+        "configurable_fine_rate",
+        "storage_load_validation",
+        "renew_loans"
+      ],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "book_holds": false,
+      "overdue_loans_query": false,
+      "validate_member_email": false,
+      "catalog_search": false,
+      "checkout_receipt": false,
+      "configurable_fine_rate": false,
+      "storage_load_validation": false,
+      "renew_loans": false
+    },
+    "markers": true
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 4,
+  "tool": "mergiraf+gate",
+  "order": [
+    "premium_row_pricing",
+    "refund_releases_seats",
+    "group_booking_discount",
+    "refund_fee"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "premium_row_pricing",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "premium_row_pricing": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "refund_releases_seats",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "premium_row_pricing": true,
+          "refund_releases_seats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "group_booking_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "refund_fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/refunds.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 14,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 23981,
+        "completion_tokens": 1738,
+        "cost": 0.002981338
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true,
+          "refund_fee": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "premium_row_pricing": true,
+      "refund_releases_seats": true,
+      "group_booking_discount": true,
+      "refund_fee": true
+    },
+    "markers": false
+  }
+}

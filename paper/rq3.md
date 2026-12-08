@@ -35,8 +35,11 @@ analyses was made with GLM 5.3 Flash.
    (main) and 85.7% (external) of refusals correctly.
    - Lattice refuses least on the external set and still catches every reference-level break, so
      it minimises refusal cost and WRONG cost at the same time.
-   - The merge-time test gate adds only 3.8 points of refusals to Lattice on the external set
-     (`paper/rq2.md`).
+   - In the real replay, the merge-time test gate adds 1.9 points of refusals to Lattice on the
+     external set (25.0% → 26.9%) and removes every remaining WRONG (`paper/rq2.md`).
+   - Gate refusals are the hardest to resolve: they carry only a failing test, and resolvers
+     broke 10 of 14 on the external set. That is why Lattice's own refusals, which name the
+     conflict, are worth more than gate refusals.
 4. **Break-even.** A conservative tool beats an aggressive one when the extra refusals per WRONG
    avoided are below k. On the main set at N=8, Lattice vs Mergiraf costs 24.6 extra refusals per
    100 landings for 24.6 fewer WRONG, i.e. 1.0 refusal per WRONG avoided. That is below k in turns

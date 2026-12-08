@@ -1,0 +1,60 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 4,
+  "n": 2,
+  "tool": "lattice+gate",
+  "order": [
+    "receipt_paid_at_timestamp",
+    "motorcycle_spot_size"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "receipt_paid_at_timestamp",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "receipt_paid_at_timestamp": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "motorcycle_spot_size",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "receipt_paid_at_timestamp": true,
+          "motorcycle_spot_size": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "receipt_paid_at_timestamp": true,
+      "motorcycle_spot_size": true
+    },
+    "markers": false
+  }
+}
