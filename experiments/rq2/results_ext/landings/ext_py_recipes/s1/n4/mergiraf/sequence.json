@@ -1,0 +1,118 @@
+{
+  "group": "ext_py_recipes",
+  "lang": "python",
+  "seed": 1,
+  "n": 4,
+  "tool": "mergiraf",
+  "order": [
+    "ingredient_parser",
+    "pantry_consume",
+    "recipe_serialization",
+    "pantry_deduction"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "ingredient_parser",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "pantry_consume",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "recipe_serialization",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_models.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 16,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 44480,
+        "completion_tokens": 3154,
+        "cost": 0.0031798000000000004
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true,
+          "recipe_serialization": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "pantry_deduction",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "pantry_deduction": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "ingredient_parser": true,
+      "pantry_consume": true,
+      "recipe_serialization": true,
+      "pantry_deduction": true
+    },
+    "markers": false
+  }
+}

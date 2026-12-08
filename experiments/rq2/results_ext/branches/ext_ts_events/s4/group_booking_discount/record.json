@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 4,
+  "issue": "group_booking_discount",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 21356,
+    "completion_tokens": 1368,
+    "cost": 0.0021275805
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "group_booking_discount": true
+    }
+  },
+  "unchanged": false
+}

@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "mergiraf",
   "order": [
-    "seat_limit",
+    "group_booking_discount",
+    "email_validation",
     "refund_fee",
-    "revenue_report",
-    "partial_cancellation"
+    "premium_row_pricing"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "seat_limit",
+      "issue": "group_booking_discount",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_limit": true
+          "group_booking_discount": true
         }
       },
       "broken_issues": [],
@@ -32,6 +32,26 @@
     },
     {
       "k": 1,
+      "issue": "email_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "group_booking_discount": true,
+          "email_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
       "issue": "refund_fee",
       "branch_solved": true,
       "branch_visible": true,
@@ -42,7 +62,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_limit": true,
+          "group_booking_discount": true,
+          "email_validation": true,
           "refund_fee": true
         }
       },
@@ -51,29 +72,8 @@
       "outcome": "clean_ok"
     },
     {
-      "k": 2,
-      "issue": "revenue_report",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "clean",
-      "conflicts": [],
-      "defects": [],
-      "eval": {
-        "markers": false,
-        "visible": true,
-        "issues": {
-          "seat_limit": true,
-          "refund_fee": true,
-          "revenue_report": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "clean_ok"
-    },
-    {
       "k": 3,
-      "issue": "partial_cancellation",
+      "issue": "premium_row_pricing",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -83,10 +83,10 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_limit": true,
+          "group_booking_discount": true,
+          "email_validation": true,
           "refund_fee": true,
-          "revenue_report": true,
-          "partial_cancellation": true
+          "premium_row_pricing": true
         }
       },
       "broken_issues": [],
@@ -97,10 +97,10 @@
   "final": {
     "visible": true,
     "issues": {
-      "seat_limit": true,
+      "group_booking_discount": true,
+      "email_validation": true,
       "refund_fee": true,
-      "revenue_report": true,
-      "partial_cancellation": true
+      "premium_row_pricing": true
     },
     "markers": false
   }

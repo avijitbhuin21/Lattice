@@ -1,0 +1,60 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 3,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "seat_limit",
+    "refund_fee"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "seat_limit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_limit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "refund_fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_limit": true,
+          "refund_fee": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "seat_limit": true,
+      "refund_fee": true
+    },
+    "markers": false
+  }
+}

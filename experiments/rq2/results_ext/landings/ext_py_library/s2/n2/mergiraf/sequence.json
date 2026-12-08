@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "mergiraf",
   "order": [
-    "renew_loan",
-    "staff_member_loan_period"
+    "overdue_loans_query",
+    "checkout_receipt"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "renew_loan",
+      "issue": "overdue_loans_query",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true
+          "overdue_loans_query": true
         }
       },
       "broken_issues": [],
@@ -30,41 +30,30 @@
     },
     {
       "k": 1,
-      "issue": "staff_member_loan_period",
+      "issue": "checkout_receipt",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/test_library.py"
-      ],
+      "verdict": "clean",
+      "conflicts": [],
       "defects": [],
-      "resolver": {
-        "turns": 8,
-        "tool_calls": 10,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 29308,
-        "completion_tokens": 845,
-        "cost": 0.00204438
-      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true,
-          "staff_member_loan_period": true
+          "overdue_loans_query": true,
+          "checkout_receipt": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "clean_ok"
     }
   ],
   "final": {
     "visible": true,
     "issues": {
-      "renew_loan": true,
-      "staff_member_loan_period": true
+      "overdue_loans_query": true,
+      "checkout_receipt": true
     },
     "markers": false
   }

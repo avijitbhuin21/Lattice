@@ -1,0 +1,1 @@
+Add a new method to ParkingGarage: getAvailableSpotCount(spotType?: SpotType): number. With no argument, return the number of all spots whose occupied flag is false. With a spotType argument, count only unoccupied spots of that type. The method must not mutate state.

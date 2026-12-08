@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 2,
+  "issue": "refund_fee",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 12,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 28048,
+    "completion_tokens": 3477,
+    "cost": 0.0034032000000000003
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "refund_fee": true
+    }
+  },
+  "unchanged": false
+}

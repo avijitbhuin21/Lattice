@@ -1,0 +1,15 @@
+{
+ "lang": "python",
+ "title": "a recipe planner (recipes, ingredients, scaling, shopping lists)",
+ "author": "openai/gpt-5.4",
+ "issues": [
+  "case_insensitive_tag_search",
+  "recipe_scale_to_float_servings",
+  "format_shopping_list_rounding",
+  "shopping_list_skip_nonpositive_amounts",
+  "recipebook_remove_recipe_by_name",
+  "ingredient_validation",
+  "shopping_list_for_servings_helper",
+  "recipe_cost_for_servings"
+ ]
+}

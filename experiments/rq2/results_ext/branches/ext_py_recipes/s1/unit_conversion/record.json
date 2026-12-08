@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_recipes",
+  "seed": 1,
+  "issue": "unit_conversion",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 9,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 11429,
+    "completion_tokens": 2236,
+    "cost": 0.00209507
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "unit_conversion": true
+    }
+  },
+  "unchanged": false
+}

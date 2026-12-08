@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_parking",
+  "seed": 0,
+  "issue": "motorcycle_spot_size",
+  "agent": {
+    "turns": 25,
+    "tool_calls": 28,
+    "finished": false,
+    "error": null,
+    "prompt_tokens": 186845,
+    "completion_tokens": 8941,
+    "cost": 0.012694720000000003
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "motorcycle_spot_size": true
+    }
+  },
+  "unchanged": false
+}

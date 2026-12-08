@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 4,
+  "issue": "available_seat_filters",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 11,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 18750,
+    "completion_tokens": 1533,
+    "cost": 0.0013360350000000002
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "available_seat_filters": true
+    }
+  },
+  "unchanged": false
+}

@@ -1,0 +1,271 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 3,
+  "n": 8,
+  "tool": "git",
+  "order": [
+    "peak_hour_surcharge",
+    "per_day_daily_max",
+    "overpayment_change",
+    "occupancy_by_size",
+    "duplicate_plate_guard",
+    "motorcycle_spot_size",
+    "lost_ticket_fee",
+    "receipt_paid_at_timestamp"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "peak_hour_surcharge",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "per_day_daily_max",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/rates.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 19865,
+        "completion_tokens": 2714,
+        "cost": 0.0018794140000000003
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "overpayment_change",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "occupancy_by_size",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": true,
+          "occupancy_by_size": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 4,
+      "issue": "duplicate_plate_guard",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/garage.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 13,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 91496,
+        "completion_tokens": 50855,
+        "cost": 0.028937930000000004
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": true,
+          "occupancy_by_size": true,
+          "duplicate_plate_guard": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 5,
+      "issue": "motorcycle_spot_size",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/garage.ts",
+        "tests/garage.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 12,
+        "tool_calls": 19,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 112487,
+        "completion_tokens": 15492,
+        "cost": 0.01445505
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": true,
+          "occupancy_by_size": true,
+          "duplicate_plate_guard": true,
+          "motorcycle_spot_size": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 6,
+      "issue": "lost_ticket_fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/rates.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 20,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 115693,
+        "completion_tokens": 26237,
+        "cost": 0.021798076000000003
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": false,
+          "occupancy_by_size": true,
+          "duplicate_plate_guard": true,
+          "motorcycle_spot_size": true,
+          "lost_ticket_fee": true
+        }
+      },
+      "broken_issues": [
+        "overpayment_change"
+      ],
+      "visible_broken": false,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 7,
+      "issue": "receipt_paid_at_timestamp",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/garage.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 9,
+        "tool_calls": 15,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 79053,
+        "completion_tokens": 14138,
+        "cost": 0.01138569
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": false,
+          "occupancy_by_size": true,
+          "duplicate_plate_guard": true,
+          "motorcycle_spot_size": true,
+          "lost_ticket_fee": true,
+          "receipt_paid_at_timestamp": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "peak_hour_surcharge": true,
+      "per_day_daily_max": true,
+      "overpayment_change": false,
+      "occupancy_by_size": true,
+      "duplicate_plate_guard": true,
+      "motorcycle_spot_size": true,
+      "lost_ticket_fee": true,
+      "receipt_paid_at_timestamp": true
+    },
+    "markers": false
+  }
+}

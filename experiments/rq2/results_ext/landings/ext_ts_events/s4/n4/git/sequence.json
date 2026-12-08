@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "git",
   "order": [
-    "seat_hold",
-    "seat_limit",
-    "search_events",
-    "occupancy_report"
+    "available_seat_filters",
+    "group_booking_discount",
+    "duplicate_seat_rejection",
+    "seat_summary"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "seat_hold",
+      "issue": "available_seat_filters",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true
+          "available_seat_filters": true
         }
       },
       "broken_issues": [],
@@ -32,38 +32,7 @@
     },
     {
       "k": 1,
-      "issue": "seat_limit",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "src/ticketing.ts"
-      ],
-      "defects": [],
-      "resolver": {
-        "turns": 7,
-        "tool_calls": 11,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 35148,
-        "completion_tokens": 2631,
-        "cost": 0.0035990799999999997
-      },
-      "eval": {
-        "markers": false,
-        "visible": true,
-        "issues": {
-          "seat_hold": true,
-          "seat_limit": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "refused_ok"
-    },
-    {
-      "k": 2,
-      "issue": "search_events",
+      "issue": "group_booking_discount",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -73,9 +42,29 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true,
-          "seat_limit": true,
-          "search_events": true
+          "available_seat_filters": true,
+          "group_booking_discount": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "duplicate_seat_rejection",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "available_seat_filters": true,
+          "group_booking_discount": true,
+          "duplicate_seat_rejection": true
         }
       },
       "broken_issues": [],
@@ -84,52 +73,35 @@
     },
     {
       "k": 3,
-      "issue": "occupancy_report",
+      "issue": "seat_summary",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "src/ticketing.ts",
-        "tests/ticketing.test.ts"
-      ],
+      "verdict": "clean",
+      "conflicts": [],
       "defects": [],
-      "resolver": {
-        "turns": 15,
-        "tool_calls": 24,
-        "finished": false,
-        "error": null,
-        "prompt_tokens": 172815,
-        "completion_tokens": 23873,
-        "cost": 0.012934432000000001
-      },
       "eval": {
-        "markers": true,
-        "visible": false,
+        "markers": false,
+        "visible": true,
         "issues": {
-          "seat_hold": false,
-          "seat_limit": false,
-          "search_events": false,
-          "occupancy_report": false
+          "available_seat_filters": true,
+          "group_booking_discount": true,
+          "duplicate_seat_rejection": true,
+          "seat_summary": true
         }
       },
-      "broken_issues": [
-        "seat_hold",
-        "seat_limit",
-        "search_events",
-        "occupancy_report"
-      ],
-      "visible_broken": true,
-      "outcome": "refused_broken"
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
     }
   ],
   "final": {
-    "visible": false,
+    "visible": true,
     "issues": {
-      "seat_hold": false,
-      "seat_limit": false,
-      "search_events": false,
-      "occupancy_report": false
+      "available_seat_filters": true,
+      "group_booking_discount": true,
+      "duplicate_seat_rejection": true,
+      "seat_summary": true
     },
-    "markers": true
+    "markers": false
   }
 }

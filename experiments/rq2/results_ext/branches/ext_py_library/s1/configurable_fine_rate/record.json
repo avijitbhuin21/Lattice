@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 1,
+  "issue": "configurable_fine_rate",
+  "agent": {
+    "turns": 13,
+    "tool_calls": 18,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 56538,
+    "completion_tokens": 2352,
+    "cost": 0.003354576
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "configurable_fine_rate": true
+    }
+  },
+  "unchanged": false
+}

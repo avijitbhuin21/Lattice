@@ -5,19 +5,19 @@
   "n": 8,
   "tool": "mergiraf",
   "order": [
-    "partial_cancellation",
-    "customer_bookings",
-    "seat_limit",
-    "revenue_report",
+    "premium_row_pricing",
+    "refund_releases_seats",
+    "group_booking_discount",
     "refund_fee",
-    "occupancy_report",
-    "search_events",
-    "seat_hold"
+    "email_validation",
+    "seat_summary",
+    "duplicate_seat_rejection",
+    "available_seat_filters"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "partial_cancellation",
+      "issue": "premium_row_pricing",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -27,7 +27,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true
+          "premium_row_pricing": true
         }
       },
       "broken_issues": [],
@@ -36,38 +36,7 @@
     },
     {
       "k": 1,
-      "issue": "customer_bookings",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/ticketing.test.ts"
-      ],
-      "defects": [],
-      "resolver": {
-        "turns": 11,
-        "tool_calls": 14,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 83564,
-        "completion_tokens": 7956,
-        "cost": 0.007669829499999999
-      },
-      "eval": {
-        "markers": false,
-        "visible": true,
-        "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "refused_ok"
-    },
-    {
-      "k": 2,
-      "issue": "seat_limit",
+      "issue": "refund_releases_seats",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -77,9 +46,29 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true,
-          "seat_limit": true
+          "premium_row_pricing": true,
+          "refund_releases_seats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "group_booking_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true
         }
       },
       "broken_issues": [],
@@ -88,29 +77,40 @@
     },
     {
       "k": 3,
-      "issue": "revenue_report",
+      "issue": "refund_fee",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "clean",
-      "conflicts": [],
+      "verdict": "conflict",
+      "conflicts": [
+        "src/refunds.ts"
+      ],
       "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12772,
+        "completion_tokens": 1629,
+        "cost": 0.0021461049999999997
+      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true,
-          "seat_limit": true,
-          "revenue_report": true
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true,
+          "refund_fee": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "clean_ok"
+      "outcome": "refused_ok"
     },
     {
       "k": 4,
-      "issue": "refund_fee",
+      "issue": "email_validation",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -120,11 +120,11 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true,
-          "seat_limit": true,
-          "revenue_report": true,
-          "refund_fee": true
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true,
+          "refund_fee": true,
+          "email_validation": true
         }
       },
       "broken_issues": [],
@@ -133,7 +133,7 @@
     },
     {
       "k": 5,
-      "issue": "occupancy_report",
+      "issue": "seat_summary",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -143,12 +143,12 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true,
-          "seat_limit": true,
-          "revenue_report": true,
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true,
           "refund_fee": true,
-          "occupancy_report": true
+          "email_validation": true,
+          "seat_summary": true
         }
       },
       "broken_issues": [],
@@ -157,7 +157,7 @@
     },
     {
       "k": 6,
-      "issue": "search_events",
+      "issue": "duplicate_seat_rejection",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -167,13 +167,13 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true,
-          "seat_limit": true,
-          "revenue_report": true,
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true,
           "refund_fee": true,
-          "occupancy_report": true,
-          "search_events": true
+          "email_validation": true,
+          "seat_summary": true,
+          "duplicate_seat_rejection": true
         }
       },
       "broken_issues": [],
@@ -182,7 +182,7 @@
     },
     {
       "k": 7,
-      "issue": "seat_hold",
+      "issue": "available_seat_filters",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -192,14 +192,14 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true,
-          "seat_limit": true,
-          "revenue_report": true,
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true,
           "refund_fee": true,
-          "occupancy_report": true,
-          "search_events": true,
-          "seat_hold": true
+          "email_validation": true,
+          "seat_summary": true,
+          "duplicate_seat_rejection": true,
+          "available_seat_filters": true
         }
       },
       "broken_issues": [],
@@ -210,14 +210,14 @@
   "final": {
     "visible": true,
     "issues": {
-      "partial_cancellation": true,
-      "customer_bookings": true,
-      "seat_limit": true,
-      "revenue_report": true,
+      "premium_row_pricing": true,
+      "refund_releases_seats": true,
+      "group_booking_discount": true,
       "refund_fee": true,
-      "occupancy_report": true,
-      "search_events": true,
-      "seat_hold": true
+      "email_validation": true,
+      "seat_summary": true,
+      "duplicate_seat_rejection": true,
+      "available_seat_filters": true
     },
     "markers": false
   }

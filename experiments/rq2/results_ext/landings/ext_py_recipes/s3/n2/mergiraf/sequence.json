@@ -1,0 +1,71 @@
+{
+  "group": "ext_py_recipes",
+  "lang": "python",
+  "seed": 3,
+  "n": 2,
+  "tool": "mergiraf",
+  "order": [
+    "servings_validation",
+    "unit_normalization"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "servings_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "servings_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "unit_normalization",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_models.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 19360,
+        "completion_tokens": 2343,
+        "cost": 0.0031389240000000004
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "servings_validation": true,
+          "unit_normalization": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "servings_validation": true,
+      "unit_normalization": true
+    },
+    "markers": false
+  }
+}

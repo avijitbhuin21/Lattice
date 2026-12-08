@@ -1,15 +1,15 @@
 {
  "lang": "python",
  "title": "a small library-loan system (members, books, loans, fines)",
- "author": "anthropic/claude-sonnet-5",
+ "author": "z-ai/glm-5.3-flash",
  "issues": [
-  "list_overdue_loans",
-  "renew_loan",
-  "deactivate_reactivate_member",
-  "waive_fine",
-  "search_books",
-  "total_fines_owed",
-  "export_loans_csv",
-  "staff_member_loan_period"
+  "renew_loans",
+  "overdue_loans_query",
+  "catalog_search",
+  "validate_member_email",
+  "configurable_fine_rate",
+  "book_holds",
+  "storage_load_validation",
+  "checkout_receipt"
  ]
 }

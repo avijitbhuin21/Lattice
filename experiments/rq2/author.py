@@ -63,7 +63,7 @@ def main() -> int:
     ap.add_argument("group")
     ap.add_argument("lang", choices=list(LANG_RULES))
     ap.add_argument("domain")
-    ap.add_argument("--model", default="anthropic/claude-sonnet-5")
+    ap.add_argument("--model", default=None, help="defaults to OPENROUTER_LLM_MODEL (GLM 5.3 Flash)")
     ap.add_argument("--budget", type=float, default=5.0)
     args = ap.parse_args()
     out = HERE / "tasks" / args.group
@@ -95,7 +95,7 @@ def main() -> int:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(content)
     (out / "group.json").write_text(json.dumps(
-        {"lang": args.lang, "title": args.domain, "author": args.model,
+        {"lang": args.lang, "title": args.domain, "author": client.model,
          "issues": [it["id"] for it in issues]}, indent=1))
     print(f"wrote {out} (${msg['_rec']['cost']:.3f})")
     return 0

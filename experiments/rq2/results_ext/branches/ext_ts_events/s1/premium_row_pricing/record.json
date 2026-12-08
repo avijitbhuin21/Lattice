@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 1,
+  "issue": "premium_row_pricing",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 23782,
+    "completion_tokens": 3558,
+    "cost": 0.00554372
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "premium_row_pricing": true
+    }
+  },
+  "unchanged": false
+}

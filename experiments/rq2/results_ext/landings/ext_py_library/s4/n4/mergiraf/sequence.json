@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "mergiraf",
   "order": [
-    "renew_loan",
-    "total_fines_owed",
-    "staff_member_loan_period",
-    "waive_fine"
+    "overdue_loans_query",
+    "book_holds",
+    "checkout_receipt",
+    "validate_member_email"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "renew_loan",
+      "issue": "overdue_loans_query",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true
+          "overdue_loans_query": true
         }
       },
       "broken_issues": [],
@@ -32,7 +32,7 @@
     },
     {
       "k": 1,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -41,20 +41,20 @@
       ],
       "defects": [],
       "resolver": {
-        "turns": 10,
-        "tool_calls": 13,
-        "finished": true,
+        "turns": 15,
+        "tool_calls": 17,
+        "finished": false,
         "error": null,
-        "prompt_tokens": 71365,
-        "completion_tokens": 7316,
-        "cost": 0.006025952000000001
+        "prompt_tokens": 183602,
+        "completion_tokens": 12745,
+        "cost": 0.01903502
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true,
-          "total_fines_owed": true
+          "overdue_loans_query": true,
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -63,39 +63,28 @@
     },
     {
       "k": 2,
-      "issue": "staff_member_loan_period",
+      "issue": "checkout_receipt",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/test_library.py"
-      ],
+      "verdict": "clean",
+      "conflicts": [],
       "defects": [],
-      "resolver": {
-        "turns": 9,
-        "tool_calls": 12,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 61350,
-        "completion_tokens": 6952,
-        "cost": 0.00679898
-      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true,
-          "total_fines_owed": true,
-          "staff_member_loan_period": true
+          "overdue_loans_query": true,
+          "book_holds": true,
+          "checkout_receipt": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "clean_ok"
     },
     {
       "k": 3,
-      "issue": "waive_fine",
+      "issue": "validate_member_email",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -104,36 +93,36 @@
       ],
       "defects": [],
       "resolver": {
-        "turns": 9,
-        "tool_calls": 13,
-        "finished": true,
+        "turns": 15,
+        "tool_calls": 18,
+        "finished": false,
         "error": null,
-        "prompt_tokens": 61980,
-        "completion_tokens": 19746,
-        "cost": 0.010268376
+        "prompt_tokens": 142157,
+        "completion_tokens": 5507,
+        "cost": 0.01200793
       },
       "eval": {
         "markers": false,
-        "visible": true,
+        "visible": false,
         "issues": {
-          "renew_loan": true,
-          "total_fines_owed": true,
-          "staff_member_loan_period": true,
-          "waive_fine": true
+          "overdue_loans_query": true,
+          "book_holds": true,
+          "checkout_receipt": true,
+          "validate_member_email": true
         }
       },
       "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "refused_ok"
+      "visible_broken": true,
+      "outcome": "refused_broken"
     }
   ],
   "final": {
-    "visible": true,
+    "visible": false,
     "issues": {
-      "renew_loan": true,
-      "total_fines_owed": true,
-      "staff_member_loan_period": true,
-      "waive_fine": true
+      "overdue_loans_query": true,
+      "book_holds": true,
+      "checkout_receipt": true,
+      "validate_member_email": true
     },
     "markers": false
   }

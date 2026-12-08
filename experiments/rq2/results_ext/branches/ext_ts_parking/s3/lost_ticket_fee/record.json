@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_parking",
+  "seed": 3,
+  "issue": "lost_ticket_fee",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 22614,
+    "completion_tokens": 1528,
+    "cost": 0.001830424
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "lost_ticket_fee": true
+    }
+  },
+  "unchanged": false
+}

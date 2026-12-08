@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 0,
+  "issue": "catalog_search",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 9,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 20632,
+    "completion_tokens": 1114,
+    "cost": 0.001116654
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "catalog_search": true
+    }
+  },
+  "unchanged": false
+}

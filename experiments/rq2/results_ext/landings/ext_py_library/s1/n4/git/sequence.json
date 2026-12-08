@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "git",
   "order": [
-    "list_overdue_loans",
-    "waive_fine",
-    "export_loans_csv",
-    "total_fines_owed"
+    "renew_loans",
+    "validate_member_email",
+    "storage_load_validation",
+    "book_holds"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "list_overdue_loans",
+      "issue": "renew_loans",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true
+          "renew_loans": true
         }
       },
       "broken_issues": [],
@@ -32,29 +32,30 @@
     },
     {
       "k": 1,
-      "issue": "waive_fine",
+      "issue": "validate_member_email",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
       "conflicts": [
+        "library.py",
         "tests/test_library.py"
       ],
       "defects": [],
       "resolver": {
-        "turns": 7,
-        "tool_calls": 11,
+        "turns": 6,
+        "tool_calls": 10,
         "finished": true,
         "error": null,
-        "prompt_tokens": 23212,
-        "completion_tokens": 1153,
-        "cost": 0.00193378
+        "prompt_tokens": 28015,
+        "completion_tokens": 2297,
+        "cost": 0.002127764
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "waive_fine": true
+          "renew_loans": true,
+          "validate_member_email": true
         }
       },
       "broken_issues": [],
@@ -63,65 +64,52 @@
     },
     {
       "k": 2,
-      "issue": "export_loans_csv",
+      "issue": "storage_load_validation",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "library.py",
-        "tests/test_library.py"
-      ],
+      "verdict": "clean",
+      "conflicts": [],
       "defects": [],
-      "resolver": {
-        "turns": 11,
-        "tool_calls": 18,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 83403,
-        "completion_tokens": 13996,
-        "cost": 0.00932657
-      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "waive_fine": true,
-          "export_loans_csv": true
+          "renew_loans": true,
+          "validate_member_email": true,
+          "storage_load_validation": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "clean_ok"
     },
     {
       "k": 3,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
       "conflicts": [
-        "library.py",
         "tests/test_library.py"
       ],
       "defects": [],
       "resolver": {
-        "turns": 15,
-        "tool_calls": 20,
-        "finished": false,
+        "turns": 14,
+        "tool_calls": 21,
+        "finished": true,
         "error": null,
-        "prompt_tokens": 169759,
-        "completion_tokens": 17432,
-        "cost": 0.020216648
+        "prompt_tokens": 139407,
+        "completion_tokens": 4819,
+        "cost": 0.01043351
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "waive_fine": true,
-          "export_loans_csv": true,
-          "total_fines_owed": true
+          "renew_loans": true,
+          "validate_member_email": true,
+          "storage_load_validation": true,
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -132,10 +120,10 @@
   "final": {
     "visible": true,
     "issues": {
-      "list_overdue_loans": true,
-      "waive_fine": true,
-      "export_loans_csv": true,
-      "total_fines_owed": true
+      "renew_loans": true,
+      "validate_member_email": true,
+      "storage_load_validation": true,
+      "book_holds": true
     },
     "markers": false
   }

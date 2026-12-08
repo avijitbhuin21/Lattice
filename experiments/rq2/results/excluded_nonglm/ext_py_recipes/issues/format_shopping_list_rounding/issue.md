@@ -1,0 +1,1 @@
+Change planner.format_shopping_list(items: dict[Ingredient, float]) -> str to format amounts with at most 2 decimal places, trimming trailing zeros and any trailing decimal point. Keep alphabetical sorting by ingredient name and the existing output shape "<name>: <amount> <unit>" separated by "\n". Examples: 1 -> "1", 2.5 -> "2.5", 2.345 -> "2.35", 0.3333 -> "0.33".

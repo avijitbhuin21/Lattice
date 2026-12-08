@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_recipes",
+  "seed": 0,
+  "issue": "pantry_consume",
+  "agent": {
+    "turns": 25,
+    "tool_calls": 27,
+    "finished": false,
+    "error": null,
+    "prompt_tokens": 151229,
+    "completion_tokens": 9886,
+    "cost": 0.012126870000000001
+  },
+  "eval": {
+    "markers": false,
+    "visible": false,
+    "issues": {
+      "pantry_consume": true
+    }
+  },
+  "unchanged": false
+}

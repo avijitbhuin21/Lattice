@@ -1,0 +1,60 @@
+{
+  "group": "ext_py_library",
+  "lang": "python",
+  "seed": 3,
+  "n": 2,
+  "tool": "lattice",
+  "order": [
+    "total_fines_owed",
+    "renew_loan"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "total_fines_owed",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "total_fines_owed": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "renew_loan",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "total_fines_owed": true,
+          "renew_loan": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "total_fines_owed": true,
+      "renew_loan": true
+    },
+    "markers": false
+  }
+}

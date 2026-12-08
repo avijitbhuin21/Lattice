@@ -1,0 +1,1 @@
+Add a new method to planner.RecipeBook with signature remove_recipe(self, name: str) -> Recipe. It must remove and return the first recipe whose .name exactly equals name, preserving the remaining order. If no such recipe exists, raise KeyError(name). Do not change add_recipe or all_recipes behavior.

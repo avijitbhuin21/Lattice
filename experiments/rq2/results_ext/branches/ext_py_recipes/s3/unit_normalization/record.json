@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_recipes",
+  "seed": 3,
+  "issue": "unit_normalization",
+  "agent": {
+    "turns": 13,
+    "tool_calls": 16,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 33607,
+    "completion_tokens": 1809,
+    "cost": 0.003185403
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "unit_normalization": true
+    }
+  },
+  "unchanged": false
+}

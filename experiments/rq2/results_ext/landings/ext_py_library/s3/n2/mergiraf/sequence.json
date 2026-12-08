@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "mergiraf",
   "order": [
-    "total_fines_owed",
-    "renew_loan"
+    "book_holds",
+    "overdue_loans_query"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "total_fines_owed": true
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -30,7 +30,7 @@
     },
     {
       "k": 1,
-      "issue": "renew_loan",
+      "issue": "overdue_loans_query",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -39,20 +39,20 @@
       ],
       "defects": [],
       "resolver": {
-        "turns": 9,
-        "tool_calls": 14,
+        "turns": 11,
+        "tool_calls": 13,
         "finished": true,
         "error": null,
-        "prompt_tokens": 61880,
-        "completion_tokens": 8895,
-        "cost": 0.0078086054999999994
+        "prompt_tokens": 104961,
+        "completion_tokens": 15787,
+        "cost": 0.013988520000000003
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true
+          "book_holds": true,
+          "overdue_loans_query": true
         }
       },
       "broken_issues": [],
@@ -63,8 +63,8 @@
   "final": {
     "visible": true,
     "issues": {
-      "total_fines_owed": true,
-      "renew_loan": true
+      "book_holds": true,
+      "overdue_loans_query": true
     },
     "markers": false
   }

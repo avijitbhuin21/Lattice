@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "lattice",
   "order": [
-    "list_overdue_loans",
-    "export_loans_csv"
+    "renew_loans",
+    "storage_load_validation"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "list_overdue_loans",
+      "issue": "renew_loans",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true
+          "renew_loans": true
         }
       },
       "broken_issues": [],
@@ -30,7 +30,7 @@
     },
     {
       "k": 1,
-      "issue": "export_loans_csv",
+      "issue": "storage_load_validation",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -40,8 +40,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "export_loans_csv": true
+          "renew_loans": true,
+          "storage_load_validation": true
         }
       },
       "broken_issues": [],
@@ -52,8 +52,8 @@
   "final": {
     "visible": true,
     "issues": {
-      "list_overdue_loans": true,
-      "export_loans_csv": true
+      "renew_loans": true,
+      "storage_load_validation": true
     },
     "markers": false
   }

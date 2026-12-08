@@ -1,4 +1,10 @@
-{"t": 1796650827.1, "secs": 255.1, "phase": "author", "group": "ext_py_library", "model": "anthropic/claude-sonnet-5", "prompt_tokens": 563, "completion_tokens": 37320, "cached_tokens": 0, "cost": 0.374326}
-{"t": 1796650861.8, "secs": 289.7, "phase": "author", "group": "ext_rs_grades", "model": "anthropic/claude-sonnet-5", "prompt_tokens": 569, "completion_tokens": 41354, "cached_tokens": 0, "cost": 0.414678}
-{"t": 1796650862.0, "secs": 289.9, "phase": "author", "group": "ext_ts_events", "model": "anthropic/claude-sonnet-5", "prompt_tokens": 602, "completion_tokens": 40317, "cached_tokens": 0, "cost": 0.404374}
-{"t": 1796651642.7, "secs": 382.5, "phase": "author", "group": "ext_ts_events", "model": "anthropic/claude-sonnet-5", "prompt_tokens": 602, "completion_tokens": 53078, "cached_tokens": 0, "cost": 0.531984}
+{"t": 1796712210.3, "secs": 150.7, "phase": "author", "group": "ext_py_library", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 393, "completion_tokens": 49139, "cached_tokens": 0, "cost": 0.02462845}
+{"t": 1796712345.8, "secs": 286.3, "phase": "author", "group": "ext_ts_events", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 414, "completion_tokens": 51491, "cached_tokens": 0, "cost": 0.01499035}
+{"t": 1796712451.6, "secs": 392.1, "phase": "author", "group": "ext_py_recipes", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 391, "completion_tokens": 55733, "cached_tokens": 0, "cost": 0.010271294}
+{"t": 1796712543.4, "secs": 483.9, "phase": "author", "group": "ext_ts_parking", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 414, "completion_tokens": 60000, "cached_tokens": 0, "cost": 0.02404968}
+{"t": 1796712602.1, "secs": 542.6, "phase": "author", "group": "ext_rs_payroll", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 397, "completion_tokens": 60000, "cached_tokens": 0, "cost": 0.0225446625}
+{"t": 1796712748.3, "secs": 688.8, "phase": "author", "group": "ext_rs_grades", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 396, "completion_tokens": 60000, "cached_tokens": 0, "cost": 0.011056632}
+{"t": 1796713196.3, "secs": 249.0, "phase": "author", "group": "ext_py_library", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 393, "completion_tokens": 57986, "cached_tokens": 0, "cost": 0.02905195}
+{"t": 1796713361.6, "secs": 160.1, "phase": "author", "group": "ext_rs_grades", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 396, "completion_tokens": 60000, "cached_tokens": 0, "cost": 0.02284752}
+{"t": 1796713562.6, "secs": 197.8, "phase": "author", "group": "ext_ts_parking", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 414, "completion_tokens": 35621, "cached_tokens": 0, "cost": 0.01215461}
+{"t": 1796713852.0, "secs": 287.5, "phase": "author", "group": "ext_rs_payroll", "model": "z-ai/glm-5.3-flash", "prompt_tokens": 397, "completion_tokens": 59049, "cached_tokens": 0, "cost": 0.01088169}

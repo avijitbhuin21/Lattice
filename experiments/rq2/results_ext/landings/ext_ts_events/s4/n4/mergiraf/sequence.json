@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "mergiraf",
   "order": [
-    "seat_hold",
-    "seat_limit",
-    "search_events",
-    "occupancy_report"
+    "available_seat_filters",
+    "group_booking_discount",
+    "duplicate_seat_rejection",
+    "seat_summary"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "seat_hold",
+      "issue": "available_seat_filters",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true
+          "available_seat_filters": true
         }
       },
       "broken_issues": [],
@@ -32,7 +32,7 @@
     },
     {
       "k": 1,
-      "issue": "seat_limit",
+      "issue": "group_booking_discount",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -42,8 +42,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true,
-          "seat_limit": true
+          "available_seat_filters": true,
+          "group_booking_discount": true
         }
       },
       "broken_issues": [],
@@ -52,7 +52,7 @@
     },
     {
       "k": 2,
-      "issue": "search_events",
+      "issue": "duplicate_seat_rejection",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -62,9 +62,9 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true,
-          "seat_limit": true,
-          "search_events": true
+          "available_seat_filters": true,
+          "group_booking_discount": true,
+          "duplicate_seat_rejection": true
         }
       },
       "broken_issues": [],
@@ -73,7 +73,7 @@
     },
     {
       "k": 3,
-      "issue": "occupancy_report",
+      "issue": "seat_summary",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -83,10 +83,10 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true,
-          "seat_limit": true,
-          "search_events": true,
-          "occupancy_report": true
+          "available_seat_filters": true,
+          "group_booking_discount": true,
+          "duplicate_seat_rejection": true,
+          "seat_summary": true
         }
       },
       "broken_issues": [],
@@ -97,10 +97,10 @@
   "final": {
     "visible": true,
     "issues": {
-      "seat_hold": true,
-      "seat_limit": true,
-      "search_events": true,
-      "occupancy_report": true
+      "available_seat_filters": true,
+      "group_booking_discount": true,
+      "duplicate_seat_rejection": true,
+      "seat_summary": true
     },
     "markers": false
   }

@@ -1,0 +1,1 @@
+Add a new method to ParkingGarage: getRevenueBetween(startTime: number, endTime: number): number. Sum the amount of all recorded payments whose paidAt is >= startTime and < endTime. Return 0 when no payments match. If endTime < startTime, throw new Error('endTime cannot be before startTime'). Do not include unpaid tickets.

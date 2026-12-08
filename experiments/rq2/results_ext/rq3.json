@@ -1,33 +1,33 @@
 {
-  "n_refusals": 210,
-  "n_wrong": 85,
-  "refusal_resolved_ok": 66.2,
-  "mean_issues_lost_per_wrong": 1.05,
+  "n_refusals": 252,
+  "n_wrong": 20,
+  "refusal_resolved_ok": 85.7,
+  "mean_issues_lost_per_wrong": 0.95,
   "k_turns": {
-    "k": 0.95,
-    "C_refusal": 11.7381,
-    "C_wrong": 11.1059,
+    "k": 1.07,
+    "C_refusal": 10.6111,
+    "C_wrong": 11.4,
     "ci95": [
       0.75,
-      1.12
+      1.44
     ]
   },
   "k_tokens": {
-    "k": 0.51,
-    "C_refusal": 117182.581,
-    "C_wrong": 60261.3647,
+    "k": 0.67,
+    "C_refusal": 99242.4643,
+    "C_wrong": 66158.45,
     "ci95": [
-      0.34,
-      0.7
+      0.33,
+      1.15
     ]
   },
   "k_cost": {
-    "k": 0.36,
-    "C_refusal": 0.0138,
-    "C_wrong": 0.005,
+    "k": 0.57,
+    "C_refusal": 0.0106,
+    "C_wrong": 0.006,
     "ci95": [
-      0.25,
-      0.48
+      0.29,
+      0.94
     ]
   }
 }

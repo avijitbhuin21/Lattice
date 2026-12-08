@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 2,
+  "issue": "storage_load_validation",
+  "agent": {
+    "turns": 15,
+    "tool_calls": 18,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 70223,
+    "completion_tokens": 8474,
+    "cost": 0.008325745
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "storage_load_validation": true
+    }
+  },
+  "unchanged": false
+}

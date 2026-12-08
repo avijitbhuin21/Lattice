@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_recipes",
+  "seed": 3,
+  "issue": "recipe_serialization",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 10,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 16176,
+    "completion_tokens": 4127,
+    "cost": 0.0024244600000000002
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "recipe_serialization": true
+    }
+  },
+  "unchanged": false
+}

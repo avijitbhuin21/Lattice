@@ -1,0 +1,60 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 2,
+  "n": 2,
+  "tool": "git",
+  "order": [
+    "occupancy_by_size",
+    "duplicate_plate_guard"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "occupancy_by_size",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "occupancy_by_size": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "duplicate_plate_guard",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "occupancy_by_size": true,
+          "duplicate_plate_guard": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "occupancy_by_size": true,
+      "duplicate_plate_guard": true
+    },
+    "markers": false
+  }
+}

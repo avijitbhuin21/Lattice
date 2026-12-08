@@ -1,15 +1,14 @@
+'''Data classes shared across the library system.'''
+from __future__ import annotations
+
 from dataclasses import dataclass
-
-
-@dataclass
-class Member:
-    member_id: str
-    name: str
-    active: bool = True
+from datetime import date
 
 
 @dataclass
 class Book:
+    '''A catalog title with the number of owned copies.'''
+
     isbn: str
     title: str
     author: str
@@ -17,10 +16,26 @@ class Book:
 
 
 @dataclass
+class Member:
+    '''A registered library member.'''
+
+    member_id: str
+    name: str
+    email: str
+
+
+@dataclass
 class Loan:
+    '''A checkout of one book copy by one member.'''
+
     loan_id: int
     isbn: str
     member_id: str
-    borrowed_on: int
-    due_on: int
-    returned_on: int | None = None
+    checkout_date: date
+    due_date: date
+    return_date: date | None = None
+
+    @property
+    def is_active(self) -> bool:
+        '''True while the loan has not been returned.'''
+        return self.return_date is None

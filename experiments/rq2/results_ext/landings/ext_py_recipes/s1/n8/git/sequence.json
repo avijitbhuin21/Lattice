@@ -1,0 +1,248 @@
+{
+  "group": "ext_py_recipes",
+  "lang": "python",
+  "seed": 1,
+  "n": 8,
+  "tool": "git",
+  "order": [
+    "ingredient_parser",
+    "pantry_consume",
+    "recipe_serialization",
+    "pantry_deduction",
+    "unit_normalization",
+    "servings_validation",
+    "cost_estimation",
+    "unit_conversion"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "ingredient_parser",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "pantry_consume",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "recipe_serialization",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_models.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 10,
+        "tool_calls": 15,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 45215,
+        "completion_tokens": 1811,
+        "cost": 0.0028408599999999997
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true,
+          "recipe_serialization": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "pantry_deduction",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "pantry_deduction": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 4,
+      "issue": "unit_normalization",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "models.py",
+        "tests/test_models.py",
+        "tests/test_shopping.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 8,
+        "tool_calls": 15,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 58532,
+        "completion_tokens": 17592,
+        "cost": 0.015013440000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "pantry_deduction": true,
+          "unit_normalization": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 5,
+      "issue": "servings_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_models.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 10,
+        "tool_calls": 17,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 66538,
+        "completion_tokens": 2251,
+        "cost": 0.0047691
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "pantry_deduction": true,
+          "unit_normalization": true,
+          "servings_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 6,
+      "issue": "cost_estimation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "pantry_deduction": true,
+          "unit_normalization": true,
+          "servings_validation": true,
+          "cost_estimation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 7,
+      "issue": "unit_conversion",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "ingredient_parser": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "pantry_deduction": true,
+          "unit_normalization": true,
+          "servings_validation": true,
+          "cost_estimation": true,
+          "unit_conversion": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "ingredient_parser": true,
+      "pantry_consume": true,
+      "recipe_serialization": true,
+      "pantry_deduction": true,
+      "unit_normalization": true,
+      "servings_validation": true,
+      "cost_estimation": true,
+      "unit_conversion": true
+    },
+    "markers": false
+  }
+}

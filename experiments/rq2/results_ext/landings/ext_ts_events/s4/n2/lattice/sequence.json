@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "lattice",
   "order": [
-    "seat_hold",
-    "seat_limit"
+    "available_seat_filters",
+    "group_booking_discount"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "seat_hold",
+      "issue": "available_seat_filters",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true
+          "available_seat_filters": true
         }
       },
       "broken_issues": [],
@@ -30,41 +30,30 @@
     },
     {
       "k": 1,
-      "issue": "seat_limit",
+      "issue": "group_booking_discount",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "src/ticketing.ts"
-      ],
+      "verdict": "clean",
+      "conflicts": [],
       "defects": [],
-      "resolver": {
-        "turns": 7,
-        "tool_calls": 11,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 36186,
-        "completion_tokens": 2714,
-        "cost": 0.00362668
-      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true,
-          "seat_limit": true
+          "available_seat_filters": true,
+          "group_booking_discount": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "clean_ok"
     }
   ],
   "final": {
     "visible": true,
     "issues": {
-      "seat_hold": true,
-      "seat_limit": true
+      "available_seat_filters": true,
+      "group_booking_discount": true
     },
     "markers": false
   }

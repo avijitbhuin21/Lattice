@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_parking",
+  "seed": 4,
+  "issue": "overpayment_change",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 13,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 18770,
+    "completion_tokens": 1413,
+    "cost": 0.00193713
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "overpayment_change": true
+    }
+  },
+  "unchanged": false
+}

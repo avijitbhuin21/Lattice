@@ -1,0 +1,112 @@
+{
+  "all_N": {
+    "git": {
+      "landings": 84,
+      "wrong": 5,
+      "caught": 2,
+      "caught_also_hidden": 1,
+      "caught_visible_only": 1,
+      "missed": 3,
+      "recall": 40.0,
+      "silent_bad_rate_without_gate": 6.0,
+      "silent_bad_rate_with_gate": 3.6,
+      "refusal_rate_without_gate": 52.4,
+      "refusal_rate_with_gate": 54.8
+    },
+    "mergiraf": {
+      "landings": 84,
+      "wrong": 14,
+      "caught": 6,
+      "caught_also_hidden": 5,
+      "caught_visible_only": 1,
+      "missed": 8,
+      "recall": 42.9,
+      "silent_bad_rate_without_gate": 16.7,
+      "silent_bad_rate_with_gate": 9.5,
+      "refusal_rate_without_gate": 34.5,
+      "refusal_rate_with_gate": 41.7
+    },
+    "lattice": {
+      "landings": 84,
+      "wrong": 2,
+      "caught": 0,
+      "caught_also_hidden": 0,
+      "caught_visible_only": 0,
+      "missed": 2,
+      "recall": 0.0,
+      "silent_bad_rate_without_gate": 2.4,
+      "silent_bad_rate_with_gate": 2.4,
+      "refusal_rate_without_gate": 45.2,
+      "refusal_rate_with_gate": 45.2
+    },
+    "_ci": {
+      "git": [
+        0.0,
+        8.3
+      ],
+      "mergiraf": [
+        2.4,
+        17.9
+      ],
+      "lattice": [
+        0.0,
+        4.8
+      ]
+    }
+  },
+  "N=8": {
+    "git": {
+      "landings": 48,
+      "wrong": 4,
+      "caught": 2,
+      "caught_also_hidden": 1,
+      "caught_visible_only": 1,
+      "missed": 2,
+      "recall": 50.0,
+      "silent_bad_rate_without_gate": 8.3,
+      "silent_bad_rate_with_gate": 4.2,
+      "refusal_rate_without_gate": 62.5,
+      "refusal_rate_with_gate": 66.7
+    },
+    "mergiraf": {
+      "landings": 48,
+      "wrong": 12,
+      "caught": 6,
+      "caught_also_hidden": 5,
+      "caught_visible_only": 1,
+      "missed": 6,
+      "recall": 50.0,
+      "silent_bad_rate_without_gate": 25.0,
+      "silent_bad_rate_with_gate": 12.5,
+      "refusal_rate_without_gate": 37.5,
+      "refusal_rate_with_gate": 50.0
+    },
+    "lattice": {
+      "landings": 48,
+      "wrong": 1,
+      "caught": 0,
+      "caught_also_hidden": 0,
+      "caught_visible_only": 0,
+      "missed": 1,
+      "recall": 0.0,
+      "silent_bad_rate_without_gate": 2.1,
+      "silent_bad_rate_with_gate": 2.1,
+      "refusal_rate_without_gate": 60.4,
+      "refusal_rate_with_gate": 60.4
+    },
+    "_ci": {
+      "git": [
+        0.0,
+        8.3
+      ],
+      "mergiraf": [
+        4.2,
+        22.9
+      ],
+      "lattice": [
+        0.0,
+        6.2
+      ]
+    }
+  }
+}

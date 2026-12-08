@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 1,
+  "issue": "email_validation",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 10,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 17000,
+    "completion_tokens": 1547,
+    "cost": 0.001276435
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "email_validation": true
+    }
+  },
+  "unchanged": false
+}

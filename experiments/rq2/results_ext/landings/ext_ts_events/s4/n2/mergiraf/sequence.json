@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "mergiraf",
   "order": [
-    "seat_hold",
-    "seat_limit"
+    "available_seat_filters",
+    "group_booking_discount"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "seat_hold",
+      "issue": "available_seat_filters",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true
+          "available_seat_filters": true
         }
       },
       "broken_issues": [],
@@ -30,7 +30,7 @@
     },
     {
       "k": 1,
-      "issue": "seat_limit",
+      "issue": "group_booking_discount",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -40,8 +40,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_hold": true,
-          "seat_limit": true
+          "available_seat_filters": true,
+          "group_booking_discount": true
         }
       },
       "broken_issues": [],
@@ -52,8 +52,8 @@
   "final": {
     "visible": true,
     "issues": {
-      "seat_hold": true,
-      "seat_limit": true
+      "available_seat_filters": true,
+      "group_booking_discount": true
     },
     "markers": false
   }

@@ -1,0 +1,15 @@
+{
+ "lang": "python",
+ "title": "a small library-loan system (members, books, loans, fines)",
+ "author": "z-ai/glm-5.3-flash",
+ "issues": [
+  "renew_loan",
+  "search_catalog",
+  "pay_fine",
+  "loan_history",
+  "normalize_isbn",
+  "fine_cap",
+  "export_loans_csv",
+  "remove_book"
+ ]
+}

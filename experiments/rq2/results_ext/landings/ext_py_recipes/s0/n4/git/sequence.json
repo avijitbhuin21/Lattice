@@ -1,0 +1,107 @@
+{
+  "group": "ext_py_recipes",
+  "lang": "python",
+  "seed": 0,
+  "n": 4,
+  "tool": "git",
+  "order": [
+    "recipe_serialization",
+    "pantry_deduction",
+    "pantry_consume",
+    "unit_conversion"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "recipe_serialization",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "recipe_serialization": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "pantry_deduction",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "recipe_serialization": true,
+          "pantry_deduction": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "pantry_consume",
+      "branch_solved": true,
+      "branch_visible": false,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "recipe_serialization": true,
+          "pantry_deduction": true,
+          "pantry_consume": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "unit_conversion",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "recipe_serialization": true,
+          "pantry_deduction": true,
+          "pantry_consume": true,
+          "unit_conversion": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "recipe_serialization": true,
+      "pantry_deduction": true,
+      "pantry_consume": true,
+      "unit_conversion": true
+    },
+    "markers": false
+  }
+}

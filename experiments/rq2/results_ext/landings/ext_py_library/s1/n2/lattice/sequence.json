@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "lattice",
   "order": [
-    "list_overdue_loans",
-    "waive_fine"
+    "renew_loans",
+    "validate_member_email"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "list_overdue_loans",
+      "issue": "renew_loans",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true
+          "renew_loans": true
         }
       },
       "broken_issues": [],
@@ -30,30 +30,41 @@
     },
     {
       "k": 1,
-      "issue": "waive_fine",
+      "issue": "validate_member_email",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "clean",
-      "conflicts": [],
+      "verdict": "conflict",
+      "conflicts": [
+        "library.py"
+      ],
       "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 7,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 12408,
+        "completion_tokens": 904,
+        "cost": 0.001147968
+      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "waive_fine": true
+          "renew_loans": true,
+          "validate_member_email": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "clean_ok"
+      "outcome": "refused_ok"
     }
   ],
   "final": {
     "visible": true,
     "issues": {
-      "list_overdue_loans": true,
-      "waive_fine": true
+      "renew_loans": true,
+      "validate_member_email": true
     },
     "markers": false
   }

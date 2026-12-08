@@ -1,0 +1,120 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 0,
+  "n": 4,
+  "tool": "lattice",
+  "order": [
+    "overpayment_change",
+    "per_day_daily_max",
+    "receipt_paid_at_timestamp",
+    "lost_ticket_fee"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "overpayment_change",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overpayment_change": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "per_day_daily_max",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overpayment_change": true,
+          "per_day_daily_max": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "receipt_paid_at_timestamp",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/garage.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 5,
+        "tool_calls": 10,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 17241,
+        "completion_tokens": 1871,
+        "cost": 0.001336356
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "overpayment_change": true,
+          "per_day_daily_max": true,
+          "receipt_paid_at_timestamp": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 3,
+      "issue": "lost_ticket_fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "overpayment_change": false,
+          "per_day_daily_max": true,
+          "receipt_paid_at_timestamp": true,
+          "lost_ticket_fee": true
+        }
+      },
+      "broken_issues": [
+        "overpayment_change"
+      ],
+      "visible_broken": true,
+      "outcome": "WRONG"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "overpayment_change": false,
+      "per_day_daily_max": true,
+      "receipt_paid_at_timestamp": true,
+      "lost_ticket_fee": true
+    },
+    "markers": false
+  }
+}

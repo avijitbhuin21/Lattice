@@ -1,0 +1,258 @@
+{
+  "group": "ext_py_recipes",
+  "lang": "python",
+  "seed": 4,
+  "n": 8,
+  "tool": "git",
+  "order": [
+    "unit_conversion",
+    "pantry_consume",
+    "recipe_serialization",
+    "unit_normalization",
+    "pantry_deduction",
+    "ingredient_parser",
+    "cost_estimation",
+    "servings_validation"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "unit_conversion",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "pantry_consume",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true,
+          "pantry_consume": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "recipe_serialization",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true,
+          "pantry_consume": true,
+          "recipe_serialization": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "unit_normalization",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_models.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 12,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 31596,
+        "completion_tokens": 2208,
+        "cost": 0.0031236400000000004
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "unit_normalization": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 4,
+      "issue": "pantry_deduction",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_shopping.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 10,
+        "tool_calls": 17,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 64026,
+        "completion_tokens": 1969,
+        "cost": 0.003252660000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "unit_normalization": true,
+          "pantry_deduction": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 5,
+      "issue": "ingredient_parser",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "models.py",
+        "tests/test_models.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 11,
+        "tool_calls": 16,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 83692,
+        "completion_tokens": 11662,
+        "cost": 0.010214560000000001
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "unit_normalization": true,
+          "pantry_deduction": true,
+          "ingredient_parser": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 6,
+      "issue": "cost_estimation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "unit_normalization": true,
+          "pantry_deduction": true,
+          "ingredient_parser": true,
+          "cost_estimation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 7,
+      "issue": "servings_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_models.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 18,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 142854,
+        "completion_tokens": 23833,
+        "cost": 0.024972500999999998
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true,
+          "pantry_consume": true,
+          "recipe_serialization": true,
+          "unit_normalization": true,
+          "pantry_deduction": true,
+          "ingredient_parser": true,
+          "cost_estimation": true,
+          "servings_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "unit_conversion": true,
+      "pantry_consume": true,
+      "recipe_serialization": true,
+      "unit_normalization": true,
+      "pantry_deduction": true,
+      "ingredient_parser": true,
+      "cost_estimation": true,
+      "servings_validation": true
+    },
+    "markers": false
+  }
+}

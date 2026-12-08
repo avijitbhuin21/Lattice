@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "lattice",
   "order": [
-    "renew_loan",
-    "staff_member_loan_period",
-    "total_fines_owed",
-    "deactivate_reactivate_member"
+    "overdue_loans_query",
+    "checkout_receipt",
+    "book_holds",
+    "catalog_search"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "renew_loan",
+      "issue": "overdue_loans_query",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true
+          "overdue_loans_query": true
         }
       },
       "broken_issues": [],
@@ -32,7 +32,7 @@
     },
     {
       "k": 1,
-      "issue": "staff_member_loan_period",
+      "issue": "checkout_receipt",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -42,8 +42,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true,
-          "staff_member_loan_period": true
+          "overdue_loans_query": true,
+          "checkout_receipt": true
         }
       },
       "broken_issues": [],
@@ -52,7 +52,7 @@
     },
     {
       "k": 2,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -62,9 +62,9 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true,
-          "staff_member_loan_period": true,
-          "total_fines_owed": true
+          "overdue_loans_query": true,
+          "checkout_receipt": true,
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -73,7 +73,7 @@
     },
     {
       "k": 3,
-      "issue": "deactivate_reactivate_member",
+      "issue": "catalog_search",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -83,10 +83,10 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true,
-          "staff_member_loan_period": true,
-          "total_fines_owed": true,
-          "deactivate_reactivate_member": true
+          "overdue_loans_query": true,
+          "checkout_receipt": true,
+          "book_holds": true,
+          "catalog_search": true
         }
       },
       "broken_issues": [],
@@ -97,10 +97,10 @@
   "final": {
     "visible": true,
     "issues": {
-      "renew_loan": true,
-      "staff_member_loan_period": true,
-      "total_fines_owed": true,
-      "deactivate_reactivate_member": true
+      "overdue_loans_query": true,
+      "checkout_receipt": true,
+      "book_holds": true,
+      "catalog_search": true
     },
     "markers": false
   }

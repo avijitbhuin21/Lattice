@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 2,
+  "issue": "checkout_receipt",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 9,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 16200,
+    "completion_tokens": 1163,
+    "cost": 0.000952604
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "checkout_receipt": true
+    }
+  },
+  "unchanged": false
+}

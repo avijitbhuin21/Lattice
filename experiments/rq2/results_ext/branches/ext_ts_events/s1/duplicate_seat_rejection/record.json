@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 1,
+  "issue": "duplicate_seat_rejection",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 9,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 14536,
+    "completion_tokens": 1317,
+    "cost": 0.001430321
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "duplicate_seat_rejection": true
+    }
+  },
+  "unchanged": false
+}

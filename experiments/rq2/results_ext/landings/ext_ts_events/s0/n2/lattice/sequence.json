@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "lattice",
   "order": [
-    "partial_cancellation",
-    "customer_bookings"
+    "premium_row_pricing",
+    "refund_releases_seats"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "partial_cancellation",
+      "issue": "premium_row_pricing",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true
+          "premium_row_pricing": true
         }
       },
       "broken_issues": [],
@@ -30,7 +30,7 @@
     },
     {
       "k": 1,
-      "issue": "customer_bookings",
+      "issue": "refund_releases_seats",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -40,8 +40,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true
+          "premium_row_pricing": true,
+          "refund_releases_seats": true
         }
       },
       "broken_issues": [],
@@ -52,8 +52,8 @@
   "final": {
     "visible": true,
     "issues": {
-      "partial_cancellation": true,
-      "customer_bookings": true
+      "premium_row_pricing": true,
+      "refund_releases_seats": true
     },
     "markers": false
   }

@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_parking",
+  "seed": 3,
+  "issue": "occupancy_by_size",
+  "agent": {
+    "turns": 8,
+    "tool_calls": 11,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 19500,
+    "completion_tokens": 1716,
+    "cost": 0.001356138
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "occupancy_by_size": true
+    }
+  },
+  "unchanged": false
+}

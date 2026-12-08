@@ -1,0 +1,15 @@
+{
+ "lang": "typescript",
+ "title": "a parking garage system (spots, tickets, hourly rates, payments)",
+ "author": "openai/gpt-5.4",
+ "issues": [
+  "license_plate_validation",
+  "find_ticket_by_plate",
+  "available_spot_count",
+  "payment_method_tracking",
+  "daily_revenue_total",
+  "receipt_formatting",
+  "re_exit_updates_amount",
+  "compact_overflow_to_large"
+ ]
+}

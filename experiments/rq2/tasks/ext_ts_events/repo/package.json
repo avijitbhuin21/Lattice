@@ -2,7 +2,7 @@
   "name": "event-ticketing",
   "version": "1.0.0",
   "type": "module",
-  "private": true,
+  "description": "Tiny in-memory event ticketing system: events, seats, bookings, refunds.",
   "scripts": {
     "test": "node --test tests/"
   }

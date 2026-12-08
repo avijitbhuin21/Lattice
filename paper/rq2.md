@@ -1,25 +1,22 @@
 # RQ2: merge tools under concurrent coding agents
 
-Sources: `experiments/rq2/report.py <results dir>`. The harness and task format are described in
-`experiments/rq2/README.md`. Total LLM spend across everything was $11.32.
+Every LLM call (agents, resolvers, task authoring) uses `z-ai/glm-5.3-flash` via OpenRouter
+(project rule). Total spend on the evidence below: $9.33. Earlier runs with other models are in
+`experiments/rq2/results/excluded_nonglm/` and are **not** evidence.
 
-| result set | tasks | model | seeds | spend |
+| result set | tasks | seeds | branches (solved) | spend |
 |---|---|---|---|---:|
-| `results/` (main) | 6 groups written by us, designed to interfere | GLM 5.3 Flash | 5 | $5.47 |
-| `results_qwen/` (replication) | same 6 groups | Qwen3-Coder-Next | 1 | $0.86 |
-| `results_ext/` (external) | 3 groups written by Claude Sonnet 5 from a neutral brief | GLM 5.3 Flash | 5 | $3.27 + $1.73 authoring |
+| `results/` (main) | 6 groups written by us, designed to interfere | 5 | 240 (99.2%) | $5.47 |
+| `results_ext/` (external) | 4 groups written by GLM 5.3 Flash from a neutral brief | 5 | 160 (100%) | $3.68 + $0.18 authoring |
 
-All Lattice numbers are from commit `152c4ce`, which fixed two bugs this experiment found. The
-pre-fix main-set Lattice results are archived in `results/archive_prefix/` and
-`results/report_prefix.json`.
+Reproduce with `report.py <dir>`, `gate.py <dir>`, `rq3.py <dir>` in `experiments/rq2/`. All
+Lattice rows are from commit `152c4ce`, which fixed two bugs this experiment found; the pre-fix
+main-set results are in `results/archive_prefix/`.
 
 ## Setup
 
 - **Agent:** a tool loop (list/read/write/edit files, run tests, done), capped at 25 turns to
-  solve an issue and 15 to resolve a merge. Calls go via OpenRouter, tagged with the app title
-  `1staid4sme-Agent`.
-- **Task groups:** 8 issues each, with a hidden acceptance test and a validated reference
-  solution.
+  solve an issue and 15 to resolve a merge.
 - **Branches:** every agent forks from base. Per (group, seed) the 8 branches are generated once
   and landed onto `main` in a seeded order with each tool. N = 2/4/8 lands a prefix of that order,
   so all tools see identical branches.
@@ -32,11 +29,11 @@ pre-fix main-set Lattice results are archived in `results/archive_prefix/` and
   - `refused_broken`: the resolver's result still broke something.
 - **Survival:** the share of landed issues whose hidden test passes on final `main`.
 - **CIs:** 95% percentile bootstrap over (group, seed) units.
-- **Interference type** (found by building each WRONG tree):
+- **Interference type**, found by building each WRONG tree:
   - *Reference-level*: the merged tree does not compile or import.
   - *Behavioural*: it builds but an assertion fails.
 
-## Main result (our tasks, GLM 5.3 Flash, 5 seeds, 240 branches, 99.2% solved)
+## Main result (our tasks)
 
 | N | tool | landings | WRONG | WRONG rate [95% CI] | refusal rate | final survival [CI] |
 |---|---|---:|---:|---|---:|---|
@@ -50,84 +47,128 @@ pre-fix main-set Lattice results are archived in `results/archive_prefix/` and
 | 8 | Mergiraf | 240 | 59 | 24.6% [18.8, 30.0] | 45.0% | 67.9% [51.7, 83.3] |
 | 8 | Lattice | 240 | **0** | **0.0%** | 69.6% | **95.8%** [88.8, 100] |
 
-Paired differences in WRONG rate at N=8:
+Paired WRONG-rate differences at N=8 all exclude 0:
 - Lattice − git: [−16.2, −9.2]
 - Lattice − Mergiraf: [−30.0, −19.2]
 - Mergiraf − git: [7.5, 16.7]
 
-All three exclude 0. Of the WRONG landings, git's were 38 reference-level and 11 behavioural, and
-Mergiraf's 79 reference-level and 12 behavioural. Lattice's checks catch the reference-level class.
+WRONG types across all N:
 
-## Replication with a stronger model (Qwen3-Coder-Next, 1 seed, 48 branches, 95.8% solved)
+| tool | reference-level | behavioural |
+|---|---:|---:|
+| git | 20 | 29 |
+| Mergiraf | 60 | 31 |
+| Lattice | 0 | 0 |
 
-| N=8 | WRONG rate [CI] | refusal rate | final survival |
-|---|---|---:|---:|
-| git | 8.3% [2.1, 16.7] | 62.5% | 64.6% |
-| Mergiraf | 25.0% [14.6, 33.3] | 37.5% | 60.4% |
-| Lattice | 2.1% [0.0, 6.2] | 60.4% | 81.2% |
+## External tasks (written by GLM 5.3 Flash from a neutral brief)
 
-The ordering is the same. Lattice − Mergiraf is [−33.3, −12.5]; Lattice − git spans 0 on a
-single seed.
+The brief (`experiments/rq2/author.py`) asks for 8 realistic same-week feature requests on a
+small project. It does not mention merge tools, renames or interference, and it never sees our
+groups. Every draft went through the same acceptance rule (`accept.py`; log in
+`results/authoring.md`):
+- validate the draft;
+- if it fails, re-author once;
+- if it fails again, drop the group;
+- never edit tasks by hand.
 
-## External tasks (written by another model, not designed to interfere)
+Six groups were attempted; four were accepted:
+- `ext_ts_events` and `ext_py_recipes`: accepted on the first draft.
+- `ext_py_library` and `ext_ts_parking`: accepted on the second draft.
+- Both Rust groups were dropped (`ext_rs_grades`: malformed twice; `ext_rs_payroll`: malformed,
+  then a reference that failed its own test).
 
-Three groups were authored by Claude Sonnet 5 from a brief asking for realistic same-week
-feature requests. The brief does not mention merge tools or interference patterns
-(`experiments/rq2/author.py`). The first `ext_ts_events` draft failed validation (unsupported
-TypeScript syntax). It was re-authored once, and the rejected draft is kept in
-`results/rejected_ext_ts_events_v1/`.
+So the external set has no Rust.
 
-| N=8 | WRONG / landings | refusal rate | final survival [CI] |
-|---|---|---:|---|
-| git | 13/120 (10.8%) | 61.7% | 45.8% [24.2, 68.3] |
-| Mergiraf | 24/120 (20.0%) | 28.3% | 75.0% [55.0, 90.0] |
-| Lattice | 23/120 (19.2%) | 18.3% | 68.3% [48.3, 88.3] |
+| N | tool | landings | WRONG | WRONG rate [CI] | refusal rate | final survival [CI] |
+|---|---|---:|---:|---|---:|---|
+| 2 | git / Mergiraf / Lattice | 40 each | 0 / 0 / 0 | 0.0% | 15.0% / 15.0% / 7.5% | 100% each |
+| 4 | git | 80 | 2 | 2.5% [0.0, 6.2] | 31.2% | 98.8% |
+| 4 | Mergiraf | 80 | 1 | 1.2% [0.0, 3.8] | 23.8% | 98.8% |
+| 4 | Lattice | 80 | 1 | 1.2% [0.0, 3.8] | 13.8% | 98.8% |
+| 8 | git | 160 | 5 | 3.1% [0.6, 6.2] | 51.9% | 81.9% [65.6, 96.2] |
+| 8 | Mergiraf | 160 | 5 | 3.1% [1.2, 5.6] | 36.9% | 87.5% [72.5, 98.1] |
+| 8 | Lattice | 160 | 6 | 3.8% [1.2, 6.2] | **25.0%** | **96.2%** [93.8, 98.8] |
 
 WRONG at N=8, per group:
 
 | group | git | Mergiraf | Lattice |
 |---|---|---|---|
-| ext_py_library | 3/40 | 1/40 | **0/40** |
-| ext_ts_events | 5/40 | **0/40** | **0/40** |
-| ext_rs_grades | 5/40 | 23/40 | 23/40 |
+| ext_py_library | 3/40 | 1/40 | 0/40 |
+| ext_py_recipes | 0/40 | 0/40 | 2/40 |
+| ext_ts_events | 0/40 | 0/40 | 0/40 |
+| ext_ts_parking | 2/40 | 4/40 | 4/40 |
 
-- **Every** Lattice and Mergiraf WRONG landing on the external set is behavioural. The tree
-  builds; an assertion fails.
-- In `ext_rs_grades`, one issue redefines `average_for_student` (missing scores count as zero),
-  and three others (`csv_export`, `top_student`, `assignment_stats`) are specified against the
-  old semantics. Every merge is textually and referentially clean. No structural merge tool can
-  see the conflict, so Lattice and Mergiraf fail identically.
+WRONG types across all N:
+
+| tool | reference-level | behavioural |
+|---|---:|---:|
+| git | 4 | 3 |
+| Mergiraf | 0 | 6 |
+| Lattice | 0 | 7 |
+
+- **Naturally written concurrent features rarely produce silent breakage with any tool** (about
+  3–4% at N=8). The three tools' WRONG rates are statistically indistinguishable.
+- **Lattice still has zero reference-level WRONG.** Its remaining WRONG landings are behavioural:
+  in `ext_ts_parking`, `lost_ticket_fee` and `overpayment_change` interact through payment
+  semantics.
+- **Lattice wins on resolution work and outcome.** It refuses least (25.0% vs 36.9% vs 51.9%)
+  and has the highest final survival (96.2%).
+
+## Merge-time test gate (no extra LLM calls)
+
+A gate refuses any merge that a tool produced cleanly if a test already in the tree (base tests
+plus the tests each agent wrote for its own issue) passed on both inputs but fails on the merged
+tree, or if the tree still contains conflict markers. Hidden acceptance tests are never used by
+the gate. Analysis: `gate.py`. It is first-order: refusals the gate would add are counted, but
+later landings are not replayed.
+
+| set, N=8 | tool | WRONG | gate catches | WRONG rate: no gate → gate [CI] | refusal rate: no gate → gate |
+|---|---|---:|---:|---|---|
+| main | git | 30 | 26 (87%) | 12.5% → **1.7%** [0.0, 3.8] | 62.9% → 73.8% |
+| main | Mergiraf | 59 | 43 (73%) | 24.6% → **6.7%** [3.8, 10.0] | 45.0% → 62.9% |
+| main | Lattice | 0 | n/a | 0.0% → **0.0%** | 69.6% → 69.6% |
+| external | git | 5 | 3 (60%) | 3.1% → **1.2%** [0.0, 3.1] | 51.9% → 53.8% |
+| external | Mergiraf | 5 | 5 (100%) | 3.1% → **0.0%** | 36.9% → 40.0% |
+| external | Lattice | 6 | 6 (100%) | 3.8% → **0.0%** | 25.0% → **28.8%** |
+
+1. **The two defences are complementary.** Lattice's structural checks remove every
+   reference-level break. The test gate catches the behavioural breaks Lattice misses: all 6 on
+   the external set, at the cost of 3.8 points more refusals. **Lattice + gate is the only
+   configuration with 0 WRONG on both sets.** It also has the lowest refusal rate on the external
+   set (28.8%) of any zero-WRONG option.
+2. **The gate alone is not enough for aggressive tools.** On the main set, Mergiraf + gate still
+   lets 6.7% through, because many of its breaks are not covered by the agents' own tests. It also
+   pays an extra 17.9 points of refusals.
+3. **The gate is cheap to add:** it runs tests that are already there, and refuses only when a
+   test regressed relative to both parents. No gate refusal hit a correct merge, so its precision
+   here is 100%.
 
 ## Findings
 
-1. **Reference-level interference** (renames, signature changes, removed names): Lattice
-   eliminates silent breakage. It had 0 of 420 WRONG landings with GLM and 1 of 84 with Qwen, and
-   was 0/80 on the two external groups without behavioural coupling. Mergiraf silently breaks
-   about 1 landing in 4 at N=8, and git 1 in 8.
-2. **Concurrency makes Mergiraf worse:** WRONG goes 15.0% → 19.2% → 24.6% for N = 2, 4, 8, and
-   final survival falls to 67.9%.
-3. **Behavioural interference defeats every merge tool, Lattice included.** On independently
-   written tasks, Lattice and Mergiraf are indistinguishable on WRONG (CI [−2.5, 0.0]). Lattice's
-   checks are reference-level; behavioural conflicts need tests or semantic analysis (SafeMerge;
-   `stale`'s differential testing). **The paper must say this plainly.**
-4. **git's low WRONG rate on the external set is not safety.** It refuses 61.7% of landings, its
-   resolvers then break 37 of 74 refusals, and final survival is the worst of the three at 45.8%.
-   Refusing only helps when resolution is reliable (see RQ3).
-5. **Lattice does the least resolution work on the external set** (18.3% refusals vs 28.3% and
-   61.7%) without adding any WRONG over Mergiraf. Its precision is better: it refuses less while
-   catching every reference-level case.
+1. **Under reference-level interference** (renames, signatures, removed names), Lattice
+   eliminates silent breakage: 0 WRONG in 420 landings. Mergiraf breaks about 1 in 4 landings at
+   N=8 and git 1 in 8, and Mergiraf gets worse as concurrency rises (15.0% → 19.2% → 24.6%).
+2. **Under natural interference** (external tasks), silent breakage is rare for every tool. What
+   remains is behavioural and no merge tool sees it, Lattice included.
+3. **A merge-time test gate closes the behavioural gap.** Lattice + gate reaches 0 WRONG on both
+   task sets. On the external set it refuses least among the zero-WRONG options.
+4. **Refusing well matters more than refusing often.** git refuses most, its resolvers break many
+   refusals, and it ends with the lowest survival (81.9% external, N=8).
 
 ## Threats and caveats
 
 - **Task provenance.**
   - The main set is self-authored and interference-designed.
-  - The external set (3 groups, one author model) shows the main-set effect does not transfer to
-    behavioural coupling.
-  - Real-world interference frequency is far lower (Xia et al.: 1 in 834). All results are
-    *conditional on interference*.
-- **Bugs fixed mid-study.** Two Lattice bugs were found here and fixed in `152c4ce`. Every
-  reported Lattice row is post-fix; the pre-fix data is archived.
-- **rs_bank `fee`** was rewritten after the first run (its spec contradicted two other issues),
-  and rs_bank was re-run with all tools.
+  - The external set has 4 groups, one author model (the same model as the agents), no Rust, and
+    low interference.
+  - Real-world interference frequency is far lower still (Xia et al.: 1 in 834). Results are
+    conditional on interference occurring.
+- **One model** for all roles. A stronger-model replication was run but excluded under the
+  GLM-only rule.
+- **Bugs fixed mid-study.** Two Lattice bugs were found and fixed (`152c4ce`); pre-fix data is
+  archived.
+- **rs_bank `fee`** was rewritten after the first run (its spec contradicted two issues) and
+  re-run with all tools.
+- **The gate analysis is first-order:** gate refusals would change later merge inputs.
 - **Mergiraf fallback.** When Mergiraf times out or errors, the adapter falls back to
   `git merge-file` for that file.

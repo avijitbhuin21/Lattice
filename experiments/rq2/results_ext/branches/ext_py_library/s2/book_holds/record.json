@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 2,
+  "issue": "book_holds",
+  "agent": {
+    "turns": 17,
+    "tool_calls": 20,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 95394,
+    "completion_tokens": 15298,
+    "cost": 0.008246154
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "book_holds": true
+    }
+  },
+  "unchanged": false
+}

@@ -1,0 +1,1 @@
+Receipts need to show when payment happened. Change formatReceipt in src/payments.ts to append ` (paid <iso>)` to its current output, where <iso> is new Date(receipt.paidAt).toISOString(). Example: formatReceipt({ ticketId: 'T-9', amountCents: 1250, paidAt: 7200000 }) must return exactly 'Receipt T-9: $12.50 (paid 1970-01-01T02:00:00.000Z)'. Nothing else changes.

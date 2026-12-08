@@ -1,0 +1,1 @@
+Track payment method on every payment. Update the Payment type to include method: 'cash' | 'card'. Change ParkingGarage.payTicket to the exact signature payTicket(ticketId: string, amount: number, paidAt: number, method: 'cash' | 'card'): Payment. The returned payment object and getPayments() output must include method. Existing error behavior should stay the same.

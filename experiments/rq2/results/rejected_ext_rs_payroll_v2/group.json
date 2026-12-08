@@ -1,0 +1,15 @@
+{
+ "lang": "rust",
+ "title": "a payroll calculator (employees, timesheets, overtime, payslips)",
+ "author": "z-ai/glm-5.3-flash",
+ "issues": [
+  "flat_tax",
+  "daily_overtime",
+  "negative_hours",
+  "payslip_text",
+  "batch_payout",
+  "cent_rounding",
+  "dated_entries",
+  "employee_raise"
+ ]
+}

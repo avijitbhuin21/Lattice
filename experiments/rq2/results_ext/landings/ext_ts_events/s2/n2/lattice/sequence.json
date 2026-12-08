@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "lattice",
   "order": [
-    "seat_limit",
-    "search_events"
+    "group_booking_discount",
+    "duplicate_seat_rejection"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "seat_limit",
+      "issue": "group_booking_discount",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_limit": true
+          "group_booking_discount": true
         }
       },
       "broken_issues": [],
@@ -30,7 +30,7 @@
     },
     {
       "k": 1,
-      "issue": "search_events",
+      "issue": "duplicate_seat_rejection",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -40,8 +40,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_limit": true,
-          "search_events": true
+          "group_booking_discount": true,
+          "duplicate_seat_rejection": true
         }
       },
       "broken_issues": [],
@@ -52,8 +52,8 @@
   "final": {
     "visible": true,
     "issues": {
-      "seat_limit": true,
-      "search_events": true
+      "group_booking_discount": true,
+      "duplicate_seat_rejection": true
     },
     "markers": false
   }

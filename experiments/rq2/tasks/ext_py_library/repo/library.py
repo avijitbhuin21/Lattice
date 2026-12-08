@@ -1,90 +1,124 @@
-"""Core library management logic."""
-from models import Member, Book, Loan
-from errors import (
-    LibraryError,
-    BookNotFoundError,
-    MemberNotFoundError,
-    NoCopiesAvailableError,
-    LoanNotFoundError,
-    MemberInactiveError,
-)
+'''Core library operations: catalog, members, checkouts and returns.'''
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+from fines import fine_for
+from models import Book, Loan, Member
 
 LOAN_PERIOD_DAYS = 14
-FINE_PER_DAY = 0.25
-MAX_LOANS_PER_MEMBER = 3
+MAX_BOOKS_PER_MEMBER = 5
+
+
+class LibraryError(Exception):
+    '''Base class for all library errors.'''
+
+
+class NotFoundError(LibraryError):
+    '''Raised when a book, member or loan does not exist.'''
+
+
+class BookNotAvailableError(LibraryError):
+    '''Raised when a book has no available copies.'''
+
+
+class MemberLimitError(LibraryError):
+    '''Raised when a member would exceed the loan limit.'''
 
 
 class Library:
-    def __init__(self):
-        self.members: dict[str, Member] = {}
+    '''In-memory library with books, members and loans.'''
+
+    def __init__(self, loan_period_days: int = LOAN_PERIOD_DAYS) -> None:
+        self.loan_period_days = loan_period_days
         self.books: dict[str, Book] = {}
-        self.loans: dict[int, Loan] = {}
+        self.members: dict[str, Member] = {}
+        self.loans: list[Loan] = []
         self._next_loan_id = 1
 
-    # ---- members ----------------------------------------------------
-    def add_member(self, member_id: str, name: str) -> Member:
-        if member_id in self.members:
-            raise LibraryError(f"Member {member_id} already exists")
-        member = Member(member_id, name)
-        self.members[member_id] = member
-        return member
+    # -- catalog --------------------------------------------------------
 
-    # ---- books --------------------------------------------------------
     def add_book(self, isbn: str, title: str, author: str, copies: int = 1) -> Book:
+        '''Add copies of a title; more copies are added if it already exists.'''
         if isbn in self.books:
             self.books[isbn].copies += copies
         else:
-            self.books[isbn] = Book(isbn, title, author, copies)
+            self.books[isbn] = Book(isbn=isbn, title=title, author=author, copies=copies)
         return self.books[isbn]
 
-    # ---- loans --------------------------------------------------------
-    def _active_loans_for_member(self, member_id: str) -> list[Loan]:
-        return [l for l in self.loans.values() if l.member_id == member_id and l.returned_on is None]
+    def find_book(self, isbn: str) -> Book:
+        '''Return the book with *isbn* or raise NotFoundError.'''
+        try:
+            return self.books[isbn]
+        except KeyError:
+            raise NotFoundError(f'no book with isbn {isbn!r}') from None
 
-    def _copies_on_loan(self, isbn: str) -> int:
-        return sum(1 for l in self.loans.values() if l.isbn == isbn and l.returned_on is None)
+    def available_copies(self, isbn: str) -> int:
+        '''Number of copies of *isbn* not currently on loan.'''
+        book = self.find_book(isbn)
+        on_loan = sum(1 for loan in self.loans if loan.isbn == isbn and loan.is_active)
+        return book.copies - on_loan
 
-    def checkout(self, member_id: str, isbn: str, today: int) -> Loan:
-        member = self.members.get(member_id)
-        if member is None:
-            raise MemberNotFoundError(f"Unknown member {member_id}")
-        if not member.active:
-            raise MemberInactiveError(f"Member {member_id} is inactive")
-        book = self.books.get(isbn)
-        if book is None:
-            raise BookNotFoundError(f"Unknown book {isbn}")
-        if len(self._active_loans_for_member(member_id)) >= MAX_LOANS_PER_MEMBER:
-            raise LibraryError(f"Member {member_id} has reached the loan limit")
-        if book.copies - self._copies_on_loan(isbn) <= 0:
-            raise NoCopiesAvailableError(f"No copies of {isbn} available")
+    # -- members --------------------------------------------------------
 
+    def register_member(self, member_id: str, name: str, email: str) -> Member:
+        '''Register a new member; ids must be unique.'''
+        if member_id in self.members:
+            raise LibraryError(f'member {member_id!r} is already registered')
+        member = Member(member_id=member_id, name=name, email=email)
+        self.members[member_id] = member
+        return member
+
+    def find_member(self, member_id: str) -> Member:
+        '''Return the member with *member_id* or raise NotFoundError.'''
+        try:
+            return self.members[member_id]
+        except KeyError:
+            raise NotFoundError(f'no member with id {member_id!r}') from None
+
+    # -- loans ----------------------------------------------------------
+
+    def checkout(self, isbn: str, member_id: str, today: date) -> Loan:
+        '''Loan one copy of *isbn* to *member_id* until the due date.'''
+        self.find_book(isbn)
+        self.find_member(member_id)
+        if self.available_copies(isbn) < 1:
+            raise BookNotAvailableError(f'no available copies of {isbn!r}')
+        if len(self.active_loans(member_id)) >= MAX_BOOKS_PER_MEMBER:
+            raise MemberLimitError(
+                f'member {member_id!r} already has {MAX_BOOKS_PER_MEMBER} books on loan'
+            )
         loan = Loan(
             loan_id=self._next_loan_id,
             isbn=isbn,
             member_id=member_id,
-            borrowed_on=today,
-            due_on=today + LOAN_PERIOD_DAYS,
+            checkout_date=today,
+            due_date=today + timedelta(days=self.loan_period_days),
         )
-        self.loans[loan.loan_id] = loan
         self._next_loan_id += 1
+        self.loans.append(loan)
         return loan
 
-    def return_book(self, loan_id: int, today: int) -> float:
-        loan = self.loans.get(loan_id)
-        if loan is None:
-            raise LoanNotFoundError(f"Unknown loan {loan_id}")
-        if loan.returned_on is not None:
-            raise LibraryError(f"Loan {loan_id} was already returned")
-        loan.returned_on = today
-        return self.calculate_fine(loan_id)
+    def return_book(self, loan_id: int, today: date) -> Loan:
+        '''Mark the loan *loan_id* as returned on *today*.'''
+        loan = self.find_loan(loan_id)
+        if not loan.is_active:
+            raise LibraryError(f'loan {loan_id} was already returned')
+        loan.return_date = today
+        return loan
 
-    def calculate_fine(self, loan_id: int) -> float:
-        loan = self.loans.get(loan_id)
-        if loan is None:
-            raise LoanNotFoundError(f"Unknown loan {loan_id}")
-        if loan.returned_on is None:
-            raise LibraryError(f"Loan {loan_id} has not been returned yet")
-        days_late = loan.returned_on - loan.due_on
-        if days_late <= 0:
-            return 0.0
-        return round(days_late * FINE_PER_DAY, 2)
+    def find_loan(self, loan_id: int) -> Loan:
+        '''Return the loan with *loan_id* or raise NotFoundError.'''
+        for loan in self.loans:
+            if loan.loan_id == loan_id:
+                return loan
+        raise NotFoundError(f'no loan with id {loan_id}')
+
+    def active_loans(self, member_id: str) -> list[Loan]:
+        '''All unreturned loans of *member_id*.'''
+        return [loan for loan in self.loans if loan.member_id == member_id and loan.is_active]
+
+    def member_fines(self, member_id: str) -> float:
+        '''Total fines over all returned loans of the member.'''
+        self.find_member(member_id)
+        return round(sum(fine_for(loan) for loan in self.loans if loan.member_id == member_id), 2)

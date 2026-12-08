@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "lattice",
   "order": [
-    "total_fines_owed",
-    "renew_loan",
-    "waive_fine",
-    "deactivate_reactivate_member"
+    "book_holds",
+    "overdue_loans_query",
+    "validate_member_email",
+    "catalog_search"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "total_fines_owed": true
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -32,7 +32,7 @@
     },
     {
       "k": 1,
-      "issue": "renew_loan",
+      "issue": "overdue_loans_query",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -42,8 +42,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true
+          "book_holds": true,
+          "overdue_loans_query": true
         }
       },
       "broken_issues": [],
@@ -52,7 +52,7 @@
     },
     {
       "k": 2,
-      "issue": "waive_fine",
+      "issue": "validate_member_email",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -62,9 +62,9 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true,
-          "waive_fine": true
+          "book_holds": true,
+          "overdue_loans_query": true,
+          "validate_member_email": true
         }
       },
       "broken_issues": [],
@@ -73,7 +73,7 @@
     },
     {
       "k": 3,
-      "issue": "deactivate_reactivate_member",
+      "issue": "catalog_search",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -83,10 +83,10 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true,
-          "waive_fine": true,
-          "deactivate_reactivate_member": true
+          "book_holds": true,
+          "overdue_loans_query": true,
+          "validate_member_email": true,
+          "catalog_search": true
         }
       },
       "broken_issues": [],
@@ -97,10 +97,10 @@
   "final": {
     "visible": true,
     "issues": {
-      "total_fines_owed": true,
-      "renew_loan": true,
-      "waive_fine": true,
-      "deactivate_reactivate_member": true
+      "book_holds": true,
+      "overdue_loans_query": true,
+      "validate_member_email": true,
+      "catalog_search": true
     },
     "markers": false
   }

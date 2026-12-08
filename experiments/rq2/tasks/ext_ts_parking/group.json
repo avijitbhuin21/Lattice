@@ -1,0 +1,15 @@
+{
+ "lang": "typescript",
+ "title": "a parking garage system (spots, tickets, hourly rates, payments)",
+ "author": "z-ai/glm-5.3-flash",
+ "issues": [
+  "per_day_daily_max",
+  "lost_ticket_fee",
+  "motorcycle_spot_size",
+  "receipt_paid_at_timestamp",
+  "duplicate_plate_guard",
+  "peak_hour_surcharge",
+  "occupancy_by_size",
+  "overpayment_change"
+ ]
+}

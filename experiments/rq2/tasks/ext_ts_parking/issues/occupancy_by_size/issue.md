@@ -1,0 +1,1 @@
+Add `export function occupancyBySize(garage: Garage): Record<SpotSize, { total: number; occupied: number }>` to src/garage.ts. It must return one entry per spot size that occurs in garage.spots, where total is the number of spots of that size and occupied is the number of those currently occupied. Do not change occupancyReport or any existing behavior.

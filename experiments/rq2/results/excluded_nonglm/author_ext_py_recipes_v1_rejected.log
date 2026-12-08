@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/author.py", line 105, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Volumes/AcasisSSDDrive/projects/Personal/Lattice/experiments/rq2/author.py", line 83, in main
+    raise ValueError(f"expected 8 issues, got {len(issues)}")
+ValueError: expected 8 issues, got 9

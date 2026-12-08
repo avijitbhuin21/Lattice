@@ -55,3 +55,17 @@ venv/bin/python experiments/rq2/run.py gen --seeds 0 1 2      # agent branches (
 venv/bin/python experiments/rq2/run.py land --seeds 0 1 2     # merge + resolve (LLM spend)
 venv/bin/python experiments/rq2/report.py                     # metrics + bootstrap CIs
 ```
+
+## Externally authored groups (`ext_*`)
+
+`author.py` asks GLM 5.3 Flash, the same model as the agents (project rule: GLM 5.3 Flash only),
+to write a group from a neutral brief. The brief never mentions merge tools, renames or
+interference patterns, and the authoring call never sees our 6 groups. Acceptance rule, applied
+identically to every group:
+- A draft that is malformed (not exactly 8 issues, invalid JSON) or fails `validate.py` is moved
+  to `results/rejected_<group>_v1/` and re-authored **once** with the same brief.
+- If the second draft also fails, the group is **dropped**.
+- We never edit generated tasks by hand. Outcomes are logged in `results/authoring.md`.
+
+Earlier drafts authored by other models are kept in `results/excluded_nonglm/` and are not
+evidence.

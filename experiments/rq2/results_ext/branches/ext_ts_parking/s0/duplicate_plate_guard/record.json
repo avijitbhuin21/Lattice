@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_parking",
+  "seed": 0,
+  "issue": "duplicate_plate_guard",
+  "agent": {
+    "turns": 7,
+    "tool_calls": 9,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 15512,
+    "completion_tokens": 1132,
+    "cost": 0.00142198
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "duplicate_plate_guard": true
+    }
+  },
+  "unchanged": false
+}

@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_library",
+  "seed": 1,
+  "issue": "validate_member_email",
+  "agent": {
+    "turns": 11,
+    "tool_calls": 12,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 32857,
+    "completion_tokens": 1365,
+    "cost": 0.00145858
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "validate_member_email": true
+    }
+  },
+  "unchanged": false
+}

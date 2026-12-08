@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "git",
   "order": [
-    "list_overdue_loans",
-    "export_loans_csv",
-    "total_fines_owed",
-    "renew_loan"
+    "renew_loans",
+    "storage_load_validation",
+    "book_holds",
+    "overdue_loans_query"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "list_overdue_loans",
+      "issue": "renew_loans",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true
+          "renew_loans": true
         }
       },
       "broken_issues": [],
@@ -32,38 +32,27 @@
     },
     {
       "k": 1,
-      "issue": "export_loans_csv",
+      "issue": "storage_load_validation",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/test_library.py"
-      ],
+      "verdict": "clean",
+      "conflicts": [],
       "defects": [],
-      "resolver": {
-        "turns": 8,
-        "tool_calls": 12,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 29451,
-        "completion_tokens": 706,
-        "cost": 0.002069462
-      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "export_loans_csv": true
+          "renew_loans": true,
+          "storage_load_validation": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "clean_ok"
     },
     {
       "k": 2,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -72,21 +61,21 @@
       ],
       "defects": [],
       "resolver": {
-        "turns": 8,
-        "tool_calls": 11,
-        "finished": true,
+        "turns": 15,
+        "tool_calls": 20,
+        "finished": false,
         "error": null,
-        "prompt_tokens": 44693,
-        "completion_tokens": 4641,
-        "cost": 0.004718985
+        "prompt_tokens": 166137,
+        "completion_tokens": 18686,
+        "cost": 0.01964981
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "export_loans_csv": true,
-          "total_fines_owed": true
+          "renew_loans": true,
+          "storage_load_validation": true,
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -95,32 +84,31 @@
     },
     {
       "k": 3,
-      "issue": "renew_loan",
+      "issue": "overdue_loans_query",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
       "conflicts": [
-        "library.py",
         "tests/test_library.py"
       ],
       "defects": [],
       "resolver": {
         "turns": 15,
-        "tool_calls": 22,
+        "tool_calls": 18,
         "finished": false,
         "error": null,
-        "prompt_tokens": 182713,
-        "completion_tokens": 17972,
-        "cost": 0.01781765
+        "prompt_tokens": 196383,
+        "completion_tokens": 15040,
+        "cost": 0.01701426
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "export_loans_csv": true,
-          "total_fines_owed": true,
-          "renew_loan": true
+          "renew_loans": true,
+          "storage_load_validation": true,
+          "book_holds": true,
+          "overdue_loans_query": true
         }
       },
       "broken_issues": [],
@@ -131,10 +119,10 @@
   "final": {
     "visible": true,
     "issues": {
-      "list_overdue_loans": true,
-      "export_loans_csv": true,
-      "total_fines_owed": true,
-      "renew_loan": true
+      "renew_loans": true,
+      "storage_load_validation": true,
+      "book_holds": true,
+      "overdue_loans_query": true
     },
     "markers": false
   }

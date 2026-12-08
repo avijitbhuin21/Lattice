@@ -1,0 +1,60 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 4,
+  "n": 2,
+  "tool": "mergiraf",
+  "order": [
+    "seat_hold",
+    "seat_limit"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "seat_hold",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_hold": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "seat_limit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_hold": true,
+          "seat_limit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "seat_hold": true,
+      "seat_limit": true
+    },
+    "markers": false
+  }
+}

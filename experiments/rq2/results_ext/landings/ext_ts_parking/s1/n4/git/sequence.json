@@ -1,0 +1,130 @@
+{
+  "group": "ext_ts_parking",
+  "lang": "typescript",
+  "seed": 1,
+  "n": 4,
+  "tool": "git",
+  "order": [
+    "peak_hour_surcharge",
+    "per_day_daily_max",
+    "overpayment_change",
+    "motorcycle_spot_size"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "peak_hour_surcharge",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "per_day_daily_max",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/rates.ts",
+        "tests/garage.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 9,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 26442,
+        "completion_tokens": 4331,
+        "cost": 0.003603055
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "overpayment_change",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "motorcycle_spot_size",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/garage.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 13,
+        "tool_calls": 17,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 106135,
+        "completion_tokens": 7332,
+        "cost": 0.008821935
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "peak_hour_surcharge": true,
+          "per_day_daily_max": true,
+          "overpayment_change": true,
+          "motorcycle_spot_size": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "peak_hour_surcharge": true,
+      "per_day_daily_max": true,
+      "overpayment_change": true,
+      "motorcycle_spot_size": true
+    },
+    "markers": false
+  }
+}

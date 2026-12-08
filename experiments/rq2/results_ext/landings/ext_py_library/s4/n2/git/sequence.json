@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "git",
   "order": [
-    "renew_loan",
-    "total_fines_owed"
+    "overdue_loans_query",
+    "book_holds"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "renew_loan",
+      "issue": "overdue_loans_query",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true
+          "overdue_loans_query": true
         }
       },
       "broken_issues": [],
@@ -30,7 +30,7 @@
     },
     {
       "k": 1,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -39,20 +39,20 @@
       ],
       "defects": [],
       "resolver": {
-        "turns": 7,
-        "tool_calls": 10,
+        "turns": 15,
+        "tool_calls": 17,
         "finished": true,
         "error": null,
-        "prompt_tokens": 34832,
-        "completion_tokens": 3575,
-        "cost": 0.0035834359999999997
+        "prompt_tokens": 133218,
+        "completion_tokens": 40766,
+        "cost": 0.0318285775
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "renew_loan": true,
-          "total_fines_owed": true
+          "overdue_loans_query": true,
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -63,8 +63,8 @@
   "final": {
     "visible": true,
     "issues": {
-      "renew_loan": true,
-      "total_fines_owed": true
+      "overdue_loans_query": true,
+      "book_holds": true
     },
     "markers": false
   }

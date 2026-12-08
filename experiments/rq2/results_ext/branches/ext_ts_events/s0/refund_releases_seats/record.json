@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_events",
+  "seed": 0,
+  "issue": "refund_releases_seats",
+  "agent": {
+    "turns": 11,
+    "tool_calls": 16,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 33025,
+    "completion_tokens": 3403,
+    "cost": 0.0036404169999999995
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "refund_releases_seats": true
+    }
+  },
+  "unchanged": false
+}

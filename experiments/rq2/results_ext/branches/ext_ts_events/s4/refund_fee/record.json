@@ -3,13 +3,13 @@
   "seed": 4,
   "issue": "refund_fee",
   "agent": {
-    "turns": 9,
-    "tool_calls": 12,
+    "turns": 6,
+    "tool_calls": 11,
     "finished": true,
     "error": null,
-    "prompt_tokens": 31684,
-    "completion_tokens": 2610,
-    "cost": 0.0030192599999999997
+    "prompt_tokens": 11349,
+    "completion_tokens": 912,
+    "cost": 0.0008891799999999999
   },
   "eval": {
     "markers": false,

@@ -1,0 +1,22 @@
+{
+  "group": "ext_py_recipes",
+  "seed": 2,
+  "issue": "ingredient_parser",
+  "agent": {
+    "turns": 15,
+    "tool_calls": 17,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 45477,
+    "completion_tokens": 24447,
+    "cost": 0.014525390999999997
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "ingredient_parser": true
+    }
+  },
+  "unchanged": false
+}

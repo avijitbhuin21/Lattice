@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_parking",
+  "seed": 1,
+  "issue": "per_day_daily_max",
+  "agent": {
+    "turns": 9,
+    "tool_calls": 14,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 29012,
+    "completion_tokens": 2671,
+    "cost": 0.002757765
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "per_day_daily_max": true
+    }
+  },
+  "unchanged": false
+}

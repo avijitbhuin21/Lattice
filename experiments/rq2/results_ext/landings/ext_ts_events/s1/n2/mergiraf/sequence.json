@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "mergiraf",
   "order": [
-    "refund_fee",
-    "customer_bookings"
+    "email_validation",
+    "refund_releases_seats"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "refund_fee",
+      "issue": "email_validation",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "refund_fee": true
+          "email_validation": true
         }
       },
       "broken_issues": [],
@@ -30,7 +30,7 @@
     },
     {
       "k": 1,
-      "issue": "customer_bookings",
+      "issue": "refund_releases_seats",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -40,8 +40,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "refund_fee": true,
-          "customer_bookings": true
+          "email_validation": true,
+          "refund_releases_seats": true
         }
       },
       "broken_issues": [],
@@ -52,8 +52,8 @@
   "final": {
     "visible": true,
     "issues": {
-      "refund_fee": true,
-      "customer_bookings": true
+      "email_validation": true,
+      "refund_releases_seats": true
     },
     "markers": false
   }

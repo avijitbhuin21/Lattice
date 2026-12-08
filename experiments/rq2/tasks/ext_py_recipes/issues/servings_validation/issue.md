@@ -1,0 +1,1 @@
+Recipe currently accepts servings = 0, negative values and non-integers, and scaling then blows up confusingly later. Validate in Recipe.__post_init__ in models.py: if servings is not an int, raise TypeError with message 'servings must be an int'; if servings < 1, raise ValueError with message 'servings must be positive'. Existing valid recipes must be unaffected.

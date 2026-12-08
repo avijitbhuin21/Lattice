@@ -1,0 +1,135 @@
+{
+  "group": "ext_ts_events",
+  "lang": "typescript",
+  "seed": 4,
+  "n": 4,
+  "tool": "git",
+  "order": [
+    "seat_hold",
+    "seat_limit",
+    "search_events",
+    "occupancy_report"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "seat_hold",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_hold": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "seat_limit",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/ticketing.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 7,
+        "tool_calls": 11,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 35148,
+        "completion_tokens": 2631,
+        "cost": 0.0035990799999999997
+      },
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_hold": true,
+          "seat_limit": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
+    },
+    {
+      "k": 2,
+      "issue": "search_events",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "seat_hold": true,
+          "seat_limit": true,
+          "search_events": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 3,
+      "issue": "occupancy_report",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "src/ticketing.ts",
+        "tests/ticketing.test.ts"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 24,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 172815,
+        "completion_tokens": 23873,
+        "cost": 0.012934432000000001
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "seat_hold": false,
+          "seat_limit": false,
+          "search_events": false,
+          "occupancy_report": false
+        }
+      },
+      "broken_issues": [
+        "seat_hold",
+        "seat_limit",
+        "search_events",
+        "occupancy_report"
+      ],
+      "visible_broken": true,
+      "outcome": "refused_broken"
+    }
+  ],
+  "final": {
+    "visible": false,
+    "issues": {
+      "seat_hold": false,
+      "seat_limit": false,
+      "search_events": false,
+      "occupancy_report": false
+    },
+    "markers": true
+  }
+}

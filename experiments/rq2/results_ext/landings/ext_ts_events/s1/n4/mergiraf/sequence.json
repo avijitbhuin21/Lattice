@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "mergiraf",
   "order": [
-    "refund_fee",
-    "customer_bookings",
-    "search_events",
-    "seat_hold"
+    "email_validation",
+    "refund_releases_seats",
+    "duplicate_seat_rejection",
+    "available_seat_filters"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "refund_fee",
+      "issue": "email_validation",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "refund_fee": true
+          "email_validation": true
         }
       },
       "broken_issues": [],
@@ -32,7 +32,7 @@
     },
     {
       "k": 1,
-      "issue": "customer_bookings",
+      "issue": "refund_releases_seats",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -42,8 +42,8 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "refund_fee": true,
-          "customer_bookings": true
+          "email_validation": true,
+          "refund_releases_seats": true
         }
       },
       "broken_issues": [],
@@ -52,28 +52,39 @@
     },
     {
       "k": 2,
-      "issue": "search_events",
+      "issue": "duplicate_seat_rejection",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "clean",
-      "conflicts": [],
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/booking.test.ts"
+      ],
       "defects": [],
+      "resolver": {
+        "turns": 6,
+        "tool_calls": 13,
+        "finished": true,
+        "error": null,
+        "prompt_tokens": 22882,
+        "completion_tokens": 2545,
+        "cost": 0.002980973
+      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "refund_fee": true,
-          "customer_bookings": true,
-          "search_events": true
+          "email_validation": true,
+          "refund_releases_seats": true,
+          "duplicate_seat_rejection": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "clean_ok"
+      "outcome": "refused_ok"
     },
     {
       "k": 3,
-      "issue": "seat_hold",
+      "issue": "available_seat_filters",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -83,10 +94,10 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "refund_fee": true,
-          "customer_bookings": true,
-          "search_events": true,
-          "seat_hold": true
+          "email_validation": true,
+          "refund_releases_seats": true,
+          "duplicate_seat_rejection": true,
+          "available_seat_filters": true
         }
       },
       "broken_issues": [],
@@ -97,10 +108,10 @@
   "final": {
     "visible": true,
     "issues": {
-      "refund_fee": true,
-      "customer_bookings": true,
-      "search_events": true,
-      "seat_hold": true
+      "email_validation": true,
+      "refund_releases_seats": true,
+      "duplicate_seat_rejection": true,
+      "available_seat_filters": true
     },
     "markers": false
   }

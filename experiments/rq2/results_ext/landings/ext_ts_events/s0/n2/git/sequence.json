@@ -5,13 +5,13 @@
   "n": 2,
   "tool": "git",
   "order": [
-    "partial_cancellation",
-    "customer_bookings"
+    "premium_row_pricing",
+    "refund_releases_seats"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "partial_cancellation",
+      "issue": "premium_row_pricing",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -21,7 +21,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true
+          "premium_row_pricing": true
         }
       },
       "broken_issues": [],
@@ -30,41 +30,30 @@
     },
     {
       "k": 1,
-      "issue": "customer_bookings",
+      "issue": "refund_releases_seats",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/ticketing.test.ts"
-      ],
+      "verdict": "clean",
+      "conflicts": [],
       "defects": [],
-      "resolver": {
-        "turns": 10,
-        "tool_calls": 13,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 71603,
-        "completion_tokens": 19551,
-        "cost": 0.0131942325
-      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true
+          "premium_row_pricing": true,
+          "refund_releases_seats": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "clean_ok"
     }
   ],
   "final": {
     "visible": true,
     "issues": {
-      "partial_cancellation": true,
-      "customer_bookings": true
+      "premium_row_pricing": true,
+      "refund_releases_seats": true
     },
     "markers": false
   }

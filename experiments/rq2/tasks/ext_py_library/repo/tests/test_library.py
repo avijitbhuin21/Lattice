@@ -1,99 +1,90 @@
+from datetime import date
+
 import pytest
-from library import Library, LOAN_PERIOD_DAYS, MAX_LOANS_PER_MEMBER
-from errors import (
-    BookNotFoundError,
-    MemberNotFoundError,
-    NoCopiesAvailableError,
-    LoanNotFoundError,
-    MemberInactiveError,
+
+from library import (
+    BookNotAvailableError,
+    Library,
     LibraryError,
+    MemberLimitError,
+    NotFoundError,
 )
 
 
-@pytest.fixture
-def lib():
+def make_library() -> Library:
     lib = Library()
-    lib.add_member("m1", "Alice")
-    lib.add_member("m2", "Bob")
-    lib.add_book("isbn1", "Dune", "Frank Herbert", copies=1)
-    lib.add_book("isbn2", "Foundation", "Isaac Asimov", copies=2)
+    lib.add_book('978-0', 'Dune', 'Frank Herbert', copies=2)
+    lib.add_book('978-1', 'Neuromancer', 'William Gibson')
+    lib.register_member('m1', 'Ada', 'ada@example.com')
+    lib.register_member('m2', 'Bob', 'bob@example.com')
     return lib
 
 
-def test_add_member_duplicate(lib):
+def test_checkout_sets_due_date():
+    lib = make_library()
+    loan = lib.checkout('978-0', 'm1', date(2024, 1, 1))
+    assert loan.due_date == date(2024, 1, 15)
+    assert loan.is_active
+    assert loan.loan_id == 1
+
+
+def test_available_copies_tracks_loans():
+    lib = make_library()
+    assert lib.available_copies('978-0') == 2
+    lib.checkout('978-0', 'm1', date(2024, 1, 1))
+    assert lib.available_copies('978-0') == 1
+
+
+def test_checkout_unknown_book_or_member():
+    lib = make_library()
+    with pytest.raises(NotFoundError):
+        lib.checkout('nope', 'm1', date(2024, 1, 1))
+    with pytest.raises(NotFoundError):
+        lib.checkout('978-0', 'ghost', date(2024, 1, 1))
+
+
+def test_checkout_when_no_copies_left():
+    lib = make_library()
+    lib.checkout('978-1', 'm1', date(2024, 1, 1))
+    with pytest.raises(BookNotAvailableError):
+        lib.checkout('978-1', 'm2', date(2024, 1, 2))
+
+
+def test_member_limit():
+    lib = make_library()
+    for i in range(5):
+        lib.add_book(f'b{i}', f't{i}', 'a')
+        lib.checkout(f'b{i}', 'm1', date(2024, 1, 1))
+    with pytest.raises(MemberLimitError):
+        lib.checkout('978-0', 'm1', date(2024, 1, 1))
+
+
+def test_return_book_and_double_return():
+    lib = make_library()
+    loan = lib.checkout('978-0', 'm1', date(2024, 1, 1))
+    returned = lib.return_book(loan.loan_id, date(2024, 1, 5))
+    assert returned.return_date == date(2024, 1, 5)
+    assert not returned.is_active
     with pytest.raises(LibraryError):
-        lib.add_member("m1", "Alice Again")
+        lib.return_book(loan.loan_id, date(2024, 1, 6))
 
 
-def test_add_book_increases_copies(lib):
-    lib.add_book("isbn1", "Dune", "Frank Herbert", copies=2)
-    assert lib.books["isbn1"].copies == 3
+def test_return_unknown_loan():
+    lib = make_library()
+    with pytest.raises(NotFoundError):
+        lib.return_book(99, date(2024, 1, 1))
 
 
-def test_checkout_unknown_member(lib):
-    with pytest.raises(MemberNotFoundError):
-        lib.checkout("nope", "isbn1", today=1)
+def test_active_loans_for_member():
+    lib = make_library()
+    lib.checkout('978-0', 'm1', date(2024, 1, 1))
+    loan2 = lib.checkout('978-1', 'm1', date(2024, 1, 2))
+    assert len(lib.active_loans('m1')) == 2
+    lib.return_book(loan2.loan_id, date(2024, 1, 3))
+    assert len(lib.active_loans('m1')) == 1
 
 
-def test_checkout_unknown_book(lib):
-    with pytest.raises(BookNotFoundError):
-        lib.checkout("m1", "nope", today=1)
-
-
-def test_checkout_sets_due_date(lib):
-    loan = lib.checkout("m1", "isbn1", today=10)
-    assert loan.due_on == 10 + LOAN_PERIOD_DAYS
-    assert loan.returned_on is None
-
-
-def test_checkout_no_copies_available(lib):
-    lib.checkout("m1", "isbn1", today=1)
-    with pytest.raises(NoCopiesAvailableError):
-        lib.checkout("m2", "isbn1", today=1)
-
-
-def test_checkout_respects_member_limit(lib):
-    lib.add_book("isbn3", "Book3", "Author", copies=1)
-    lib.add_book("isbn4", "Book4", "Author", copies=1)
-    lib.checkout("m1", "isbn1", today=1)
-    lib.checkout("m1", "isbn2", today=1)
-    lib.checkout("m1", "isbn3", today=1)
+def test_register_duplicate_member():
+    lib = make_library()
     with pytest.raises(LibraryError):
-        lib.checkout("m1", "isbn4", today=1)
-
-
-def test_return_book_unknown_loan(lib):
-    with pytest.raises(LoanNotFoundError):
-        lib.return_book(999, today=1)
-
-
-def test_return_book_already_returned(lib):
-    loan = lib.checkout("m1", "isbn1", today=1)
-    lib.return_book(loan.loan_id, today=5)
-    with pytest.raises(LibraryError):
-        lib.return_book(loan.loan_id, today=6)
-
-
-def test_return_book_on_time_no_fine(lib):
-    loan = lib.checkout("m1", "isbn1", today=1)
-    fine = lib.return_book(loan.loan_id, today=1 + LOAN_PERIOD_DAYS)
-    assert fine == 0.0
-
-
-def test_return_book_late_fine(lib):
-    loan = lib.checkout("m1", "isbn1", today=1)
-    due = loan.due_on
-    fine = lib.return_book(loan.loan_id, today=due + 4)
-    assert fine == pytest.approx(1.0)
-
-
-def test_calculate_fine_unreturned_raises(lib):
-    loan = lib.checkout("m1", "isbn1", today=1)
-    with pytest.raises(LibraryError):
-        lib.calculate_fine(loan.loan_id)
-
-
-def test_checkout_inactive_member_raises(lib):
-    lib.members["m1"].active = False
-    with pytest.raises(MemberInactiveError):
-        lib.checkout("m1", "isbn1", today=1)
+        lib.register_member('m1', 'Clone', 'clone@example.com')

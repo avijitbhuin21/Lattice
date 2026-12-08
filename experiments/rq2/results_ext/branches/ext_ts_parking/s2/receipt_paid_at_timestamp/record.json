@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_parking",
+  "seed": 2,
+  "issue": "receipt_paid_at_timestamp",
+  "agent": {
+    "turns": 6,
+    "tool_calls": 8,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 10842,
+    "completion_tokens": 786,
+    "cost": 0.00122058
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "receipt_paid_at_timestamp": true
+    }
+  },
+  "unchanged": false
+}

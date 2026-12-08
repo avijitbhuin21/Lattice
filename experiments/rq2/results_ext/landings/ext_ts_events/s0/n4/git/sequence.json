@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "git",
   "order": [
-    "partial_cancellation",
-    "customer_bookings",
-    "seat_limit",
-    "revenue_report"
+    "premium_row_pricing",
+    "refund_releases_seats",
+    "group_booking_discount",
+    "refund_fee"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "partial_cancellation",
+      "issue": "premium_row_pricing",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true
+          "premium_row_pricing": true
         }
       },
       "broken_issues": [],
@@ -32,38 +32,7 @@
     },
     {
       "k": 1,
-      "issue": "customer_bookings",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/ticketing.test.ts"
-      ],
-      "defects": [],
-      "resolver": {
-        "turns": 9,
-        "tool_calls": 13,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 60741,
-        "completion_tokens": 19025,
-        "cost": 0.011348824
-      },
-      "eval": {
-        "markers": false,
-        "visible": true,
-        "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "refused_ok"
-    },
-    {
-      "k": 2,
-      "issue": "seat_limit",
+      "issue": "refund_releases_seats",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -73,9 +42,29 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "partial_cancellation": true,
-          "customer_bookings": true,
-          "seat_limit": true
+          "premium_row_pricing": true,
+          "refund_releases_seats": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "group_booking_discount",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true
         }
       },
       "broken_issues": [],
@@ -84,52 +73,46 @@
     },
     {
       "k": 3,
-      "issue": "revenue_report",
+      "issue": "refund_fee",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
       "conflicts": [
-        "src/ticketing.ts",
-        "tests/ticketing.test.ts"
+        "src/refunds.ts"
       ],
       "defects": [],
       "resolver": {
-        "turns": 15,
-        "tool_calls": 17,
-        "finished": false,
+        "turns": 8,
+        "tool_calls": 14,
+        "finished": true,
         "error": null,
-        "prompt_tokens": 125945,
-        "completion_tokens": 21194,
-        "cost": 0.0162087395
+        "prompt_tokens": 24353,
+        "completion_tokens": 1515,
+        "cost": 0.0029411360000000004
       },
       "eval": {
-        "markers": true,
-        "visible": false,
+        "markers": false,
+        "visible": true,
         "issues": {
-          "partial_cancellation": false,
-          "customer_bookings": false,
-          "seat_limit": false,
-          "revenue_report": false
+          "premium_row_pricing": true,
+          "refund_releases_seats": true,
+          "group_booking_discount": true,
+          "refund_fee": true
         }
       },
-      "broken_issues": [
-        "partial_cancellation",
-        "customer_bookings",
-        "seat_limit",
-        "revenue_report"
-      ],
-      "visible_broken": true,
-      "outcome": "refused_broken"
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "refused_ok"
     }
   ],
   "final": {
-    "visible": false,
+    "visible": true,
     "issues": {
-      "partial_cancellation": false,
-      "customer_bookings": false,
-      "seat_limit": false,
-      "revenue_report": false
+      "premium_row_pricing": true,
+      "refund_releases_seats": true,
+      "group_booking_discount": true,
+      "refund_fee": true
     },
-    "markers": true
+    "markers": false
   }
 }

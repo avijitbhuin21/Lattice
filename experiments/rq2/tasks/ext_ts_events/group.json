@@ -1,15 +1,15 @@
 {
  "lang": "typescript",
  "title": "an event ticketing system (events, seats, bookings, refunds)",
- "author": "anthropic/claude-sonnet-5",
+ "author": "z-ai/glm-5.3-flash",
  "issues": [
-  "partial_cancellation",
-  "seat_hold",
-  "occupancy_report",
-  "refund_fee",
-  "search_events",
-  "seat_limit",
-  "customer_bookings",
-  "revenue_report"
+  "premium_row_pricing",
+  "available_seat_filters",
+  "seat_summary",
+  "email_validation",
+  "duplicate_seat_rejection",
+  "group_booking_discount",
+  "refund_releases_seats",
+  "refund_fee"
  ]
 }

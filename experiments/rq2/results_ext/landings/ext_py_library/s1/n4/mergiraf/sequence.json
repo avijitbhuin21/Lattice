@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "mergiraf",
   "order": [
-    "list_overdue_loans",
-    "waive_fine",
-    "export_loans_csv",
-    "total_fines_owed"
+    "renew_loans",
+    "validate_member_email",
+    "storage_load_validation",
+    "book_holds"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "list_overdue_loans",
+      "issue": "renew_loans",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true
+          "renew_loans": true
         }
       },
       "broken_issues": [],
@@ -32,29 +32,30 @@
     },
     {
       "k": 1,
-      "issue": "waive_fine",
+      "issue": "validate_member_email",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
       "conflicts": [
+        "library.py",
         "tests/test_library.py"
       ],
       "defects": [],
       "resolver": {
-        "turns": 5,
-        "tool_calls": 9,
+        "turns": 6,
+        "tool_calls": 10,
         "finished": true,
         "error": null,
-        "prompt_tokens": 18527,
-        "completion_tokens": 2373,
-        "cost": 0.002618378
+        "prompt_tokens": 27807,
+        "completion_tokens": 2612,
+        "cost": 0.0026596560000000003
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "waive_fine": true
+          "renew_loans": true,
+          "validate_member_email": true
         }
       },
       "broken_issues": [],
@@ -63,39 +64,28 @@
     },
     {
       "k": 2,
-      "issue": "export_loans_csv",
+      "issue": "storage_load_validation",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/test_library.py"
-      ],
+      "verdict": "clean",
+      "conflicts": [],
       "defects": [],
-      "resolver": {
-        "turns": 15,
-        "tool_calls": 16,
-        "finished": false,
-        "error": null,
-        "prompt_tokens": 184034,
-        "completion_tokens": 30459,
-        "cost": 0.02024099
-      },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "waive_fine": true,
-          "export_loans_csv": true
+          "renew_loans": true,
+          "validate_member_email": true,
+          "storage_load_validation": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "clean_ok"
     },
     {
       "k": 3,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -105,21 +95,21 @@
       "defects": [],
       "resolver": {
         "turns": 15,
-        "tool_calls": 18,
-        "finished": true,
+        "tool_calls": 25,
+        "finished": false,
         "error": null,
-        "prompt_tokens": 166286,
-        "completion_tokens": 15247,
-        "cost": 0.014339720000000002
+        "prompt_tokens": 196219,
+        "completion_tokens": 32243,
+        "cost": 0.030762670000000006
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "list_overdue_loans": true,
-          "waive_fine": true,
-          "export_loans_csv": true,
-          "total_fines_owed": true
+          "renew_loans": true,
+          "validate_member_email": true,
+          "storage_load_validation": true,
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -130,10 +120,10 @@
   "final": {
     "visible": true,
     "issues": {
-      "list_overdue_loans": true,
-      "waive_fine": true,
-      "export_loans_csv": true,
-      "total_fines_owed": true
+      "renew_loans": true,
+      "validate_member_email": true,
+      "storage_load_validation": true,
+      "book_holds": true
     },
     "markers": false
   }

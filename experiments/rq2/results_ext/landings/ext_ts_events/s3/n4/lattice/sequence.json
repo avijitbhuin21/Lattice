@@ -5,15 +5,15 @@
   "n": 4,
   "tool": "lattice",
   "order": [
-    "seat_limit",
+    "group_booking_discount",
+    "email_validation",
     "refund_fee",
-    "revenue_report",
-    "partial_cancellation"
+    "premium_row_pricing"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "seat_limit",
+      "issue": "group_booking_discount",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -23,7 +23,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_limit": true
+          "group_booking_discount": true
         }
       },
       "broken_issues": [],
@@ -32,108 +32,75 @@
     },
     {
       "k": 1,
-      "issue": "refund_fee",
+      "issue": "email_validation",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "rejected",
+      "verdict": "clean",
       "conflicts": [],
-      "defects": [
-        "typescript:dangling:cancelled"
-      ],
-      "resolver": {
-        "turns": 11,
-        "tool_calls": 11,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 61816,
-        "completion_tokens": 42802,
-        "cost": 0.01956956
-      },
+      "defects": [],
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_limit": true,
+          "group_booking_discount": true,
+          "email_validation": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 2,
+      "issue": "refund_fee",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "group_booking_discount": true,
+          "email_validation": true,
           "refund_fee": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "clean_ok"
     },
     {
-      "k": 2,
-      "issue": "revenue_report",
+      "k": 3,
+      "issue": "premium_row_pricing",
       "branch_solved": true,
       "branch_visible": true,
-      "verdict": "rejected",
+      "verdict": "clean",
       "conflicts": [],
-      "defects": [
-        "typescript:dangling:cancelled"
-      ],
-      "resolver": {
-        "turns": 15,
-        "tool_calls": 10,
-        "finished": false,
-        "error": null,
-        "prompt_tokens": 127355,
-        "completion_tokens": 96279,
-        "cost": 0.0666870375
-      },
+      "defects": [],
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "seat_limit": true,
+          "group_booking_discount": true,
+          "email_validation": true,
           "refund_fee": true,
-          "revenue_report": true
+          "premium_row_pricing": true
         }
       },
       "broken_issues": [],
       "visible_broken": false,
-      "outcome": "refused_ok"
-    },
-    {
-      "k": 3,
-      "issue": "partial_cancellation",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "rejected",
-      "conflicts": [],
-      "defects": [
-        "typescript:dangling:cancelled"
-      ],
-      "resolver": {
-        "turns": 15,
-        "tool_calls": 16,
-        "finished": false,
-        "error": null,
-        "prompt_tokens": 119946,
-        "completion_tokens": 34971,
-        "cost": 0.017467939999999998
-      },
-      "eval": {
-        "markers": false,
-        "visible": false,
-        "issues": {
-          "seat_limit": true,
-          "refund_fee": true,
-          "revenue_report": true,
-          "partial_cancellation": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": true,
-      "outcome": "refused_broken"
+      "outcome": "clean_ok"
     }
   ],
   "final": {
-    "visible": false,
+    "visible": true,
     "issues": {
-      "seat_limit": true,
+      "group_booking_discount": true,
+      "email_validation": true,
       "refund_fee": true,
-      "revenue_report": true,
-      "partial_cancellation": true
+      "premium_row_pricing": true
     },
     "markers": false
   }

@@ -1,0 +1,15 @@
+{
+ "lang": "python",
+ "title": "a recipe planner (recipes, ingredients, scaling, shopping lists)",
+ "author": "z-ai/glm-5.3-flash",
+ "issues": [
+  "pantry_deduction",
+  "pantry_consume",
+  "unit_normalization",
+  "recipe_serialization",
+  "ingredient_parser",
+  "unit_conversion",
+  "servings_validation",
+  "cost_estimation"
+ ]
+}

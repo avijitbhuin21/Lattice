@@ -5,19 +5,19 @@
   "n": 8,
   "tool": "git",
   "order": [
-    "total_fines_owed",
-    "renew_loan",
-    "waive_fine",
-    "deactivate_reactivate_member",
-    "staff_member_loan_period",
-    "search_books",
-    "export_loans_csv",
-    "list_overdue_loans"
+    "book_holds",
+    "overdue_loans_query",
+    "validate_member_email",
+    "catalog_search",
+    "checkout_receipt",
+    "configurable_fine_rate",
+    "storage_load_validation",
+    "renew_loans"
   ],
   "landings": [
     {
       "k": 0,
-      "issue": "total_fines_owed",
+      "issue": "book_holds",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "clean",
@@ -27,7 +27,7 @@
         "markers": false,
         "visible": true,
         "issues": {
-          "total_fines_owed": true
+          "book_holds": true
         }
       },
       "broken_issues": [],
@@ -36,139 +36,7 @@
     },
     {
       "k": 1,
-      "issue": "renew_loan",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/test_library.py"
-      ],
-      "defects": [],
-      "resolver": {
-        "turns": 6,
-        "tool_calls": 9,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 26264,
-        "completion_tokens": 2780,
-        "cost": 0.003626229
-      },
-      "eval": {
-        "markers": false,
-        "visible": true,
-        "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "refused_ok"
-    },
-    {
-      "k": 2,
-      "issue": "waive_fine",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "library.py",
-        "models.py",
-        "tests/test_library.py"
-      ],
-      "defects": [],
-      "resolver": {
-        "turns": 13,
-        "tool_calls": 20,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 128091,
-        "completion_tokens": 10932,
-        "cost": 0.014393488
-      },
-      "eval": {
-        "markers": false,
-        "visible": true,
-        "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true,
-          "waive_fine": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "refused_ok"
-    },
-    {
-      "k": 3,
-      "issue": "deactivate_reactivate_member",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/test_library.py"
-      ],
-      "defects": [],
-      "resolver": {
-        "turns": 9,
-        "tool_calls": 12,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 62491,
-        "completion_tokens": 6529,
-        "cost": 0.006179774999999999
-      },
-      "eval": {
-        "markers": false,
-        "visible": true,
-        "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true,
-          "waive_fine": true,
-          "deactivate_reactivate_member": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "refused_ok"
-    },
-    {
-      "k": 4,
-      "issue": "staff_member_loan_period",
-      "branch_solved": true,
-      "branch_visible": true,
-      "verdict": "conflict",
-      "conflicts": [
-        "tests/test_library.py"
-      ],
-      "defects": [],
-      "resolver": {
-        "turns": 11,
-        "tool_calls": 14,
-        "finished": true,
-        "error": null,
-        "prompt_tokens": 96018,
-        "completion_tokens": 9839,
-        "cost": 0.007423300000000001
-      },
-      "eval": {
-        "markers": false,
-        "visible": true,
-        "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true,
-          "waive_fine": true,
-          "deactivate_reactivate_member": true,
-          "staff_member_loan_period": true
-        }
-      },
-      "broken_issues": [],
-      "visible_broken": false,
-      "outcome": "refused_ok"
-    },
-    {
-      "k": 5,
-      "issue": "search_books",
+      "issue": "overdue_loans_query",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -178,23 +46,51 @@
       "defects": [],
       "resolver": {
         "turns": 15,
-        "tool_calls": 20,
+        "tool_calls": 31,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 124127,
+        "completion_tokens": 11354,
+        "cost": 0.010074462000000001
+      },
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "book_holds": true,
+          "overdue_loans_query": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": true,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 2,
+      "issue": "validate_member_email",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 12,
+        "tool_calls": 15,
         "finished": true,
         "error": null,
-        "prompt_tokens": 185944,
-        "completion_tokens": 19796,
-        "cost": 0.01521816
+        "prompt_tokens": 97450,
+        "completion_tokens": 23640,
+        "cost": 0.016170838
       },
       "eval": {
         "markers": false,
         "visible": true,
         "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true,
-          "waive_fine": true,
-          "deactivate_reactivate_member": true,
-          "staff_member_loan_period": true,
-          "search_books": true
+          "book_holds": true,
+          "overdue_loans_query": true,
+          "validate_member_email": true
         }
       },
       "broken_issues": [],
@@ -202,8 +98,71 @@
       "outcome": "refused_ok"
     },
     {
-      "k": 6,
-      "issue": "export_loans_csv",
+      "k": 3,
+      "issue": "catalog_search",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "conflict",
+      "conflicts": [
+        "tests/test_library.py"
+      ],
+      "defects": [],
+      "resolver": {
+        "turns": 15,
+        "tool_calls": 18,
+        "finished": false,
+        "error": null,
+        "prompt_tokens": 133330,
+        "completion_tokens": 41267,
+        "cost": 0.025962288000000004
+      },
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "book_holds": false,
+          "overdue_loans_query": false,
+          "validate_member_email": false,
+          "catalog_search": false
+        }
+      },
+      "broken_issues": [
+        "book_holds",
+        "overdue_loans_query",
+        "validate_member_email",
+        "catalog_search"
+      ],
+      "visible_broken": true,
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 4,
+      "issue": "checkout_receipt",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": false,
+        "issues": {
+          "book_holds": false,
+          "overdue_loans_query": false,
+          "validate_member_email": false,
+          "catalog_search": false,
+          "checkout_receipt": false
+        }
+      },
+      "broken_issues": [
+        "checkout_receipt"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
+    },
+    {
+      "k": 5,
+      "issue": "configurable_fine_rate",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -213,34 +172,62 @@
       ],
       "defects": [],
       "resolver": {
-        "turns": 14,
-        "tool_calls": 29,
-        "finished": true,
+        "turns": 15,
+        "tool_calls": 21,
+        "finished": false,
         "error": null,
-        "prompt_tokens": 185223,
-        "completion_tokens": 35532,
-        "cost": 0.019768367
+        "prompt_tokens": 155148,
+        "completion_tokens": 37925,
+        "cost": 0.029105489999999998
       },
       "eval": {
-        "markers": false,
-        "visible": true,
+        "markers": true,
+        "visible": false,
         "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true,
-          "waive_fine": true,
-          "deactivate_reactivate_member": true,
-          "staff_member_loan_period": true,
-          "search_books": true,
-          "export_loans_csv": true
+          "book_holds": false,
+          "overdue_loans_query": false,
+          "validate_member_email": false,
+          "catalog_search": false,
+          "checkout_receipt": false,
+          "configurable_fine_rate": false
         }
       },
-      "broken_issues": [],
+      "broken_issues": [
+        "configurable_fine_rate"
+      ],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "refused_broken"
+    },
+    {
+      "k": 6,
+      "issue": "storage_load_validation",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": true,
+        "visible": false,
+        "issues": {
+          "book_holds": false,
+          "overdue_loans_query": false,
+          "validate_member_email": false,
+          "catalog_search": false,
+          "checkout_receipt": false,
+          "configurable_fine_rate": false,
+          "storage_load_validation": false
+        }
+      },
+      "broken_issues": [
+        "storage_load_validation"
+      ],
+      "visible_broken": false,
+      "outcome": "WRONG"
     },
     {
       "k": 7,
-      "issue": "list_overdue_loans",
+      "issue": "renew_loans",
       "branch_solved": true,
       "branch_visible": true,
       "verdict": "conflict",
@@ -253,41 +240,43 @@
         "tool_calls": 16,
         "finished": false,
         "error": null,
-        "prompt_tokens": 143114,
-        "completion_tokens": 47629,
-        "cost": 0.026029056
+        "prompt_tokens": 150187,
+        "completion_tokens": 85540,
+        "cost": 0.044912046
       },
       "eval": {
-        "markers": false,
-        "visible": true,
+        "markers": true,
+        "visible": false,
         "issues": {
-          "total_fines_owed": true,
-          "renew_loan": true,
-          "waive_fine": true,
-          "deactivate_reactivate_member": true,
-          "staff_member_loan_period": true,
-          "search_books": true,
-          "export_loans_csv": true,
-          "list_overdue_loans": true
+          "book_holds": false,
+          "overdue_loans_query": false,
+          "validate_member_email": false,
+          "catalog_search": false,
+          "checkout_receipt": false,
+          "configurable_fine_rate": false,
+          "storage_load_validation": false,
+          "renew_loans": false
         }
       },
-      "broken_issues": [],
+      "broken_issues": [
+        "renew_loans"
+      ],
       "visible_broken": false,
-      "outcome": "refused_ok"
+      "outcome": "refused_broken"
     }
   ],
   "final": {
-    "visible": true,
+    "visible": false,
     "issues": {
-      "total_fines_owed": true,
-      "renew_loan": true,
-      "waive_fine": true,
-      "deactivate_reactivate_member": true,
-      "staff_member_loan_period": true,
-      "search_books": true,
-      "export_loans_csv": true,
-      "list_overdue_loans": true
+      "book_holds": false,
+      "overdue_loans_query": false,
+      "validate_member_email": false,
+      "catalog_search": false,
+      "checkout_receipt": false,
+      "configurable_fine_rate": false,
+      "storage_load_validation": false,
+      "renew_loans": false
     },
-    "markers": false
+    "markers": true
   }
 }

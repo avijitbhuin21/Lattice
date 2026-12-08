@@ -1,0 +1,60 @@
+{
+  "group": "ext_py_recipes",
+  "lang": "python",
+  "seed": 4,
+  "n": 2,
+  "tool": "mergiraf",
+  "order": [
+    "unit_conversion",
+    "pantry_consume"
+  ],
+  "landings": [
+    {
+      "k": 0,
+      "issue": "unit_conversion",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    },
+    {
+      "k": 1,
+      "issue": "pantry_consume",
+      "branch_solved": true,
+      "branch_visible": true,
+      "verdict": "clean",
+      "conflicts": [],
+      "defects": [],
+      "eval": {
+        "markers": false,
+        "visible": true,
+        "issues": {
+          "unit_conversion": true,
+          "pantry_consume": true
+        }
+      },
+      "broken_issues": [],
+      "visible_broken": false,
+      "outcome": "clean_ok"
+    }
+  ],
+  "final": {
+    "visible": true,
+    "issues": {
+      "unit_conversion": true,
+      "pantry_consume": true
+    },
+    "markers": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "group": "ext_ts_parking",
+  "seed": 1,
+  "issue": "peak_hour_surcharge",
+  "agent": {
+    "turns": 10,
+    "tool_calls": 15,
+    "finished": true,
+    "error": null,
+    "prompt_tokens": 32574,
+    "completion_tokens": 2341,
+    "cost": 0.0028899000000000004
+  },
+  "eval": {
+    "markers": false,
+    "visible": true,
+    "issues": {
+      "peak_hour_surcharge": true
+    }
+  },
+  "unchanged": false
+}
