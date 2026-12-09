@@ -1,8 +1,8 @@
 # Refuse or Resolve? Evaluating Merge Tools for Concurrent Coding Agents
 
-*Draft v0.1. Every number traces to `paper/rq1.md`, `paper/rq2.md` and `paper/rq3.md`. Citation
-keys in [brackets] resolve in the reference list; entries marked TODO still need a check against
-the primary source.*
+*Draft v0.2. Every number traces to `paper/rq1.md`, `paper/rq2.md` and `paper/rq3.md`. Published
+references are checked against Crossref (DOIs in `paper/latex/refs.bib`); 2025–26 preprints are
+cited by arXiv id.*
 
 ## Abstract
 
@@ -90,7 +90,7 @@ work is silently broken, and what does refusing cost?**
 4. **An empirical estimate of k for agents** (§7), and the finding that *what a refusal says*
    matters as much as how often a tool refuses.
 5. **A reproducible artifact.** The pinned corpus, harnesses, task groups, every agent
-   transcript's cost ledger, and per-landing records (§9).
+   transcript's cost ledger, and per-landing records (§10).
 
 This is a measurement paper. Lattice appears as one design point: a conservative structured
 merge with reference checks. Two Lattice bugs that the experiment exposed were fixed during the
@@ -106,7 +106,10 @@ merges find that over 9% fail to build or pass their tests [Brun11, cited in Sch
 
 **Structured merge.** Structured and semistructured tools parse each version into a syntax tree
 and merge at the level of declarations and nodes [Apel11, Lessenich14, Larsen23, Duarte25].
-Mergiraf, the tool we evaluate, uses tree-sitter grammars and GumTree-style matching [Falleri14].
+Mergiraf, the tool we evaluate, follows Spork's design [Larsen23]: it parses with tree-sitter,
+matches the three syntax trees with the GumTree classic algorithm [Falleri14], merges them as sets
+of parent-child-successor triples, and falls back to line merge where the trees disagree. It also
+turns duplicate signatures inside order-insensitive containers into conflicts.
 Structure lets these tools resolve conflicts that line merge cannot, such as two declarations
 added at the same place. It also lets them produce merges that are syntactically valid but
 semantically wrong. More structure means more automatic resolutions and more missed real
@@ -314,6 +317,8 @@ so branch quality is not a confounder.
 
 ### 6.2 Naturally written tasks (external set)
 
+![Silently wrong landings against the number of concurrent agents. Left: interfering tasks. Right: naturally written tasks.](figures/fig1_wrong_vs_n.png)
+
 **Table 3. External set, N=8 (160 landings per tool).**
 
 | tool | WRONG rate [CI] | refusal rate | final survival [CI] |
@@ -358,6 +363,8 @@ remains is behavioural.**
   only that a test failed, and resolvers mis-resolved 10 of the 14 gate refusals on this set.
 - A Lattice refusal names the conflicting file or symbol. The resolver knows what to reconcile.
 - Lattice + gate also refuses less (26.9% vs 41.9%).
+
+![Merge outcomes at N=8, with and without the test gate. Rows: task set. Columns: silently wrong landings, refusals, and finished work surviving on main.](figures/fig2_gate_n8.png)
 
 **A methodological note.** Before replaying, we estimated the gate's effect per landing from the
 ungated runs. The estimate predicted Mergiraf + gate at 6.7% WRONG on the main set; the replay
@@ -498,11 +505,11 @@ control.
 
 ## References (to complete)
 
-- [Apel11] Apel et al., semistructured merge (FSTMerge), ESEC/FSE 2011. TODO verify.
+- [Apel11] Apel, Liebig, Brandl, Lengauer, Kästner. Semistructured merge: rethinking merge in revision control systems, ESEC/FSE 2011, DOI 10.1145/2025113.2025141.
 - [Brun11] Brun, Holmes, Ernst, Notkin. Proactive detection of collaboration conflicts (Crystal), ESEC/FSE 2011.
 - [Cavalcanti17] Cavalcanti, Borba, Accioly. Evaluating and improving semistructured merge, OOPSLA 2017.
 - [Cho26] Cho & Lee. AgentRoom, arXiv:2608.23740.
-- [DaSilva24] Da Silva et al. Semantic conflict detection via test generation. TODO venue/year.
+- [DaSilva24] Da Silva, Borba, Maciel, Mahmood et al. Detecting semantic conflicts with unit tests, JSS 2024, DOI 10.1016/j.jss.2024.112070.
 - [Dinella23] Dinella et al. DeepMerge, TSE 49(4), 2023.
 - [Duarte25] Duarte, Borba, Cavalcanti. LastMerge, arXiv:2507.19687.
 - [Falleri14] Falleri et al. Fine-grained and accurate source code differencing (GumTree), ASE 2014.
@@ -512,7 +519,7 @@ control.
 - [Lopes26] Lopes et al. MergirafSemi, arXiv:2608.11345.
 - [Lyu26] Lyu et al. CoAgent, arXiv:2606.15376.
 - [Mediratta26] Mediratta, Xiao, Stone, Biswas. ParallACT, arXiv:2611.00314.
-- [Mori26] Mori & Hashimoto. On the Correctness of Software Merge, arXiv:2607.07987. TODO venue.
+- [Mori26] Mori & Hashimoto. On the Correctness of Software Merge, arXiv:2607.07987, 2026 (preprint).
 - [Muku26] Muku. NP-Bench / Nerveplane, arXiv:2610.07261.
 - [Nikolaev26] Nikolaev. Claim Plane, arXiv:2607.21909.
 - [Ogenrwot26] Ogenrwot & Businge. AgenticFlict, arXiv:2604.03551.
