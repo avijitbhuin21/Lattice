@@ -6,39 +6,23 @@ cited by arXiv id.*
 
 ## Abstract
 
-Coding agents increasingly work in parallel on one repository and merge their own branches. No
-human reviews the result, so the costly failure is no longer a merge conflict but a *clean merge
-that silently breaks the program*. We study how the choice of merge tool affects that failure.
-
-We compare line-based merging (git), structured merging (Mergiraf) and a structured merge with
-post-merge reference checks (Lattice). The evaluation has two parts:
-- replayed history: 224 real merge conflicts from six open-source projects;
-- a controlled experiment: 2, 4 or 8 LLM agents each implement one issue on the same small
-  project, and the tools land their branches.
-
-The agent experiment uses two task sets:
-- 6 groups we designed so the changes interfere;
-- 4 groups written by an LLM from a neutral brief that never mentions merging.
-
-We report five findings.
-1. **The standard scoring is uninformative.** Scoring a merge by whether it matches the human's
-   commit cannot tell Mergiraf (27.2%) apart from a policy that always keeps one side (22.3%;
-   95% CI of the difference spans zero).
-2. **Reference-level interference.** When agents rename, re-sign or remove code that another
-   agent's new code still uses, Mergiraf silently breaks 24.6% of landings with 8 agents and git
-   12.5%. Lattice breaks none of 420.
-3. **Behavioural interference.** On the neutrally written tasks, silent breakage is rare for every
-   tool (3–4%). What remains is behavioural, and no merge tool detects it.
-4. **A merge-time test gate.** Re-running the tests already in the tree and refusing on
-   regression removes nearly all remaining silent breakage for both structured tools. Lattice
-   with the gate had zero silent breaks in all 700 landings.
-5. **Refusal quality.** With a gate, the tools differ in what their refusals cost. Lattice's
-   refusals name the conflicting symbol and are rarely mis-resolved. It ends with significantly
-   more working features than Mergiraf with a gate (96.9% vs 71.9%).
-
-We also measure the relative cost of a wrong merge versus a refusal for agents, a quantity prior
-work could not measure for humans. In agent turns, a wrong merge costs 1.8× a refusal on
-interfering tasks, before counting the cost of finding the break.
+Coding agents increasingly work in parallel on one repository and merge their own branches with no
+human review, so the costly failure is no longer a merge conflict but a clean merge that silently
+breaks the program. We study how the choice of merge tool affects that failure. We compare
+line-based merging (git), structured merging (Mergiraf) and a structured merge with post-merge
+reference checks (Lattice), on 224 replayed real-world conflicts and in a controlled experiment in
+which 2, 4 or 8 LLM agents implement interfering features and the tools land their branches. On
+replayed history, the standard score of matching the developer's resolution cannot distinguish
+Mergiraf (27.2%) from a policy that always keeps one side (22.3%). Under reference-level
+interference between agents, Mergiraf silently breaks 24.6% of landings with eight agents and git
+12.5%, while Lattice breaks none of 420. On tasks written from a neutral brief, silent breakage is
+rare for every tool (3-4%) and the remainder is behavioural, which no merge tool detects. A
+merge-time test gate that reruns the tests already in the tree removes nearly all of it: Lattice
+with the gate had no silent breaks in 700 landings. With a gate, what separates the tools is the
+quality of their refusals; Lattice's name the conflicting symbol, and it preserves significantly
+more finished work than Mergiraf with a gate (96.9% vs 71.9%). We also measure, for agents, the
+cost of a wrong merge relative to a refusal: 1.8x in agent turns on interfering tasks, before
+counting the cost of detecting the break.
 
 ## 1. Introduction
 
@@ -93,8 +77,11 @@ work is silently broken, and what does refusing cost?**
    transcript's cost ledger, and per-landing records (§10).
 
 This is a measurement paper. Lattice appears as one design point: a conservative structured
-merge with reference checks. Two Lattice bugs that the experiment exposed were fixed during the
-study; we report both and archive the pre-fix data (§8).
+merge with reference checks. The author also develops Lattice. To limit the resulting bias, every
+tool runs through the same harness on the same branches, the oracle is the tasks' own tests rather
+than any tool's output, a second task set was written by an LLM from a neutral brief, and all
+records are released. Two Lattice bugs that the experiment exposed were fixed during the study; we
+report both and archive the pre-fix data (§8).
 
 ## 2. Background
 
@@ -102,7 +89,7 @@ study; we report both and archive the pre-fix data (§8).
 Changes to disjoint lines merge cleanly; changes to the same lines conflict. It knows nothing
 about syntax. A clean line merge can still break a program, for example when one side renames a
 function and the other adds a call to the old name in a different file. Studies of textually clean
-merges find that over 9% fail to build or pass their tests [Brun11, cited in Schesch24].
+merges find that over 9% fail to build or pass their tests [Brun11, Schesch24].
 
 **Structured merge.** Structured and semistructured tools parse each version into a syntax tree
 and merge at the level of declarations and nodes [Apel11, Lessenich14, Larsen23, Duarte25].
@@ -188,7 +175,8 @@ worth its cost depends on who resolves the refusals. That is the question for ag
 
 ## 4. Method: the concurrent-agent experiment
 
-**Agents.** Each agent is GLM 5.3 Flash (via OpenRouter) in a tool loop: list files, read, write,
+**Agents.** Each agent is GLM 5.3 Flash (OpenRouter model `z-ai/glm-5.3-flash`, served as
+snapshot `20260826`) in a tool loop: list files, read, write,
 edit, run the test suite, and finish. It gets one issue, a fresh copy of the project, and at most
 25 turns. It is told to make the smallest change that implements the issue, keep existing
 behaviour, add tests for its change, and run the suite. The same model resolves refused merges
@@ -487,7 +475,9 @@ The release contains:
 - the cost ledger of every model call.
 
 The full agent study cost $12.58 in model calls (GLM 5.3 Flash). Large intermediate trees are
-regenerable and excluded.
+regenerable and excluded. Everything is available at
+<https://github.com/avijitbhuin21/Lattice> (tag `v0.4.0-paper`); `ARTIFACT.md` lists the commands
+that regenerate every table and figure without any model calls.
 
 ## 11. Conclusion
 
@@ -503,6 +493,12 @@ conflicts it resolves but how often it is silently wrong, and what its refusals 
 Merge tools for agents should be judged by their silent-wrong rate and the quality of their
 refusals, and replayed-history match scores should be reported only alongside a side-taking
 control.
+
+## Acknowledgment {-}
+
+AI tools were used in this work beyond the LLM agents under study: an AI coding assistant helped
+build the experimental harness, run the analyses and draft the manuscript. The author is
+responsible for the content.
 
 ## References (to complete)
 

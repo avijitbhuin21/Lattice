@@ -1,7 +1,9 @@
 # Artifact: Refuse or Resolve? Evaluating Merge Tools for Concurrent Coding Agents
 
-Everything needed to reproduce the paper's tables and figures. The paper source is in `paper/`
-(`draft.md`, built to `paper/latex/main.pdf` by `paper/latex/build.py`).
+Everything needed to reproduce the paper's tables and figures, from
+<https://github.com/avijitbhuin21/Lattice> at tag `v0.4.0-paper`. The paper source is in `paper/`
+(`draft.md`; the IEEE version is built to `paper/latex/ieee/main.pdf` by
+`paper/latex/build_ieee.py`).
 
 ## Contents
 
@@ -49,7 +51,8 @@ cd ../..
 
 # figures and PDF
 venv/bin/python paper/figures/make_figures.py
-venv/bin/python paper/latex/build.py
+venv/bin/python paper/latex/build_ieee.py   # IEEE version + arXiv source bundle (paper/latex/ieee/)
+venv/bin/python paper/latex/build.py        # generic two-column draft (paper/latex/main.pdf)
 ```
 
 ## Re-run the agent experiment

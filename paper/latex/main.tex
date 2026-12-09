@@ -111,70 +111,28 @@ Agents}
 \maketitle
 \begin{abstract}
 Coding agents increasingly work in parallel on one repository and merge
-their own branches. No human reviews the result, so the costly failure
-is no longer a merge conflict but a \emph{clean merge that silently
-breaks the program}. We study how the choice of merge tool affects that
-failure.
-
-We compare line-based merging (git), structured merging (Mergiraf) and a
-structured merge with post-merge reference checks (Lattice). The
-evaluation has two parts:
-
-\begin{itemize}
-\tightlist
-\item
-  replayed history: 224 real merge conflicts from six open-source
-  projects;
-\item
-  a controlled experiment: 2, 4 or 8 LLM agents each implement one issue
-  on the same small project, and the tools land their branches.
-\end{itemize}
-
-The agent experiment uses two task sets:
-
-\begin{itemize}
-\tightlist
-\item
-  6 groups we designed so the changes interfere;
-\item
-  4 groups written by an LLM from a neutral brief that never mentions
-  merging.
-\end{itemize}
-
-We report five findings.
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\item
-  \textbf{The standard scoring is uninformative.} Scoring a merge by
-  whether it matches the human's commit cannot tell Mergiraf (27.2\%)
-  apart from a policy that always keeps one side (22.3\%; 95\% CI of the
-  difference spans zero).
-\item
-  \textbf{Reference-level interference.} When agents rename, re-sign or
-  remove code that another agent's new code still uses, Mergiraf
-  silently breaks 24.6\% of landings with 8 agents and git 12.5\%.
-  Lattice breaks none of 420.
-\item
-  \textbf{Behavioural interference.} On the neutrally written tasks,
-  silent breakage is rare for every tool (3--4\%). What remains is
-  behavioural, and no merge tool detects it.
-\item
-  \textbf{A merge-time test gate.} Re-running the tests already in the
-  tree and refusing on regression removes nearly all remaining silent
-  breakage for both structured tools. Lattice with the gate had zero
-  silent breaks in all 700 landings.
-\item
-  \textbf{Refusal quality.} With a gate, the tools differ in what their
-  refusals cost. Lattice's refusals name the conflicting symbol and are
-  rarely mis-resolved. It ends with significantly more working features
-  than Mergiraf with a gate (96.9\% vs 71.9\%).
-\end{enumerate}
-
-We also measure the relative cost of a wrong merge versus a refusal for
-agents, a quantity prior work could not measure for humans. In agent
-turns, a wrong merge costs 1.8× a refusal on interfering tasks, before
-counting the cost of finding the break.
+their own branches with no human review, so the costly failure is no
+longer a merge conflict but a clean merge that silently breaks the
+program. We study how the choice of merge tool affects that failure. We
+compare line-based merging (git), structured merging (Mergiraf) and a
+structured merge with post-merge reference checks (Lattice), on 224
+replayed real-world conflicts and in a controlled experiment in which 2,
+4 or 8 LLM agents implement interfering features and the tools land
+their branches. On replayed history, the standard score of matching the
+developer's resolution cannot distinguish Mergiraf (27.2\%) from a
+policy that always keeps one side (22.3\%). Under reference-level
+interference between agents, Mergiraf silently breaks 24.6\% of landings
+with eight agents and git 12.5\%, while Lattice breaks none of 420. On
+tasks written from a neutral brief, silent breakage is rare for every
+tool (3-4\%) and the remainder is behavioural, which no merge tool
+detects. A merge-time test gate that reruns the tests already in the
+tree removes nearly all of it: Lattice with the gate had no silent
+breaks in 700 landings. With a gate, what separates the tools is the
+quality of their refusals; Lattice's name the conflicting symbol, and it
+preserves significantly more finished work than Mergiraf with a gate
+(96.9\% vs 71.9\%). We also measure, for agents, the cost of a wrong
+merge relative to a refusal: 1.8x in agent turns on interfering tasks,
+before counting the cost of detecting the break.
 \end{abstract}
 
 \section{Introduction}\label{introduction}
@@ -272,7 +230,11 @@ cost?}
 \end{enumerate}
 
 This is a measurement paper. Lattice appears as one design point: a
-conservative structured merge with reference checks. Two Lattice bugs
+conservative structured merge with reference checks. The author also
+develops Lattice. To limit the resulting bias, every tool runs through
+the same harness on the same branches, the oracle is the tasks' own
+tests rather than any tool's output, a second task set was written by an
+LLM from a neutral brief, and all records are released. Two Lattice bugs
 that the experiment exposed were fixed during the study; we report both
 and archive the pre-fix data (§8).
 
@@ -285,7 +247,7 @@ clean line merge can still break a program, for example when one side
 renames a function and the other adds a call to the old name in a
 different file. Studies of textually clean merges find that over 9\%
 fail to build or pass their tests (\citeproc{ref-Brun11}{Brun et al.
-2011}; cited in \citeproc{ref-Schesch24}{Schesch et al. 2024}).
+2011}; \citeproc{ref-Schesch24}{Schesch et al. 2024}).
 
 \textbf{Structured merge.} Structured and semistructured tools parse
 each version into a syntax tree and merge at the level of declarations
@@ -317,7 +279,7 @@ behaviour.
 \textbf{Semantic conflicts.} A merge can compile and still be wrong
 because one change altered behaviour another change relied on. Detecting
 this needs tests or program analysis (\citeproc{ref-Sousa18}{Sousa et
-al. 2018}; \citeproc{ref-DaSilva24}{{Silva et al.} 2024}). Xia et al.
+al. 2018}; \citeproc{ref-DaSilva24}{{Da Silva et al.} 2024}). Xia et al.
 (\citeproc{ref-Xia26}{Xia et al. 2026}) count only the test failures
 that a combination introduces relative to each patch alone. Our
 merge-time gate (§6.3) uses the same differential idea.
@@ -432,12 +394,13 @@ who resolves the refusals. That is the question for agents.
 \section{Method: the concurrent-agent
 experiment}\label{method-the-concurrent-agent-experiment}
 
-\textbf{Agents.} Each agent is GLM 5.3 Flash (via OpenRouter) in a tool
-loop: list files, read, write, edit, run the test suite, and finish. It
-gets one issue, a fresh copy of the project, and at most 25 turns. It is
-told to make the smallest change that implements the issue, keep
-existing behaviour, add tests for its change, and run the suite. The
-same model resolves refused merges (at most 15 turns) and writes the
+\textbf{Agents.} Each agent is GLM 5.3 Flash (OpenRouter model
+\texttt{z-ai/glm-5.3-flash}, served as snapshot \texttt{20260826}) in a
+tool loop: list files, read, write, edit, run the test suite, and
+finish. It gets one issue, a fresh copy of the project, and at most 25
+turns. It is told to make the smallest change that implements the issue,
+keep existing behaviour, add tests for its change, and run the suite.
+The same model resolves refused merges (at most 15 turns) and writes the
 external tasks. One model for every role keeps the comparison about the
 tools.
 
@@ -916,7 +879,7 @@ side-taking-heavy.
 \item
   Learned resolvers (\citeproc{ref-Svyatkovskiy22}{{Svyatkovskiy et al.}
   2022}; \citeproc{ref-Dinella23}{{Dinella et al.} 2023};
-  \citeproc{ref-Zhang24}{{Zhang et al.} 2024}) and LLM benchmarks
+  \citeproc{ref-Zhang24}{Zhang et al. 2024}) and LLM benchmarks
   (\citeproc{ref-Schesch26}{Schesch and Ernst 2026}) score against the
   developer's resolution, which is exactly where our \texttt{all\_ours}
   control applies.
@@ -934,7 +897,7 @@ conservative end, with cross-file reference checks.
 
 \textbf{Semantic conflicts.} SafeMerge (\citeproc{ref-Sousa18}{Sousa et
 al. 2018}) verifies semantic conflict-freedom, and test generation
-detects behavioural interference (\citeproc{ref-DaSilva24}{{Silva et
+detects behavioural interference (\citeproc{ref-DaSilva24}{{Da Silva et
 al.} 2024}). Our gate is a lightweight variant that reuses the tests
 agents already write.
 
@@ -951,7 +914,7 @@ repository and studies coordination:
   isolated workspaces with test-verified integration
   (\citeproc{ref-Geng26}{Geng and Neubig 2026});
 \item
-  concurrency control (\citeproc{ref-Lyu26}{{Lyu et al.} 2026});
+  concurrency control (\citeproc{ref-Lyu26}{Lyu et al. 2026});
 \item
   CRDT workspaces that avoid textual merges (\citeproc{ref-Cho26}{Cho
   and Lee 2026}; \citeproc{ref-Pugachev25}{Pugachev 2025});
@@ -991,7 +954,10 @@ The release contains:
 \end{itemize}
 
 The full agent study cost \$12.58 in model calls (GLM 5.3 Flash). Large
-intermediate trees are regenerable and excluded.
+intermediate trees are regenerable and excluded. Everything is available
+at \url{https://github.com/avijitbhuin21/Lattice} (tag
+\texttt{v0.4.0-paper}); \texttt{ARTIFACT.md} lists the commands that
+regenerate every table and figure without any model calls.
 
 \section{Conclusion}\label{conclusion}
 
@@ -1015,6 +981,13 @@ Merge tools for agents should be judged by their silent-wrong rate and
 the quality of their refusals, and replayed-history match scores should
 be reported only alongside a side-taking control.
 
+\section*{Acknowledgment}\label{acknowledgment}
+\addcontentsline{toc}{section}{Acknowledgment}
+
+AI tools were used in this work beyond the LLM agents under study: an AI
+coding assistant helped build the experimental harness, run the analyses
+and draft the manuscript. The author is responsible for the content.
+
 \section*{References}\label{references}
 \addcontentsline{toc}{section}{References}
 
@@ -1037,8 +1010,15 @@ Cavalcanti, Guilherme, Paulo Borba, and Paola Accioly. 2017.
 Program.~Lang.} 1 (OOPSLA). \url{https://doi.org/10.1145/3133883}.
 
 \bibitem[\citeproctext]{ref-Cho26}
-Cho, and Lee. 2026. \emph{{AgentRoom}}.
-\url{https://arxiv.org/abs/2608.23740}.
+Cho, Seonglae, and Donghyun Lee. 2026. \emph{{AgentRoom}: Concurrent
+Multi-Agent Coding in a {CRDT}-Backed Shared Workspace}. arXiv preprint
+arXiv:2608.23740. \url{https://arxiv.org/abs/2608.23740}.
+
+\bibitem[\citeproctext]{ref-DaSilva24}
+{Da Silva, Léuson, Paulo Borba, Toni Maciel, Wardah Mahmood, et al.}
+2024. {``Detecting Semantic Conflicts with Unit Tests.''} \emph{Journal
+of Systems and Software}, ahead of print.
+\url{https://doi.org/10.1016/j.jss.2024.112070}.
 
 \bibitem[\citeproctext]{ref-Dinella23}
 {Dinella, Elizabeth, Todd Mytkowicz, Alexey Svyatkovskiy, Christian
@@ -1047,7 +1027,9 @@ Bird, et al.} 2023. {``{DeepMerge}: Learning to Merge Programs.''}
 \url{https://doi.org/10.1109/TSE.2022.3183955}.
 
 \bibitem[\citeproctext]{ref-Duarte25}
-Duarte, Paulo Borba, and Guilherme Cavalcanti. 2025. \emph{{LastMerge}}.
+Duarte, Joao Pedro, Paulo Borba, and Guilherme Cavalcanti. 2025.
+\emph{{LastMerge}: A Language-Agnostic Structured Tool for Code
+Integration}. arXiv preprint arXiv:2507.19687.
 \url{https://arxiv.org/abs/2507.19687}.
 
 \bibitem[\citeproctext]{ref-Falleri14}
@@ -1057,8 +1039,9 @@ Differencing.''} \emph{Proc.~ASE}.
 \url{https://doi.org/10.1145/2642937.2642982}.
 
 \bibitem[\citeproctext]{ref-Geng26}
-Geng, and Graham Neubig. 2026. \emph{{CAID}}.
-\url{https://arxiv.org/abs/2603.21489}.
+Geng, Jiayi, and Graham Neubig. 2026. \emph{Effective Strategies for
+Asynchronous Software Engineering Agents}. arXiv preprint
+arXiv:2603.21489. \url{https://arxiv.org/abs/2603.21489}.
 
 \bibitem[\citeproctext]{ref-Larsen23}
 Larsén, Simon, Jean-Rémy Falleri, Benoit Baudry, and Martin Monperrus.
@@ -1079,36 +1062,46 @@ Tool.''} \emph{Proc.~SBES}.
 \url{https://doi.org/10.5753/sbes.2026.25895}.
 
 \bibitem[\citeproctext]{ref-Lyu26}
-{Lyu et al.} 2026. \emph{{CoAgent}}.
-\url{https://arxiv.org/abs/2606.15376}.
+Lyu, Hongtao, Dingyan Zhang, Mingyu Wu, Xingda Wei, and Haibo Chen.
+2026. \emph{{CoAgent}: Concurrency Control for Multi-Agent Systems}.
+arXiv preprint arXiv:2606.15376. \url{https://arxiv.org/abs/2606.15376}.
 
 \bibitem[\citeproctext]{ref-Mediratta26}
-Mediratta, Xiao, Stone, and Biswas. 2026. \emph{Decentralized
-Multi-Agent Coordination and Communication in Shared Codebases}.
+Mediratta, Rishabh, Lingyun Xiao, Peter Stone, Joydeep Biswas, and Elias
+Stengel-Eskin. 2026. \emph{Decentralized Multi-Agent Coordination and
+Communication in Shared Codebases}. arXiv preprint arXiv:2611.00314.
 \url{https://arxiv.org/abs/2611.00314}.
 
 \bibitem[\citeproctext]{ref-Mori26}
-Mori, and Hashimoto. 2026. \emph{On the Correctness of Software Merge}.
+Mori, Akira, and Masatomo Hashimoto. 2026. \emph{On the Correctness of
+Software Merge}. arXiv preprint arXiv:2607.07987.
 \url{https://arxiv.org/abs/2607.07987}.
 
 \bibitem[\citeproctext]{ref-Muku26}
-Muku. 2026. \emph{{NP-Bench}}. \url{https://arxiv.org/abs/2610.07261}.
+Muku, Sumanyu. 2026. \emph{Verifying Coordination in Parallel Coding
+Agents: {NP}-Bench and a Scheduling Planner}. arXiv preprint
+arXiv:2610.07261. \url{https://arxiv.org/abs/2610.07261}.
 
 \bibitem[\citeproctext]{ref-Nikolaev26}
-Nikolaev. 2026. \emph{Claim Plane}.
-\url{https://arxiv.org/abs/2607.21909}.
+Nikolaev, Maxim. 2026. \emph{Claim Plane: Enforceable Change Intents and
+Dynamic Scope for Parallel Coding Agents}. arXiv preprint
+arXiv:2607.21909. \url{https://arxiv.org/abs/2607.21909}.
 
 \bibitem[\citeproctext]{ref-Ogenrwot26}
-Ogenrwot, and John Businge. 2026. \emph{{AgenticFlict}}.
+Ogenrwot, Daniel, and John Businge. 2026. \emph{{AgenticFlict}: A
+Large-Scale Dataset of Merge Conflicts in {AI} Coding Agent Pull
+Requests on {GitHub}}. arXiv preprint arXiv:2604.03551.
 \url{https://arxiv.org/abs/2604.03551}.
 
 \bibitem[\citeproctext]{ref-Pugachev25}
-Pugachev. 2025. \emph{{CodeCRDT}}.
-\url{https://arxiv.org/abs/2510.18893}.
+Pugachev, Sergey. 2025. \emph{{CodeCRDT}: Observation-Driven
+Coordination for Multi-Agent {LLM} Code Generation}. arXiv preprint
+arXiv:2510.18893. \url{https://arxiv.org/abs/2510.18893}.
 
 \bibitem[\citeproctext]{ref-Schesch26}
-Schesch, Benedikt, and Michael D. Ernst. 2026. \emph{{Merge-Bench}}.
-\url{https://arxiv.org/abs/2605.25890}.
+Schesch, Benedikt, and Michael D. Ernst. 2026. \emph{Merge-Bench:
+Resolve Merge Conflicts with Large Language Models}. arXiv preprint
+arXiv:2605.25890. \url{https://arxiv.org/abs/2605.25890}.
 
 \bibitem[\citeproctext]{ref-Schesch24}
 Schesch, Benedikt, Ryan Featherman, Kenneth J. Yang, Ben Roberts, and
@@ -1116,21 +1109,15 @@ Michael D. Ernst. 2024. {``Evaluation of Version Control Merge Tools.''}
 \emph{Proc.~ASE}. \url{https://doi.org/10.1145/3691620.3695075}.
 
 \bibitem[\citeproctext]{ref-Shen26}
-Shen. 2026. \emph{Can {LLMs} Resolve Real {Java} Merge Conflicts? An
-Evaluation with a Calibrated {LLM}-as-Judge}.
-\url{https://arxiv.org/abs/2607.27674}.
+Shen, Bowen. 2026. \emph{Can Large Language Models Resolve Real {Java}
+Merge Conflicts? An Evaluation with a Calibrated {LLM}-as-Judge}. arXiv
+preprint arXiv:2607.27674. \url{https://arxiv.org/abs/2607.27674}.
 
 \bibitem[\citeproctext]{ref-Shen19}
 {Shen, Bo, Wei Zhang, Haiyan Zhao, Guangtai Liang, et al.} 2019.
 {``{IntelliMerge}: A Refactoring-Aware Software Merging Technique.''}
 \emph{Proc.~ACM Program.~Lang.} 3 (OOPSLA).
 \url{https://doi.org/10.1145/3360596}.
-
-\bibitem[\citeproctext]{ref-DaSilva24}
-{Silva, Léuson Da, Paulo Borba, Toni Maciel, Wardah Mahmood, et al.}
-2024. {``Detecting Semantic Conflicts with Unit Tests.''} \emph{Journal
-of Systems and Software}, ahead of print.
-\url{https://doi.org/10.1016/j.jss.2024.112070}.
 
 \bibitem[\citeproctext]{ref-Sousa18}
 Sousa, Marcelo, Isil Dillig, and Shuvendu K. Lahiri. 2018. {``Verified
@@ -1144,12 +1131,15 @@ Transformers.''} \emph{Proc.~ESEC/FSE}.
 \url{https://doi.org/10.1145/3540250.3549163}.
 
 \bibitem[\citeproctext]{ref-Xia26}
-Xia, Wu, and Park. 2026. \emph{Passes Alone, Fails Together}.
+Xia, Haocheng, Eugene Wu, and Yongjoo Park. 2026. \emph{Passes Alone,
+Fails Together: Benchmarking Semantic Coordination in Parallel
+{LLM}-Agent Development}. arXiv preprint arXiv:2609.25396.
 \url{https://arxiv.org/abs/2609.25396}.
 
 \bibitem[\citeproctext]{ref-Zhang24}
-{Zhang et al.} 2024. \emph{{ConGra}}.
-\url{https://arxiv.org/abs/2409.14121}.
+Zhang, Qingyu, Liangcai Su, Kai Ye, and Chenxiong Qian. 2024.
+\emph{{CONGRA}: Benchmarking Automatic Conflict Resolution}. arXiv
+preprint arXiv:2409.14121. \url{https://arxiv.org/abs/2409.14121}.
 
 \bibitem[\citeproctext]{ref-Zhu18}
 Zhu, Fengmin, and Fei He. 2018. {``Conflict Resolution for Structured

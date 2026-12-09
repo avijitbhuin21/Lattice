@@ -1,0 +1,878 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,adjustbox}
+\usepackage{cite}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\title{Refuse or Resolve? Evaluating Merge Tools for Concurrent Coding Agents}
+\author{\IEEEauthorblockN{Avijit Bhuin}\IEEEauthorblockA{Independent Researcher}}
+\maketitle
+\begin{abstract}
+Coding agents increasingly work in parallel on one repository and merge
+their own branches with no human review, so the costly failure is no
+longer a merge conflict but a clean merge that silently breaks the
+program. We study how the choice of merge tool affects that failure. We
+compare line-based merging (git), structured merging (Mergiraf) and a
+structured merge with post-merge reference checks (Lattice), on 224
+replayed real-world conflicts and in a controlled experiment in which 2,
+4 or 8 LLM agents implement interfering features and the tools land
+their branches. On replayed history, the standard score of matching the
+developer's resolution cannot distinguish Mergiraf (27.2\%) from a
+policy that always keeps one side (22.3\%). Under reference-level
+interference between agents, Mergiraf silently breaks 24.6\% of landings
+with eight agents and git 12.5\%, while Lattice breaks none of 420. On
+tasks written from a neutral brief, silent breakage is rare for every
+tool (3-4\%) and the remainder is behavioural, which no merge tool
+detects. A merge-time test gate that reruns the tests already in the
+tree removes nearly all of it: Lattice with the gate had no silent
+breaks in 700 landings. With a gate, what separates the tools is the
+quality of their refusals; Lattice's name the conflicting symbol, and it
+preserves significantly more finished work than Mergiraf with a gate
+(96.9\% vs 71.9\%). We also measure, for agents, the cost of a wrong
+merge relative to a refusal: 1.8x in agent turns on interfering tasks,
+before counting the cost of detecting the break.
+
+\end{abstract}
+\begin{IEEEkeywords}
+merge conflicts, structured merge, version control, LLM coding agents, multi-agent software engineering, empirical evaluation
+\end{IEEEkeywords}
+\section{Introduction}\label{introduction}
+
+Merge tools were designed for a human in the loop. A conflict stops the
+merge, and a person reads the markers and decides. A clean merge is
+trusted because a person usually reviews and tests the result before it
+ships. Under that assumption, a tool that resolves more conflicts
+automatically is a better tool, and the field has long measured progress
+that way: by the share of conflicts a tool resolves, and how often its
+resolution matches the one the developer committed
+\cite{Schesch24, Larsen23, Shen26}.
+
+Coding agents remove the human from this loop. Recent systems run
+several agents on one repository at once, each on its own branch, and
+integrate their work automatically
+\cite{Xia26, Mediratta26, Muku26, Geng26}. Agent pull requests conflict
+often: 27.67\% textually in one large study \cite{Ogenrwot26}. When a
+merge is clean, nothing stops it: the next agent builds on whatever the
+merge produced. For an agent team, two failures have very different
+costs:
+
+\begin{itemize}
+\item
+  \textbf{a refused merge} (\emph{unhandled} in the terminology of
+  Schesch et al. \cite{Schesch24}) costs an agent some turns to
+  resolve;
+\item
+  \textbf{a silently wrong clean merge} (\emph{incorrect}) corrupts the
+  shared state that every later agent builds on.
+\end{itemize}
+
+Existing work on parallel agents holds the merge tool fixed, usually
+git, and varies how the agents coordinate
+\cite{Xia26, Mediratta26, Muku26, Nikolaev26}. Existing work on merge
+tools evaluates them on replayed human history, without agents
+\cite{Schesch24, Larsen23, Duarte25}. Nobody has asked: \textbf{under
+concurrent coding agents, how does the choice of merge tool change how
+often work is silently broken, and what does refusing cost?}
+
+\subsection{Research questions}\label{research-questions}
+
+\begin{itemize}
+\item
+  \textbf{RQ1 (replayed history).} How do git, Mergiraf and Lattice
+  trade automatic resolution against silently wrong merges on real
+  conflicts, and how does the standard match-the-human score compare
+  with a do-nothing control?
+\item
+  \textbf{RQ2 (concurrent agents).} With agents and tasks held fixed and
+  only the merge tool varied, how often does each tool land a clean
+  merge that breaks working code, and how much finished work survives?
+  Does a merge-time test gate change the picture?
+\item
+  \textbf{RQ3 (cost of refusing).} For agents, what is the cost ratio
+  \emph{k} of an incorrect merge to an unhandled one?
+\end{itemize}
+
+\subsection{Contributions}\label{contributions}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{A control for the match-the-human score.} Always keeping one's
+  own side scores 22.3\% on 224 replayed conflicts, statistically
+  indistinguishable from Mergiraf (Section \ref{rq1-replayed-history}).
+  Prior work argued this in theory \cite{Mori26} or on single hunks
+  \cite{Shen26}; we measure it on a full corpus.
+\item
+  \textbf{The first comparison of merge tools under concurrent LLM
+  agents.} Agents, tasks and landing order are fixed; only the tool
+  varies. The study covers two task sets, three languages, 2,100 base
+  landings and 1,400 gated landings (Section
+  \ref{method-the-concurrent-agent-experiment}, Section
+  \ref{rq2-concurrent-agents}).
+\item
+  \textbf{A separation of interference types.} Reference-level
+  interference is fully handled by structural checks. Behavioural
+  interference is invisible to every merge tool, but is caught by a
+  merge-time test gate built from tests the agents already write
+  (Section \ref{rq2-concurrent-agents}).
+\item
+  \textbf{An empirical estimate of k for agents} (Section
+  \ref{rq3-the-cost-of-refusing}), and the finding that \emph{what a
+  refusal says} matters as much as how often a tool refuses.
+\item
+  \textbf{A reproducible artifact.} The pinned corpus, harnesses, task
+  groups, every agent transcript's cost ledger, and per-landing records
+  (Section \ref{artifact}).
+\end{enumerate}
+
+This is a measurement paper. Lattice appears as one design point: a
+conservative structured merge with reference checks. The author also
+develops Lattice. To limit the resulting bias, every tool runs through
+the same harness on the same branches, the oracle is the tasks' own
+tests rather than any tool's output, a second task set was written by an
+LLM from a neutral brief, and all records are released. Two Lattice bugs
+that the experiment exposed were fixed during the study; we report both
+and archive the pre-fix data (Section \ref{threats-to-validity}).
+
+\section{Background}\label{background}
+
+\textbf{Line-based merge.} git's three-way merge compares each side with
+the common base line by line. Changes to disjoint lines merge cleanly;
+changes to the same lines conflict. It knows nothing about syntax. A
+clean line merge can still break a program, for example when one side
+renames a function and the other adds a call to the old name in a
+different file. Studies of textually clean merges find that over 9\%
+fail to build or pass their tests \cite{Brun11, Schesch24}.
+
+\textbf{Structured merge.} Structured and semistructured tools parse
+each version into a syntax tree and merge at the level of declarations
+and nodes \cite{Apel11, Lessenich14, Larsen23, Duarte25}. Mergiraf, the
+tool we evaluate, follows Spork's design \cite{Larsen23}: it parses
+with tree-sitter, matches the three syntax trees with the GumTree
+classic algorithm \cite{Falleri14}, merges them as sets of
+parent-child-successor triples, and falls back to line merge where the
+trees disagree. It also turns duplicate signatures inside
+order-insensitive containers into conflicts. Structure lets these tools
+resolve conflicts that line merge cannot, such as two declarations added
+at the same place. It also lets them produce merges that are
+syntactically valid but semantically wrong. More structure means more
+automatic resolutions and more missed real conflicts
+\cite{Lopes26, Cavalcanti17}.
+
+\textbf{Checked structured merge.} Lattice is the third design point
+(Section \ref{tools}). It merges structurally but treats a merge as
+clean only if post-merge checks find nothing the merge introduced: no
+dangling references, no duplicate definitions, no call-site arity
+mismatches. Otherwise it refuses and reports what it found. The checks
+are reference-level by construction. They see names and signatures, not
+behaviour.
+
+\textbf{Semantic conflicts.} A merge can compile and still be wrong
+because one change altered behaviour another change relied on. Detecting
+this needs tests or program analysis \cite{Sousa18, DaSilva24}. Xia et
+al. \cite{Xia26} count only the test failures that a combination
+introduces relative to each patch alone. Our merge-time gate (Section
+\ref{a-merge-time-test-gate}) uses the same differential idea.
+
+\textbf{Evaluation terms.} Following Schesch et al. \cite{Schesch24},
+an \emph{incorrect} merge is a clean merge that is wrong, and an
+\emph{unhandled} merge is a conflict left for someone to resolve. In the
+agent experiment we call these WRONG and \emph{refused}. We judge them
+with tests rather than by comparison with history. In replayed history
+the only oracle is the committed resolution, and Section
+\ref{rq1-replayed-history} shows how weak that oracle is.
+
+\section{RQ1: Replayed history}\label{rq1-replayed-history}
+
+\textbf{Corpus.} 224 real merge conflicts mined from six open-source
+projects in Rust and TypeScript: cargo 25, helix 35, nest 55, svelte 35,
+tokio 25, vue-core 49. Each case has base, left, right and the
+resolution the developer committed. A pinned manifest restores the
+corpus byte for byte; on the current machine, 0 of 224 cases differ from
+the recorded baselines.
+
+\textbf{Engines and controls.}
+
+\begin{itemize}
+\tightlist
+\item
+  git (\texttt{git\ merge-file} semantics), Mergiraf 0.18.0 (10 s budget
+  per case), and Lattice.
+\item
+  Three degenerate controls applied to every conflicting hunk: keep ours
+  (\texttt{all\_ours}), keep theirs, and concatenate both.
+\end{itemize}
+
+\textbf{Metrics.}
+
+\begin{itemize}
+\item
+  A clean output is \emph{solved} if it matches the developer's
+  resolution (ignoring formatting), and \emph{silently wrong} otherwise.
+\item
+  \emph{Wrong (content)} excludes outputs that differ only by reordering
+  lines inside an order-insensitive container.
+\item
+  95\% CIs come from 10,000 bootstrap resamples over repositories, since
+  cases within a repo are correlated. Resampling cases gives the same
+  significance calls.
+\end{itemize}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Replayed history (224 cases).}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrlrrl}
+\toprule
+engine & solved & solve rate {[}95\% CI{]} & clean outputs & silently wrong & wrong (content) {[}CI{]} \\
+\midrule
+Lattice & 19 & 8.5\% {[}5.3, 11.3{]} & 32 & 13 & 8 (3.6\% {[}1.2, 7.1{]}) \\
+Mergiraf 0.18.0 & 61 & 27.2\% {[}22.6, 33.0{]} & 117 & 56 & 43 (19.2\% {[}12.1, 26.4{]}) \\
+git & 0 & 0.0\% & 2 & 2 & 2 (0.9\%) \\
+\texttt{all\_ours} & 50 & 22.3\% {[}13.5, 31.8{]} & 224 & 174 & 174 (77.7\%) \\
+\texttt{all\_theirs} & 19 & 8.5\% & 224 & 205 & 205 (91.5\%) \\
+\texttt{all\_union} & 18 & 8.0\% & 224 & 206 & 198 (88.4\%) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\textbf{Finding 1: match-the-human scoring rewards side-taking.}
+
+\begin{itemize}
+\item
+  \texttt{all\_ours} resolves nothing; it keeps one side of every
+  conflict. Yet it matches the developer on 22.3\% of cases.
+\item
+  Mergiraf's 27.2\% exceeds it by 4.9 points, with a paired CI of
+  {[}\ensuremath{-}7.6, 17.6{]} that spans zero.
+\item
+  The two separate clearly on wrong content (19.2\% vs 77.7\%) and on
+  precision, so the defect is in the score, not in the tools.
+\item
+  The 155 cases neither structured tool solves point the same way: 57
+  are reachable by some choice over hunk candidates, and 55 of those 57
+  are a uniform pick of one side (ours 37, theirs 14, union-reversed 3,
+  drop 1).
+\end{itemize}
+
+Developers resolve many conflicts by discarding a side. A score that
+rewards matching them rewards the same behaviour, an observation Mori \&
+Hashimoto \cite{Mori26} made in theory and Shen \cite{Shen26} on
+single hunks.
+
+\textbf{Finding 2: Lattice trades resolution for safety.}
+
+\begin{itemize}
+\tightlist
+\item
+  Lattice solves 18.7 points fewer cases than Mergiraf (paired CI
+  {[}\ensuremath{-}24.7, \ensuremath{-}14.5{]}).
+\item
+  It produces 15.6 points fewer content-wrong clean merges (8 vs 43, CI
+  {[}\ensuremath{-}21.6, \ensuremath{-}9.9{]}).
+\item
+  Precision (solved / clean) does not separate them: 59.4\% vs 52.1\%,
+  CI spans zero.
+\end{itemize}
+
+On replayed history, then, Lattice is conservative: it refuses where
+Mergiraf guesses, and Mergiraf guesses wrong about one time in three (43
+of 117 clean outputs). Whether conservatism is worth its cost depends on
+who resolves the refusals. That is the question for agents.
+
+\section{Method: the concurrent-agent
+experiment}\label{method-the-concurrent-agent-experiment}
+
+\textbf{Agents.} Each agent is GLM 5.3 Flash (OpenRouter model
+\texttt{z-ai/glm-5.3-flash}, served as snapshot \texttt{20260826}) in a
+tool loop: list files, read, write, edit, run the test suite, and
+finish. It gets one issue, a fresh copy of the project, and at most 25
+turns. It is told to make the smallest change that implements the issue,
+keep existing behaviour, add tests for its change, and run the suite.
+The same model resolves refused merges (at most 15 turns) and writes the
+external tasks. One model for every role keeps the comparison about the
+tools.
+
+\textbf{Task groups.} A group is a small project (150--300 lines, 3--4
+source files, a passing visible test suite) plus 8 issues. Each issue
+has:
+
+\begin{itemize}
+\tightlist
+\item
+  the text the agent receives;
+\item
+  a hidden acceptance test that fails on the base project and passes
+  with a reference solution;
+\item
+  a reference solution, whose validity we check mechanically before any
+  run.
+\end{itemize}
+
+Two sets:
+
+\begin{itemize}
+\item
+  \textbf{Main (6 groups; Python, TypeScript, Rust; written by us).}
+  Designed so concurrent changes interfere. Most interference crosses
+  files: one issue renames a function or changes its signature while
+  another adds a new caller of the old name elsewhere. A few issues edit
+  the same function body. Hidden tests use only APIs that no issue in
+  the group renames, so two correct issues can always both pass after a
+  correct merge.
+\item
+  \textbf{External (4 groups; Python, TypeScript; written by GLM 5.3
+  Flash).} The brief asks for 8 realistic feature requests ``a product
+  team might file in the same week'', noting that several will touch the
+  same modules. It never mentions merging, renames, or interference, and
+  the authoring call never sees our groups. One rule applies to every
+  draft: validate; if it fails, re-author once; if it fails again, drop
+  the group; never edit by hand. Of six attempted groups, two passed
+  first time, two on the second draft, and both Rust groups were
+  dropped.
+\end{itemize}
+
+\textbf{Landing protocol.}
+
+\begin{itemize}
+\item
+  For each group and seed (5 seeds), every agent forks from the base,
+  and the 8 branches are generated once.
+\item
+  The branches are then landed one at a time onto \texttt{main} in a
+  seeded random order, separately for each tool.
+\item
+  N = 2, 4, 8 lands the first N branches of the same order. So all
+  tools, and all N, see identical branches, and differences are due to
+  the tool alone.
+\end{itemize}
+
+\textbf{Outcomes.} After every landing we run the visible tests and the
+hidden tests of every issue landed so far. A landing is:
+
+\begin{itemize}
+\item
+  \texttt{clean\_ok}: the tool merged cleanly and nothing that worked
+  before broke;
+\item
+  \texttt{WRONG}: the tool merged cleanly, but some test that passed on
+  \emph{both} inputs (main before the landing, and the branch alone)
+  fails on the result. This is the ``passes alone, fails together'' rule
+  \cite{Xia26}, applied to merges;
+\item
+  \texttt{refused}: the tool conflicted or, for Lattice, its checks
+  rejected the merge. A resolver agent receives the merged tree, the
+  conflicting files or check findings, the issues already on main, and
+  the incoming issue, and fixes the tree. If its result still breaks
+  something, the landing is \texttt{refused\_broken}.
+\end{itemize}
+
+\emph{Final survival} is the share of landed issues whose hidden test
+still passes on the last \texttt{main}. It measures what the team keeps.
+
+\textbf{Statistics.} The unit of independence is a (group, seed) pair:
+all tools and N within it share branches. That gives 30 units per N on
+the main set and 20 on the external set. We report 95\% percentile
+bootstrap CIs (10,000 resamples) over these units, and paired
+differences between tools on the same resamples.
+
+\section{Tools}\label{tools}
+
+\textbf{git.} File-level three-way merge with \texttt{git\ merge-file};
+any conflict refuses.
+
+\textbf{Mergiraf 0.18.0.} Run per file as a subprocess with a 10 s
+budget. On timeout or error, the adapter falls back to
+\texttt{git\ merge-file} for that file.
+
+\textbf{Lattice.} Our checked structured merge, applied to the whole
+tree:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Files changed on one side are taken from that side. Files changed on
+  both sides are merged structurally: declarations are matched across
+  versions, and insertions into order-insensitive containers (top-level
+  declarations, class and impl members) are combined. Everything else
+  falls back to a diff3 line merge.
+\item
+  Every source file of each language, changed or not, goes through three
+  post-merge checks. Each reports only problems the merge
+  \emph{introduced}, relative to both inputs:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{dangling references}: a name used in the result whose
+    definition the merge removed;
+  \item
+    \emph{duplicate definitions}: the same name defined twice in one
+    scope;
+  \item
+    \emph{arity mismatches}: a call whose argument count no definition
+    accepts.
+  \end{itemize}
+\item
+  The verdict is clean only if no file conflicts and no check fires.
+  Otherwise Lattice refuses and reports the conflicting files or the
+  findings (for example \texttt{dangling:remove\_stock}), and that
+  report is what the resolver sees.
+\end{enumerate}
+
+The checks are cross-file. A signature change in one file and a new call
+in another is exactly the interference that neither file's own merge can
+see.
+
+\textbf{Test gate (+gate).} A wrapper usable with any tool. When the
+tool merges cleanly, the gate runs the visible test suite on the result:
+the base tests plus every test the agents added. It refuses if the suite
+passed on both inputs but fails on the result, or if conflict markers
+remain. Hidden tests are never visible to it. A gate refusal goes to the
+resolver with the failing test output. We run \texttt{lattice+gate} and
+\texttt{mergiraf+gate} as separate tools through the full landing
+protocol, so a gate refusal changes every later landing exactly as a
+real refusal would.
+
+\section{RQ2: Concurrent agents}\label{rq2-concurrent-agents}
+
+The agents solved 238 of 240 issues on the main set (99.2\%) and 160 of
+160 on the external set, so branch quality is not a confounder.
+
+\subsection{Interfering tasks (main
+set)}\label{interfering-tasks-main-set}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Main set, by number of concurrent agents N.}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrlrl}
+\toprule
+N & tool & landings & WRONG rate {[}95\% CI{]} & refusal rate & final survival {[}CI{]} \\
+\midrule
+2 & git & 60 & 10.0\% {[}3.3, 18.3{]} & 23.3\% & 98.3\% {[}95.0, 100{]} \\
+2 & Mergiraf & 60 & 15.0\% {[}6.7, 23.3{]} & 6.7\% & 88.3\% {[}76.7, 98.3{]} \\
+2 & Lattice & 60 & \textbf{0.0\%} & 26.7\% & 98.3\% {[}95.0, 100{]} \\
+4 & git & 120 & 10.8\% {[}5.8, 15.8{]} & 45.8\% & 95.0\% {[}87.5, 100{]} \\
+4 & Mergiraf & 120 & 19.2\% {[}11.7, 27.5{]} & 28.3\% & 83.3\% {[}70.0, 94.2{]} \\
+4 & Lattice & 120 & \textbf{0.0\%} & 45.8\% & 98.3\% {[}95.8, 100{]} \\
+8 & git & 240 & 12.5\% {[}9.2, 16.2{]} & 62.9\% & 90.0\% {[}80.0, 97.5{]} \\
+8 & Mergiraf & 240 & 24.6\% {[}18.8, 30.0{]} & 45.0\% & 67.9\% {[}51.7, 83.3{]} \\
+8 & Lattice & 240 & \textbf{0.0\%} & 69.6\% & 95.8\% {[}88.8, 100{]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\textbf{Finding 3: under reference-level interference, Lattice's checks
+remove silent breakage.}
+
+\begin{itemize}
+\item
+  Lattice landed 0 WRONG merges in 420 landings.
+\item
+  At N=8, Mergiraf silently broke a quarter of its landings and git an
+  eighth. All paired differences exclude zero: Lattice \ensuremath{-} Mergiraf
+  {[}\ensuremath{-}30.0, \ensuremath{-}19.2{]}; Lattice \ensuremath{-} git {[}\ensuremath{-}16.2, \ensuremath{-}9.2{]}; Mergiraf \ensuremath{-} git
+  {[}7.5, 16.7{]}.
+\item
+  We classified every WRONG landing as \emph{reference-level} (the
+  merged tree does not build or import) or \emph{behavioural} (it
+  builds, but an assertion fails):
+
+  \begin{center}\small
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tabular}{lrr}
+  \toprule
+  tool & reference-level & behavioural \\
+  \midrule
+  git & 20 & 29 \\
+  Mergiraf & 60 & 31 \\
+  \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+  \end{center}
+
+  Lattice landed none of either class. Its checks are designed for the
+  first class. We did not analyse case by case why it also avoided the
+  behavioural breaks on this set; the external set (Section
+  \ref{naturally-written-tasks-external-set}) shows that it does not
+  avoid them in general.
+\end{itemize}
+
+\textbf{Finding 4: aggressive auto-resolution gets worse with
+concurrency.}
+
+\begin{itemize}
+\tightlist
+\item
+  Mergiraf's WRONG rate rises with N: 15.0\% \ensuremath{\rightarrow} 19.2\% \ensuremath{\rightarrow} 24.6\%. git
+  stays flat at about 10--12.5\%.
+\item
+  Mergiraf refuses least, but its final survival falls to 67.9\% at N=8,
+  the lowest of the three.
+\item
+  Each extra agent adds more chances for an auto-resolved merge to
+  combine changes that are individually right and jointly wrong, and
+  each wrong merge becomes the base for the next.
+\end{itemize}
+
+\subsection{Naturally written tasks (external
+set)}\label{naturally-written-tasks-external-set}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_wrong_vs_n.pdf}
+\caption{Silently wrong landings against the number of concurrent agents. Left:
+interfering tasks. Right: naturally written tasks.}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering\small
+\caption{External set, N=8 (160 landings per tool).}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrl}
+\toprule
+tool & WRONG rate {[}CI{]} & refusal rate & final survival {[}CI{]} \\
+\midrule
+git & 3.1\% {[}0.6, 6.2{]} & 51.9\% & 81.9\% {[}65.6, 96.2{]} \\
+Mergiraf & 3.1\% {[}1.2, 5.6{]} & 36.9\% & 87.5\% {[}72.5, 98.1{]} \\
+Lattice & 3.8\% {[}1.2, 6.2{]} & \textbf{25.0\%} & \textbf{96.2\%} {[}93.8, 98.8{]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\textbf{Finding 5: naturally written concurrent features rarely produce
+silent breakage, and what remains is behavioural.}
+
+\begin{itemize}
+\item
+  At N=2 no tool produced a WRONG landing. At N=8 all three are at
+  3--4\%, statistically indistinguishable.
+\item
+  Every Mergiraf and Lattice WRONG landing here builds and fails an
+  assertion. In one group, an issue adding a lost-ticket fee and another
+  computing overpayment change interact through payment semantics. No
+  merge tool sees that.
+\item
+  Lattice still refuses least (25.0\% vs 36.9\% and 51.9\%) and keeps
+  the most work (96.2\%). Its checks fire only on real reference
+  conflicts, so it gives agents the least resolution work.
+\end{itemize}
+
+\subsection{A merge-time test gate}\label{a-merge-time-test-gate}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Gated tools, real replay, N=8.}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllrrl}
+\toprule
+set & tool & WRONG rate {[}CI{]} & refusal rate & refusals mis-resolved & final survival {[}CI{]} \\
+\midrule
+main & Mergiraf + gate & 0.4\% {[}0.0, 1.2{]} & 70.4\% & 10 & 85.0\% {[}72.1, 95.4{]} \\
+main & Lattice + gate & \textbf{0.0\%} & 69.6\% & 4 & \textbf{96.2\%} {[}89.2, 100{]} \\
+external & Mergiraf + gate & 0.6\% {[}0.0, 1.9{]} & 41.9\% & 26 & 71.9\% {[}52.5, 88.1{]} \\
+external & Lattice + gate & \textbf{0.0\%} & \textbf{26.9\%} & 7 & \textbf{96.9\%} {[}94.4, 98.8{]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\textbf{Finding 6: a test gate removes nearly all remaining silent
+breakage, for both structured tools.}
+
+\begin{itemize}
+\item
+  Lattice + gate landed 0 WRONG merges in all 700 of its landings across
+  both sets and every N.
+\item
+  Mergiraf + gate landed 1 per set at N=8. The two are not
+  distinguishable on WRONG (paired CIs {[}\ensuremath{-}1.2, 0.0{]} main, {[}\ensuremath{-}1.9,
+  0.0{]} external).
+\item
+  On the main set the gate never fired for Lattice: its checks had
+  already refused every interfering merge. On the external set it fired
+  6 times, and those 6 refusals removed all of Lattice's behavioural
+  misses.
+\end{itemize}
+
+\textbf{Finding 7: with a gate, the difference is refusal quality.}
+
+\begin{itemize}
+\item
+  On the external set Lattice + gate keeps significantly more finished
+  work than Mergiraf + gate: 96.9\% vs 71.9\%, paired CI {[}10.0,
+  45.0{]}.
+\item
+  Mergiraf + gate's resolvers mis-resolved 26 refusals; Lattice +
+  gate's, 7. A gate refusal says only that a test failed, and resolvers
+  mis-resolved 10 of the 14 gate refusals on this set.
+\item
+  A Lattice refusal names the conflicting file or symbol. The resolver
+  knows what to reconcile.
+\item
+  Lattice + gate also refuses less (26.9\% vs 41.9\%).
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_gate_n8.pdf}
+\caption{Merge outcomes at N=8, with and without the test gate. Rows: task set.
+Columns: silently wrong landings, refusals, and finished work surviving
+on main.}
+\end{figure*}
+
+\textbf{A methodological note.} Before replaying, we estimated the
+gate's effect per landing from the ungated runs. The estimate predicted
+Mergiraf + gate at 6.7\% WRONG on the main set; the replay gives 0.4\%.
+The estimate scored each landing against a history that already
+contained earlier wrong merges. In the replay those were refused and
+resolved, so the breaks that would have cascaded from them never
+occurred. Interventions on a merge pipeline should be evaluated by
+replay, not by re-scoring a fixed history.
+
+\section{RQ3: The cost of refusing}\label{rq3-the-cost-of-refusing}
+
+Schesch et al. \cite{Schesch24} weight incorrect merges against
+unhandled ones with a cost factor \emph{k}. They could not measure
+\emph{k} for humans and reported rankings that flip as \emph{k} passes
+about 2. With agents both costs are measurable:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\(C_u\) (cost of a refusal)} is what the resolver agent
+  actually spent.
+\item
+  \textbf{\(C_w\) (cost of a WRONG merge)} is the cost of redoing the
+  issues it broke, i.e.~what the solving agents originally spent on
+  them.
+\end{itemize}
+
+\(C_w\) is a \textbf{lower bound}. It omits detecting and diagnosing a
+silent break, which in practice needs a failing CI run or a bug report
+followed by bisection.
+
+\begin{table*}[!t]
+\centering\small
+\caption{\(k = C_w / C_u\) (base tools; 95\% bootstrap CI).}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrlll}
+\toprule
+set & refusals & resolved correctly & WRONG & issues lost per WRONG & k (turns) & k (tokens) & k (\$) \\
+\midrule
+main & 604 & 96.5\% & 140 & 1.72 & \textbf{1.83} {[}1.37, 2.42{]} & 0.86 {[}0.64, 1.17{]} & 0.69 {[}0.53, 0.94{]} \\
+external & 252 & 85.7\% & 20 & 0.95 & 1.07 {[}0.75, 1.44{]} & 0.67 {[}0.33, 1.15{]} & 0.57 {[}0.29, 0.94{]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
+
+\textbf{Finding 8: refusing costs about what it saves.}
+
+\begin{itemize}
+\item
+  In agent turns, a wrong merge costs at least 1.8\ensuremath{\times} a refusal on
+  interfering tasks. The CI excludes 1.
+\item
+  In tokens and dollars, redo cost alone is at most comparable to
+  resolution cost, because resolvers read both sides on every turn.
+\item
+  So, before detection costs are added, conservatism roughly pays for
+  itself; once they are added, it wins.
+\item
+  The break-even rule is that a conservative tool is cheaper when its
+  extra refusals per avoided WRONG fall below \emph{k}. Lattice versus
+  Mergiraf at N=8 on the main set trades 24.6 extra refusals per 100
+  landings for 24.6 fewer WRONG: one refusal per avoided break, below
+  \emph{k} in turns.
+\item
+  Refusals are only cheap when they can be resolved. Our resolvers
+  handled 96.5\% of main-set refusals correctly. The informative
+  refusals (conflict hunks, named symbols) were resolved far more
+  reliably than uninformative gate refusals (Section
+  \ref{a-merge-time-test-gate}).
+\end{itemize}
+
+\section{Threats to validity}\label{threats-to-validity}
+
+\textbf{Task provenance.}
+
+\begin{itemize}
+\item
+  The main set was written by the authors to interfere. It shows how
+  tools behave \emph{when} agents' work interferes, not how often that
+  happens.
+\item
+  The external set addresses authorship bias but is small: 4 groups, no
+  Rust, and the same model as the agents. Both Rust drafts failed our
+  acceptance rule.
+\item
+  Real independent changes interfere far less often: Xia et al.~found 1
+  interference in 834 runs on mined pull-request pairs \cite{Xia26}.
+  All claims are conditional on interference occurring.
+\end{itemize}
+
+\textbf{One model.} All roles use GLM 5.3 Flash. Stronger agents may
+write fewer interfering changes, or resolve refusals better, which would
+shift \emph{k} and the survival gaps. We make no cross-model claim.
+
+\textbf{Gate coverage.} The gate is only as strong as the tests the
+agents write. Our agents were told to add tests; agents that do not
+would get a weaker gate.
+
+\textbf{Changes to Lattice during the study.} The experiment exposed two
+Lattice bugs, both fixed before the reported runs:
+
+\begin{itemize}
+\tightlist
+\item
+  a class-body chunking error that dropped later methods of a Python
+  class edited on both sides;
+\item
+  a commutativity check that walked to the file root, so two insertions
+  inside one function body were combined as if order did not matter.
+\end{itemize}
+
+The second fix also changed 13 replayed cases, lowering Lattice's solve
+rate from 11.6\% to 8.5\% (6 of the lost cases had been correct only by
+luck). Every Lattice number here is post-fix; the pre-fix data is
+archived. One task issue (\texttt{rs\_bank/fee}) contradicted two
+others; it was rewritten and the group re-run with every tool.
+
+\textbf{Construct validity.} WRONG uses hidden tests written with the
+task, which can miss breaks. The counts are lower bounds, as in Schesch
+et al. \cite{Schesch24}. Replayed-history ``solved'' uses the
+developer's resolution, which Section \ref{rq1-replayed-history} shows
+is itself side-taking-heavy.
+
+\section{Related work}\label{related-work}
+
+\textbf{Evaluating merge tools.}
+
+\begin{itemize}
+\item
+  Schesch et al. \cite{Schesch24} evaluate merge tools with
+  build-and-test oracles on 42k Java projects, separate incorrect from
+  unhandled merges, and argue that comparing with history rewards git.
+  We adopt their terms and oracle idea. We add a degenerate-policy
+  control, non-Java languages, Mergiraf, and agents.
+\item
+  Mori \& Hashimoto \cite{Mori26} define merge correctness formally and
+  argue that conflict-free counts reward trivial merges. We measure that
+  empirically.
+\item
+  Shen \cite{Shen26} uses side-picking baselines on individual hunks
+  under an LLM judge.
+\item
+  Learned resolvers \cite{Svyatkovskiy22, Dinella23, Zhang24} and LLM
+  benchmarks \cite{Schesch26} score against the developer's resolution,
+  which is exactly where our \texttt{all\_ours} control applies.
+\end{itemize}
+
+\textbf{Structured merge.} Apel et al., jDime, Spork, IntelliMerge,
+AutoMerge, LastMerge and Mergiraf
+\cite{Apel11, Lessenich14, Larsen23, Shen19, Zhu18, Duarte25} trade
+automatic resolution against missed conflicts
+\cite{Cavalcanti17, Lopes26}. Lattice sits at the conservative end,
+with cross-file reference checks.
+
+\textbf{Semantic conflicts.} SafeMerge \cite{Sousa18} verifies semantic
+conflict-freedom, and test generation detects behavioural interference
+\cite{DaSilva24}. Our gate is a lightweight variant that reuses the
+tests agents already write.
+
+\textbf{Concurrent agents.} Recent work runs parallel agents on one
+repository and studies coordination:
+
+\begin{itemize}
+\tightlist
+\item
+  scheduling disjoint scopes \cite{Muku26};
+\item
+  intent admission \cite{Nikolaev26};
+\item
+  isolated workspaces with test-verified integration \cite{Geng26};
+\item
+  concurrency control \cite{Lyu26};
+\item
+  CRDT workspaces that avoid textual merges \cite{Cho26, Pugachev25};
+\item
+  communication between agents \cite{Mediratta26};
+\item
+  interference benchmarks \cite{Xia26}.
+\end{itemize}
+
+All hold the merge step fixed, as git, concatenation or an LLM resolver.
+We vary it. The two directions are complementary: better coordination
+reduces interference, and a better merge step limits the damage of the
+interference that remains.
+
+\section{Artifact}\label{artifact}
+
+The release contains:
+
+\begin{itemize}
+\item
+  the pinned corpus manifest and restore script;
+\item
+  the replayed-history harness with bootstrap CIs
+  (\texttt{phase0/bench/harness.py});
+\item
+  the agent harness (\texttt{experiments/rq2/}: agent loop, oracle,
+  merge adapters, runner, report, gate and \emph{k} analysis);
+\item
+  all ten task groups with validated references;
+\item
+  the external authoring brief and its decision log;
+\item
+  per-landing sequence records;
+\item
+  the cost ledger of every model call.
+\end{itemize}
+
+The full agent study cost \$12.58 in model calls (GLM 5.3 Flash). Large
+intermediate trees are regenerable and excluded. Everything is available
+at \url{https://github.com/avijitbhuin21/Lattice} (tag
+\texttt{v0.4.0-paper}); \texttt{ARTIFACT.md} lists the commands that
+regenerate every table and figure without any model calls.
+
+\section{Conclusion}\label{conclusion}
+
+For agents that merge their own work, the right question about a merge
+tool is not how many conflicts it resolves but how often it is silently
+wrong, and what its refusals cost.
+
+\begin{itemize}
+\item
+  Aggressive structured merging silently breaks a quarter of landings
+  once eight agents interfere, and it gets worse with concurrency.
+\item
+  Reference checks remove that class of breakage, and a merge-time test
+  gate removes most of the behavioural remainder.
+\item
+  With both in place, the deciding factor is whether a refusal tells the
+  resolving agent what to fix.
+\end{itemize}
+
+Merge tools for agents should be judged by their silent-wrong rate and
+the quality of their refusals, and replayed-history match scores should
+be reported only alongside a side-taking control.
+
+\section*{Acknowledgment}\label{acknowledgment}
+\addcontentsline{toc}{section}{Acknowledgment}
+
+AI tools were used in this work beyond the LLM agents under study: an AI
+coding assistant helped build the experimental harness, run the analyses
+and draft the manuscript. The author is responsible for the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
