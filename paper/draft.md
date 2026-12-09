@@ -298,9 +298,10 @@ so branch quality is not a confounder.
 - At N=8, Mergiraf silently broke a quarter of its landings and git an eighth. All paired
   differences exclude zero: Lattice − Mergiraf [−30.0, −19.2]; Lattice − git [−16.2, −9.2];
   Mergiraf − git [7.5, 16.7].
-- We classified every WRONG landing by whether the merged tree still builds:
+- We classified every WRONG landing as *reference-level* (the merged tree does not build or
+  import) or *behavioural* (it builds, but an assertion fails):
 
-  | tool | doesn't build (reference-level) | builds, assertion fails (behavioural) |
+  | tool | reference-level | behavioural |
   |---|---:|---:|
   | git | 20 | 29 |
   | Mergiraf | 60 | 31 |
@@ -378,14 +379,14 @@ replay, not by re-scoring a fixed history.
 Schesch et al. [Schesch24] weight incorrect merges against unhandled ones with a cost factor *k*.
 They could not measure *k* for humans and reported rankings that flip as *k* passes about 2. With
 agents both costs are measurable:
-- **C_u (cost of a refusal)** is what the resolver agent actually spent.
-- **C_w (cost of a WRONG merge)** is the cost of redoing the issues it broke, i.e. what the solving
+- **$C_u$ (cost of a refusal)** is what the resolver agent actually spent.
+- **$C_w$ (cost of a WRONG merge)** is the cost of redoing the issues it broke, i.e. what the solving
   agents originally spent on them.
 
-C_w is a **lower bound**. It omits detecting and diagnosing a silent break, which in practice
+$C_w$ is a **lower bound**. It omits detecting and diagnosing a silent break, which in practice
 needs a failing CI run or a bug report followed by bisection.
 
-**Table 5. k = C_w / C_u (base tools; 95% bootstrap CI).**
+**Table 5. $k = C_w / C_u$ (base tools; 95% bootstrap CI).**
 
 | set | refusals | resolved correctly | WRONG | issues lost per WRONG | k (turns) | k (tokens) | k ($) |
 |---|---:|---:|---:|---:|---|---|---|

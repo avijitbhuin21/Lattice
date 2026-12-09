@@ -3,9 +3,9 @@
 \PassOptionsToPackage{hyphens}{url}
 \documentclass[
   10pt,
-]{article}
+  twocolumn]{article}
 \usepackage{xcolor}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{5}
 \usepackage{iftex}
@@ -37,31 +37,6 @@
     \setlength{\parskip}{6pt plus 2pt minus 1pt}}
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
-\makeatother
-\usepackage{longtable,booktabs,array}
-\usepackage{caption}
-\captionsetup[table]{skip=6pt}
-\newcounter{none} % for unnumbered tables
-\usepackage{calc} % for calculating minipage widths
-% Correct order of tables after \paragraph or \subparagraph
-\usepackage{etoolbox}
-\makeatletter
-\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
-\makeatother
-\usepackage{graphicx}
-\makeatletter
-\newsavebox\pandoc@box
-\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
-  \sbox\pandoc@box{#1}%
-  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
-  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
-  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
-  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
-  \else\usebox{\pandoc@box}%
-  \fi%
-}
-% Set default figure placement to htbp
-\def\fps@figure{htbp}
 \makeatother
 % definitions for citeproc citations
 \NewDocumentCommand\citeproctext{}{}
@@ -99,6 +74,21 @@
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{xurl}
+\setlength{\columnsep}{0.25in}
+% Full-width floats can only go to the top of a page; allow several per page so they stay near
+% the text that discusses them instead of queueing up.
+\setcounter{dbltopnumber}{4}
+\setcounter{topnumber}{4}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\renewcommand{\floatpagefraction}{0.8}
+\sloppy
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -376,45 +366,24 @@ the recorded baselines.
   significance calls.
 \end{itemize}
 
-\textbf{Table 1. Replayed history (224 cases).}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1429}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1905}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1429}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1905}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1905}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1429}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-engine
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-solved
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-solve rate {[}95\% CI{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-clean outputs
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-silently wrong
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-wrong (content) {[}CI{]}
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Lattice & 19 & 8.5\% {[}5.3, 11.3{]} & 32 & 13 & 8 (3.6\% {[}1.2,
-7.1{]}) \\
-Mergiraf 0.18.0 & 61 & 27.2\% {[}22.6, 33.0{]} & 117 & 56 & 43 (19.2\%
-{[}12.1, 26.4{]}) \\
+\begin{table*}[!t]
+\centering\small
+\caption{Replayed history (224 cases).}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrlrrl}
+\toprule
+engine & solved & solve rate {[}95\% CI{]} & clean outputs & silently wrong & wrong (content) {[}CI{]} \\
+\midrule
+Lattice & 19 & 8.5\% {[}5.3, 11.3{]} & 32 & 13 & 8 (3.6\% {[}1.2, 7.1{]}) \\
+Mergiraf 0.18.0 & 61 & 27.2\% {[}22.6, 33.0{]} & 117 & 56 & 43 (19.2\% {[}12.1, 26.4{]}) \\
 git & 0 & 0.0\% & 2 & 2 & 2 (0.9\%) \\
-\texttt{all\_ours} & 50 & 22.3\% {[}13.5, 31.8{]} & 224 & 174 & 174
-(77.7\%) \\
+\texttt{all\_ours} & 50 & 22.3\% {[}13.5, 31.8{]} & 224 & 174 & 174 (77.7\%) \\
 \texttt{all\_theirs} & 19 & 8.5\% & 224 & 205 & 205 (91.5\%) \\
 \texttt{all\_union} & 18 & 8.0\% & 224 & 206 & 198 (88.4\%) \\
-\end{longtable}
-}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
 
 \textbf{Finding 1: match-the-human scoring rewards side-taking.}
 
@@ -621,51 +590,27 @@ The agents solved 238 of 240 issues on the main set (99.2\%) and 160 of
 \subsection{Interfering tasks (main
 set)}\label{interfering-tasks-main-set}
 
-\textbf{Table 2. Main set, by number of concurrent agents N.}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-N
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-tool
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-landings
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-WRONG rate {[}95\% CI{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-refusal rate
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-final survival {[}CI{]}
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-2 & git & 60 & 10.0\% {[}3.3, 18.3{]} & 23.3\% & 98.3\% {[}95.0,
-100{]} \\
-2 & Mergiraf & 60 & 15.0\% {[}6.7, 23.3{]} & 6.7\% & 88.3\% {[}76.7,
-98.3{]} \\
+\begin{table*}[!t]
+\centering\small
+\caption{Main set, by number of concurrent agents N.}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrlrl}
+\toprule
+N & tool & landings & WRONG rate {[}95\% CI{]} & refusal rate & final survival {[}CI{]} \\
+\midrule
+2 & git & 60 & 10.0\% {[}3.3, 18.3{]} & 23.3\% & 98.3\% {[}95.0, 100{]} \\
+2 & Mergiraf & 60 & 15.0\% {[}6.7, 23.3{]} & 6.7\% & 88.3\% {[}76.7, 98.3{]} \\
 2 & Lattice & 60 & \textbf{0.0\%} & 26.7\% & 98.3\% {[}95.0, 100{]} \\
-4 & git & 120 & 10.8\% {[}5.8, 15.8{]} & 45.8\% & 95.0\% {[}87.5,
-100{]} \\
-4 & Mergiraf & 120 & 19.2\% {[}11.7, 27.5{]} & 28.3\% & 83.3\% {[}70.0,
-94.2{]} \\
+4 & git & 120 & 10.8\% {[}5.8, 15.8{]} & 45.8\% & 95.0\% {[}87.5, 100{]} \\
+4 & Mergiraf & 120 & 19.2\% {[}11.7, 27.5{]} & 28.3\% & 83.3\% {[}70.0, 94.2{]} \\
 4 & Lattice & 120 & \textbf{0.0\%} & 45.8\% & 98.3\% {[}95.8, 100{]} \\
-8 & git & 240 & 12.5\% {[}9.2, 16.2{]} & 62.9\% & 90.0\% {[}80.0,
-97.5{]} \\
-8 & Mergiraf & 240 & 24.6\% {[}18.8, 30.0{]} & 45.0\% & 67.9\% {[}51.7,
-83.3{]} \\
+8 & git & 240 & 12.5\% {[}9.2, 16.2{]} & 62.9\% & 90.0\% {[}80.0, 97.5{]} \\
+8 & Mergiraf & 240 & 24.6\% {[}18.8, 30.0{]} & 45.0\% & 67.9\% {[}51.7, 83.3{]} \\
 8 & Lattice & 240 & \textbf{0.0\%} & 69.6\% & 95.8\% {[}88.8, 100{]} \\
-\end{longtable}
-}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
 
 \textbf{Finding 3: under reference-level interference, Lattice's checks
 remove silent breakage.}
@@ -679,30 +624,22 @@ remove silent breakage.}
   {[}−30.0, −19.2{]}; Lattice − git {[}−16.2, −9.2{]}; Mergiraf − git
   {[}7.5, 16.7{]}.
 \item
-  We classified every WRONG landing by whether the merged tree still
-  builds:
+  We classified every WRONG landing as \emph{reference-level} (the
+  merged tree does not build or import) or \emph{behavioural} (it
+  builds, but an assertion fails):
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}
-    >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2727}}
-    >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3636}}
-    >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3636}}@{}}
-  \toprule\noalign{}
-  \begin{minipage}[b]{\linewidth}\raggedright
-  tool
-  \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-  doesn't build (reference-level)
-  \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-  builds, assertion fails (behavioural)
-  \end{minipage} \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
+  \begin{center}\small
+  \begin{adjustbox}{max width=\linewidth}
+  \begin{tabular}{lrr}
+  \toprule
+  tool & reference-level & behavioural \\
+  \midrule
   git & 20 & 29 \\
   Mergiraf & 60 & 31 \\
-  \end{longtable}
-  }
+  \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+  \end{center}
 
   Lattice landed none of either class. Its checks are designed for the
   first class. We did not analyse case by case why it also avoided the
@@ -730,31 +667,28 @@ concurrency.}
 \subsection{Naturally written tasks (external
 set)}\label{naturally-written-tasks-external-set}
 
-\begin{figure}
+\begin{figure*}[!t]
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Silently wrong
-landings against the number of concurrent agents. Left: interfering
-tasks. Right: naturally written tasks.}]{figures/fig1_wrong_vs_n.pdf}}
-\caption{Silently wrong landings against the number of concurrent
-agents. Left: interfering tasks. Right: naturally written tasks.}
-\end{figure}
+\includegraphics[width=\textwidth]{figures/fig1_wrong_vs_n.pdf}
+\caption{Silently wrong landings against the number of concurrent agents. Left:
+interfering tasks. Right: naturally written tasks.}
+\end{figure*}
 
-\textbf{Table 3. External set, N=8 (160 landings per tool).}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}llrl@{}}
-\toprule\noalign{}
+\begin{table*}[!t]
+\centering\small
+\caption{External set, N=8 (160 landings per tool).}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrl}
+\toprule
 tool & WRONG rate {[}CI{]} & refusal rate & final survival {[}CI{]} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+\midrule
 git & 3.1\% {[}0.6, 6.2{]} & 51.9\% & 81.9\% {[}65.6, 96.2{]} \\
 Mergiraf & 3.1\% {[}1.2, 5.6{]} & 36.9\% & 87.5\% {[}72.5, 98.1{]} \\
-Lattice & 3.8\% {[}1.2, 6.2{]} & \textbf{25.0\%} & \textbf{96.2\%}
-{[}93.8, 98.8{]} \\
-\end{longtable}
-}
+Lattice & 3.8\% {[}1.2, 6.2{]} & \textbf{25.0\%} & \textbf{96.2\%} {[}93.8, 98.8{]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
 
 \textbf{Finding 5: naturally written concurrent features rarely produce
 silent breakage, and what remains is behavioural.}
@@ -776,44 +710,22 @@ silent breakage, and what remains is behavioural.}
 
 \subsection{A merge-time test gate}\label{a-merge-time-test-gate}
 
-\textbf{Table 4. Gated tools, real replay, N=8.}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-set
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-tool
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-WRONG rate {[}CI{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-refusal rate
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-refusals mis-resolved
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-final survival {[}CI{]}
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-main & Mergiraf + gate & 0.4\% {[}0.0, 1.2{]} & 70.4\% & 10 & 85.0\%
-{[}72.1, 95.4{]} \\
-main & Lattice + gate & \textbf{0.0\%} & 69.6\% & 4 & \textbf{96.2\%}
-{[}89.2, 100{]} \\
-external & Mergiraf + gate & 0.6\% {[}0.0, 1.9{]} & 41.9\% & 26 & 71.9\%
-{[}52.5, 88.1{]} \\
-external & Lattice + gate & \textbf{0.0\%} & \textbf{26.9\%} & 7 &
-\textbf{96.9\%} {[}94.4, 98.8{]} \\
-\end{longtable}
-}
+\begin{table*}[!t]
+\centering\small
+\caption{Gated tools, real replay, N=8.}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllrrl}
+\toprule
+set & tool & WRONG rate {[}CI{]} & refusal rate & refusals mis-resolved & final survival {[}CI{]} \\
+\midrule
+main & Mergiraf + gate & 0.4\% {[}0.0, 1.2{]} & 70.4\% & 10 & 85.0\% {[}72.1, 95.4{]} \\
+main & Lattice + gate & \textbf{0.0\%} & 69.6\% & 4 & \textbf{96.2\%} {[}89.2, 100{]} \\
+external & Mergiraf + gate & 0.6\% {[}0.0, 1.9{]} & 41.9\% & 26 & 71.9\% {[}52.5, 88.1{]} \\
+external & Lattice + gate & \textbf{0.0\%} & \textbf{26.9\%} & 7 & \textbf{96.9\%} {[}94.4, 98.8{]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
 
 \textbf{Finding 6: a test gate removes nearly all remaining silent
 breakage, for both structured tools.}
@@ -851,16 +763,13 @@ breakage, for both structured tools.}
   Lattice + gate also refuses less (26.9\% vs 41.9\%).
 \end{itemize}
 
-\begin{figure}
+\begin{figure*}[!t]
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Merge outcomes at
-N=8, with and without the test gate. Rows: task set. Columns: silently
-wrong landings, refusals, and finished work surviving on
-main.}]{figures/fig2_gate_n8.pdf}}
-\caption{Merge outcomes at N=8, with and without the test gate. Rows:
-task set. Columns: silently wrong landings, refusals, and finished work
-surviving on main.}
-\end{figure}
+\includegraphics[width=\textwidth]{figures/fig2_gate_n8.pdf}
+\caption{Merge outcomes at N=8, with and without the test gate. Rows: task set.
+Columns: silently wrong landings, refusals, and finished work surviving
+on main.}
+\end{figure*}
 
 \textbf{A methodological note.} Before replaying, we estimated the
 gate's effect per landing from the ungated runs. The estimate predicted
@@ -881,58 +790,32 @@ flip as \emph{k} passes about 2. With agents both costs are measurable:
 \begin{itemize}
 \tightlist
 \item
-  \textbf{C\_u (cost of a refusal)} is what the resolver agent actually
-  spent.
+  \textbf{\(C_u\) (cost of a refusal)} is what the resolver agent
+  actually spent.
 \item
-  \textbf{C\_w (cost of a WRONG merge)} is the cost of redoing the
+  \textbf{\(C_w\) (cost of a WRONG merge)} is the cost of redoing the
   issues it broke, i.e.~what the solving agents originally spent on
   them.
 \end{itemize}
 
-C\_w is a \textbf{lower bound}. It omits detecting and diagnosing a
+\(C_w\) is a \textbf{lower bound}. It omits detecting and diagnosing a
 silent break, which in practice needs a failing CI run or a bug report
 followed by bisection.
 
-\textbf{Table 5. k = C\_w / C\_u (base tools; 95\% bootstrap CI).}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1071}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1429}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1429}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1429}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1429}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1071}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1071}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1071}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-set
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-refusals
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-resolved correctly
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-WRONG
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-issues lost per WRONG
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-k (turns)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-k (tokens)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-k (\$)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-main & 604 & 96.5\% & 140 & 1.72 & \textbf{1.83} {[}1.37, 2.42{]} & 0.86
-{[}0.64, 1.17{]} & 0.69 {[}0.53, 0.94{]} \\
-external & 252 & 85.7\% & 20 & 0.95 & 1.07 {[}0.75, 1.44{]} & 0.67
-{[}0.33, 1.15{]} & 0.57 {[}0.29, 0.94{]} \\
-\end{longtable}
-}
+\begin{table*}[!t]
+\centering\small
+\caption{\(k = C_w / C_u\) (base tools; 95\% bootstrap CI).}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrlll}
+\toprule
+set & refusals & resolved correctly & WRONG & issues lost per WRONG & k (turns) & k (tokens) & k (\$) \\
+\midrule
+main & 604 & 96.5\% & 140 & 1.72 & \textbf{1.83} {[}1.37, 2.42{]} & 0.86 {[}0.64, 1.17{]} & 0.69 {[}0.53, 0.94{]} \\
+external & 252 & 85.7\% & 20 & 0.95 & 1.07 {[}0.75, 1.44{]} & 0.67 {[}0.33, 1.15{]} & 0.57 {[}0.29, 0.94{]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}
 
 \textbf{Finding 8: refusing costs about what it saves.}
 
@@ -1132,7 +1015,8 @@ Merge tools for agents should be judged by their silent-wrong rate and
 the quality of their refusals, and replayed-history match scores should
 be reported only alongside a side-taking control.
 
-References
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
 
 \protect\phantomsection\label{refs}
 \begin{CSLReferences}{1}{1}

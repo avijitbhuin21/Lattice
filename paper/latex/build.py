@@ -51,6 +51,12 @@ def fix_lists(text: str) -> str:
     return "\n".join(out)
 
 
+def captions(text: str) -> str:
+    """Turn a bold 'Table N. ...' line followed by a pipe table into a pandoc table caption."""
+    return re.sub(r"^\*\*Table \d+\. (.+?)\*\*[ \t]*\n\n((?:\|[^\n]*\n)+)",
+                  lambda m: m.group(2) + "\nTable: " + m.group(1) + "\n", text, flags=re.M)
+
+
 def main() -> int:
     src = (PAPER / "draft.md").read_text()
     src = src[: src.index("## References")]
@@ -63,21 +69,21 @@ def main() -> int:
     abstract = fix_lists(abstract.replace("## Abstract", "").strip())
     body = "## 1. Introduction" + body
     body = re.sub(r"^(#{2,4}) \d+(?:\.\d+)*\.? ", r"\1 ", body, flags=re.M)
-    body = fix_lists(body) + "\n\n# References {-}\n\n::: {#refs}\n:::\n"
+    body = fix_lists(captions(body)) + "\n\n## References {-}\n\n::: {#refs}\n:::\n"
     unresolved = set(re.findall(r"\[([A-Z][A-Za-z]+\d{2})\]", body)) - keys()
     md = convert_citations(body, keys())
     abstract_yaml = "\n".join("  " + l for l in convert_citations(abstract, keys()).split("\n"))
     meta = (f"---\ntitle: \"{title}\"\nauthor: \"Anonymous (draft)\"\n"
             f"abstract: |\n{abstract_yaml}\n"
             "bibliography: refs.bib\nlink-citations: true\n"
-            "geometry: margin=1in\nfontsize: 10pt\n---\n\n")
+            "classoption: twocolumn\ngeometry: margin=0.75in\nfontsize: 10pt\n---\n\n")
     work = HERE / "main.md"
     work.write_text(meta + md)
     if not (HERE / "figures").exists():
         shutil.copytree(PAPER / "figures", HERE / "figures",
                         ignore=shutil.ignore_patterns("*.py", "*.png"))
     common = ["pandoc", "main.md", "--citeproc", "--number-sections",
-              "--shift-heading-level-by=-1", "-s"]
+              "--shift-heading-level-by=-1", "--lua-filter=twocol.lua", "-H", "header.tex", "-s"]
     subprocess.run(common + ["-o", "main.tex"], cwd=HERE, check=True)
     r = subprocess.run(common + ["--pdf-engine=tectonic", "-o", "main.pdf"], cwd=HERE,
                        capture_output=True, text=True)
