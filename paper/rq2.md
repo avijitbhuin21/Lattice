@@ -150,14 +150,18 @@ Paired at N=8:
    on each set. The two are not distinguishable on WRONG.
 2. **Lattice + gate keeps the most finished work.**
    - Survival differs on the external set: 96.9% vs 71.9%; the CI excludes 0.
-   - The reason is refusal quality. Mergiraf+gate's resolvers broke 26 refusals on the external
-     set; Lattice+gate's broke 7.
-   - A gate refusal tells the resolver only that a test failed (resolvers broke 10 of 14 gate
-     refusals on the external set). Lattice's own refusals name the conflicting symbol or the
-     conflicting hunk.
-3. **On the main set the gate added nothing to Lattice:** it fired 0 times, because Lattice's
-   checks had already refused every interfering merge. On the external set it fired 6 times and
-   removed all 6 of Lattice's behavioural misses.
+   - The gap comes from mis-resolved refusals: 26 for Mergiraf+gate, 7 for Lattice+gate. 20 of
+     Mergiraf+gate's 26 were ordinary textual conflicts; 6 were gate refusals.
+   - Gate refusals tell the resolver only that a test failed; resolvers broke 10 of 14 on the
+     external set.
+   - Resolver outcomes are noisy: Mergiraf's textual conflicts (59 in both runs) were broken 9
+     times ungated and 20 times gated.
+   - The cause of Lattice's lower mis-resolution rate is NOT established. 37 of its 40 ungated
+     N=8 refusals were textual conflicts; only 3 came from its checks naming a symbol. Do not
+     claim "Lattice's refusals name the symbol, so they are easier to resolve".
+3. **On the main set the gate added nothing to Lattice:** it fired 0 times at any N. On the
+   external set it fired 7 times (6 at N=8) and Lattice+gate landed no WRONG. Histories diverge
+   after a refusal, so this is not a one-to-one removal of the ungated misses.
 4. **Lattice + gate refuses least among the safe options** on the external set (26.9% vs 41.9%),
    so agents do the least resolution work.
 
@@ -178,9 +182,9 @@ Report the replay; the estimate is a cautionary note.
 3. **A merge-time test gate removes nearly all remaining silent breakage for both structural
    tools.** So the claim is *not* "Lattice is the only safe option": with a gate, Mergiraf is
    almost as safe.
-4. **What Lattice adds on top of a gate is better refusals.** They are fewer on natural tasks
-   (26.9% vs 41.9%) and easier for agents to resolve (7 vs 26 broken). That yields significantly
-   more surviving work on the external set (96.9% vs 71.9%).
+4. **On top of a gate, Lattice keeps more work.** Its refusals are fewer on natural tasks (26.9%
+   vs 41.9%) and were mis-resolved less often (7 vs 26), giving significantly more surviving work
+   on the external set (96.9% vs 71.9%). Why its refusals are mis-resolved less often is open.
 5. **Refusing well matters more than refusing often.** git refuses most and its resolvers break
    many refusals; gate refusals are the hardest to resolve because they carry only a failing test.
 
